@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>SHIV · B.Tech Semester 4 PYQ &amp; Syllabus Tracker</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
@@ -34,10 +35,10 @@
   --danger: #e11d48;
   --shadow: 0 2px 10px rgba(17, 19, 24, 0.04), 0 1px 2px rgba(17, 19, 24, 0.05);
   --shadow-strong: 0 14px 36px -8px rgba(17, 19, 24, 0.12), 0 2px 6px rgba(17, 19, 24, 0.05);
-  --r-lg: 14px;
-  --r-md: 10px;
-  --r-sm: 8px;
-  --r-xs: 6px;
+  --r-lg: 4px;
+  --r-md: 3px;
+  --r-sm: 2px;
+  --r-xs: 2px;
   --ai-drawer-w: 420px;
 }
 
@@ -211,8 +212,6 @@ button {
 
 .btn-box {
   background: var(--surface-2);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   color: var(--ink);
   border: 1px solid var(--border-strong);
   box-shadow: var(--glass-shine);
@@ -222,6 +221,7 @@ button {
   font-weight: 600;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
   white-space: nowrap;
@@ -425,11 +425,17 @@ button {
   flex-direction: column;
   justify-content: space-between;
   gap: 14px;
+  min-width: 0;
+  overflow: hidden;
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
 }
 
+.subj-card > div {
+  min-width: 0;
+}
+
 .subj-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   background: var(--surface-hover);
   border-color: var(--accent);
   box-shadow: var(--glass-shine), var(--shadow-strong);
@@ -441,6 +447,7 @@ button {
   align-items: center;
   gap: 8px;
   margin-bottom: 10px;
+  flex-wrap: wrap;
 }
 
 .code-tag {
@@ -462,15 +469,18 @@ button {
 
 .subj-card h3 {
   margin: 0 0 6px 0;
-  font-size: 17.5px;
+  font-size: 17px;
   line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .subj-card p {
   margin: 0;
-  font-size: 12.8px;
+  font-size: 12.6px;
   color: var(--ink-2);
   line-height: 1.5;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .subj-stats-row {
@@ -1255,7 +1265,7 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   }
 }
 
-@media (max-width: 1380px) {
+@media (max-width: 1580px) {
   body.ai-split-open .hero-box {
     grid-template-columns: 1fr;
     gap: 16px;
@@ -1265,7 +1275,7 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   }
 }
 
-@media (max-width: 1120px) {
+@media (max-width: 1060px) {
   body.ai-split-open .landing-grid {
     grid-template-columns: 1fr;
   }
@@ -2083,10 +2093,13 @@ body.ai-resizing .shiv-ai-drawer {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: Georgia, "Times New Roman", serif;
-  font-weight: 800;
-  font-size: 1.15em;
+  flex-shrink: 0;
   line-height: 1;
+}
+
+.trishul-svg {
+  display: block;
+  flex-shrink: 0;
 }
 
 .btn-ai {
@@ -2120,15 +2133,15 @@ body.ai-resizing .shiv-ai-drawer {
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   color: var(--ink);
   border: 1px solid var(--border-strong);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   box-shadow: var(--glass-shine), var(--shadow-strong);
-  padding: 11px 16px;
+  padding: 10px 15px;
   font-family: "Plus Jakarta Sans", "Inter", sans-serif;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 800;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease;
 }
 
@@ -2404,7 +2417,40 @@ body.ai-resizing .shiv-ai-resizer {
 
 .shiv-ai-textarea:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.shiv-ai-input-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.shiv-ai-agent-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.shiv-ai-select {
+  background: var(--surface-solid);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xs);
+  padding: 3px 8px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.shiv-ai-select:hover,
+.shiv-ai-select:focus {
+  border-color: var(--accent);
 }
 
 @media (max-width: 640px) {
@@ -2553,7 +2599,12 @@ body.ai-resizing .shiv-ai-resizer {
 <!-- SHIV AI FLOATING ASSISTANT -->
 <button type="button" class="shiv-ai-fab" id="shiv-ai-fab" onclick="toggleShivAi()" aria-label="Open Shiv AI Tutor">
   <span class="shiv-ai-fab-dot" aria-hidden="true"></span>
-  <span class="trishul-mark" aria-hidden="true">Ψ</span>
+  <svg class="trishul-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 2.5v19"/>
+    <path d="M9.5 5 12 2.5 14.5 5"/>
+    <path d="M7.5 6.5v3.2a4.5 4.5 0 0 0 9 0V6.5"/>
+    <path d="M9.5 15.5h5"/>
+  </svg>
   <span>Shiv AI</span>
 </button>
 
@@ -3850,7 +3901,7 @@ function renderQuestionCard(card, num) {
         <div class="q-badges">
           ${card.repeatCount > 1 ? `<span class="badge-rep">🔥 Repeated ${card.repeatCount}×</span>` : ""}
           <span class="badge-marks">${escHtml(card.marks)}M</span>
-          <button type="button" class="btn-ai" onclick="openShivAiForQuestion('${escHtml(card.id)}', ${num})" title="Ask Shiv AI for exam-ready answer"><span class="trishul-mark" aria-hidden="true">Ψ</span> Ask Shiv AI</button>
+          <button type="button" class="btn-ai" onclick="openShivAiForQuestion('${escHtml(card.id)}', ${num})" title="Ask Shiv AI for exam-ready answer">${TRISHUL_SVG} Ask Shiv AI</button>
           <button type="button" class="btn-note ${qNote ? 'has-note' : ''}" onclick="openNoteModal('${qNoteKey}', 'Question Note · #${num}', '${escHtml(card.title)}', '${escHtml(state.currentSubj || '')}')" title="${qNote ? 'Edit question note' : 'Add note to this question'}">${qNote ? "📝 Note" : "+ Note"}</button>
           <button type="button" class="btn-learnt ${isL ? 'active' : ''}" onclick="toggleQuestionLearnt('${card.id}')">${isL ? "✓ Learnt" : "Mark Learnt"}</button>
         </div>
@@ -4220,6 +4271,8 @@ function startAiResize(e) {
   window.addEventListener("pointermove", onMove);
   window.addEventListener("pointerup", onUp);
 }
+
+const TRISHUL_SVG = `<svg class="trishul-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5v19"/><path d="M9.5 5 12 2.5 14.5 5"/><path d="M7.5 6.5v3.2a4.5 4.5 0 0 0 9 0V6.5"/><path d="M9.5 15.5h5"/></svg>`;
 
 function cleanQuestionText(raw) {
   return String(raw || "")
@@ -4628,23 +4681,22 @@ function renderShivAiDrawer() {
   }).join("") : `
     <div class="empty-state" style="padding:18px; font-size:12.5px;">
       <strong>Namaste! I'm Shiv AI</strong> — your AKTU Sem 4 Exam Tutor.<br /><br />
-      Select <strong>Both</strong>, <strong>Only English</strong>, or <strong>Learning Mode</strong> above, then ask anything or click <strong><span class="trishul-mark">Ψ</span> Ask Shiv AI</strong> on any PYQ card!
+      Choose <strong>Only English</strong>, <strong>Learning Mode</strong>, or <strong>Both</strong> above, pick your model below, and ask anything or click <strong>Ask Shiv AI</strong> on any PYQ card!
     </div>
   `;
 
   const typingHtml = state.aiBusy
-    ? `<div class="ai-msg bot" style="color:var(--muted);"><span class="trishul-mark">Ψ</span> Thinking in ${state.aiLangMode === "english" ? "Only English" : state.aiLangMode === "learning" ? "Learning Mode" : "Both Modes"}...</div>`
+    ? `<div class="ai-msg bot" style="color:var(--muted); display:flex; align-items:center; gap:7px;">${TRISHUL_SVG} <span>Thinking in ${state.aiLangMode === "english" ? "Only English" : state.aiLangMode === "learning" ? "Learning Mode" : "Both Modes"}...</span></div>`
     : "";
 
   const agents = [
-    { id: "gemini", label: "Gemini Vision" },
-    { id: "groq", label: "Groq Fast" },
-    { id: "openrouter", label: "OpenRouter" },
+    { id: "gemini", label: "Gemini 3.5 Vision" },
+    { id: "groq", label: "Groq GPT-OSS / Qwen" },
+    { id: "openrouter", label: "OpenRouter Free" },
   ];
-  const agentBarHtml = agents.map(a => {
+  const agentOptionsHtml = agents.map(a => {
     const ready = !!state.aiProvidersReady[a.id];
-    const dot = ready ? "●" : "○";
-    return `<button type="button" class="shiv-ai-lang-pill ${state.aiProvider === a.id ? 'active' : ''}" onclick="setAiProvider('${a.id}')" title="${ready ? 'Active' : 'API key pending'}">${dot} ${a.label}</button>`;
+    return `<option value="${a.id}" ${state.aiProvider === a.id ? "selected" : ""}>${ready ? "●" : "○"} ${escHtml(a.label)}</option>`;
   }).join("");
 
   const isExpanded = state.aiWidth > 500;
@@ -4652,7 +4704,7 @@ function renderShivAiDrawer() {
     <div class="shiv-ai-resizer" onpointerdown="startAiResize(event)" title="Drag to resize slider"></div>
     <div class="shiv-ai-hdr">
       <div class="shiv-ai-title">
-        <span class="trishul-mark" aria-hidden="true">Ψ</span>
+        <span class="trishul-mark" aria-hidden="true">${TRISHUL_SVG}</span>
         <span>SHIV AI</span>
         <span class="note-tag-pill">AKTU Tutor</span>
       </div>
@@ -4668,11 +4720,6 @@ function renderShivAiDrawer() {
       <button type="button" class="shiv-ai-lang-pill ${state.aiLangMode === 'english' ? 'active' : ''}" onclick="setAiLangMode('english')">Only English</button>
       <button type="button" class="shiv-ai-lang-pill ${state.aiLangMode === 'learning' ? 'active' : ''}" onclick="setAiLangMode('learning')">Learning Mode</button>
       <button type="button" class="shiv-ai-lang-pill ${state.aiLangMode === 'both' ? 'active' : ''}" onclick="setAiLangMode('both')">Both</button>
-    </div>
-
-    <div class="shiv-ai-lang-bar" style="padding-top:6px; padding-bottom:6px;">
-      <span class="shiv-ai-lang-label">Agent:</span>
-      ${agentBarHtml}
     </div>
 
     ${ctxBar}
@@ -4695,9 +4742,13 @@ function renderShivAiDrawer() {
           ${state.aiBusy ? "..." : "Ask →"}
         </button>
       </div>
-      <div class="mono" style="font-size:10.5px; color:var(--muted); display:flex; justify-content:space-between;">
-        <span>Enter to send · Shift+Enter new line</span>
-        <span>${state.aiRemaining !== null ? `${state.aiRemaining} asks left/hr` : "40 asks/hr limit"}</span>
+      <div class="shiv-ai-input-meta">
+        <div class="shiv-ai-agent-wrap">
+          <select id="shiv-ai-agent-select" class="shiv-ai-select" aria-label="Select AI Model" onchange="setAiProvider(this.value)">
+            ${agentOptionsHtml}
+          </select>
+        </div>
+        <span class="mono" style="font-size:10.5px; color:var(--muted);">${state.aiRemaining !== null ? `${state.aiRemaining} asks left/hr` : "Enter to send"}</span>
       </div>
     </div>
   `;
