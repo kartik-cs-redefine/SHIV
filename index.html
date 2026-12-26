@@ -170,12 +170,25 @@ button {
 .brand-mark {
   background: var(--ink);
   color: var(--bg);
+  border: none;
   font-weight: 800;
   font-size: 12px;
   letter-spacing: 0.14em;
   padding: 6px 10px;
   border-radius: var(--r-xs);
   flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, color 0.16s ease;
+}
+
+.brand-mark:hover {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  transform: translateY(-1px);
+}
+
+.brand-mark:active {
+  transform: scale(0.96);
 }
 
 .brand-meta {
@@ -2545,7 +2558,7 @@ body.ai-resizing .shiv-ai-resizer {
 <header class="topbar">
   <div class="topbar-left">
     <button id="back-btn" class="btn-box" style="display:none;" onclick="goHome()">← Subjects</button>
-    <div class="brand-mark">SHIV</div>
+    <button type="button" class="brand-mark" id="brand-home-btn" onclick="goHome()" title="Go to Home Page" aria-label="Go to SHIV Home Page">SHIV</button>
     <div class="brand-meta">
       <div class="brand-title" id="nav-title">Semester 4 · Exam &amp; Syllabus Archive</div>
       <div class="brand-sub" id="nav-sub">PSIT B.Tech · CS / CSE · 6 Subjects · 43 Papers</div>
