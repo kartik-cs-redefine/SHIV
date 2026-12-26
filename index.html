@@ -2283,6 +2283,7 @@ body.ai-resizing .shiv-ai-resizer {
 }
 
 .shiv-ai-msgs {
+  position: relative;
   flex: 1;
   overflow-y: auto;
   padding: 14px;
@@ -2685,6 +2686,7 @@ let state = {
   aiMessages: [],  // [{ role: 'user'|'model', text, langMode, ctxSnapshot }]
   aiDraft: "",
   aiRemaining: null,
+  aiScrollTarget: null, // "bottom" | "last-bot" | null
   undoStacks: {}, // subjId -> [serialized snapshots]
   redoStacks: {}, // subjId -> [serialized snapshots]
   // Auth & Cloud Sync
@@ -4282,10 +4284,29 @@ function cleanQuestionText(raw) {
     .trim();
 }
 
-function scrollAiToBottom() {
+function applyAiScroll(prevTop) {
+  const target = state.aiScrollTarget;
+  state.aiScrollTarget = null;
+  const box = document.getElementById("shiv-ai-msgs");
+  if (!box) return;
+  if (typeof prevTop === "number" && prevTop > 0) {
+    box.scrollTop = prevTop;
+  }
+  if (!target) return;
   requestAnimationFrame(() => {
-    const box = document.getElementById("shiv-ai-msgs");
-    if (box) box.scrollTop = box.scrollHeight;
+    const b = document.getElementById("shiv-ai-msgs");
+    if (!b) return;
+    if (target === "bottom") {
+      b.scrollTo({ top: b.scrollHeight, behavior: "smooth" });
+    } else if (target === "last-bot") {
+      const bots = b.querySelectorAll(".ai-msg.bot");
+      const lastBot = bots.length ? bots[bots.length - 1] : null;
+      if (lastBot) {
+        const relTop = lastBot.getBoundingClientRect().top - b.getBoundingClientRect().top + b.scrollTop;
+        const dest = Math.max(0, relTop - 12);
+        b.scrollTo({ top: dest, behavior: "smooth" });
+      }
+    }
   });
 }
 
@@ -4296,9 +4317,12 @@ function toggleShivAi(forceOpen) {
   document.body.classList.toggle("ai-split-open", state.aiOpen);
   if (!drawer) return;
   if (state.aiOpen) {
+    if (!state.aiScrollTarget) {
+      const lastMsg = state.aiMessages[state.aiMessages.length - 1];
+      state.aiScrollTarget = lastMsg && lastMsg.role === "model" && !state.aiBusy ? "last-bot" : "bottom";
+    }
     renderShivAiDrawer();
     drawer.classList.add("open");
-    scrollAiToBottom();
     setTimeout(() => document.getElementById("shiv-ai-input")?.focus(), 60);
   } else {
     drawer.classList.remove("open");
@@ -4601,6 +4625,7 @@ async function sendShivAiMessage(customText, opts = {}) {
   });
   state.aiDraft = "";
   state.aiBusy = true;
+  state.aiScrollTarget = "bottom";
   renderShivAiDrawer();
 
   try {
@@ -4639,15 +4664,16 @@ async function sendShivAiMessage(customText, opts = {}) {
     });
   } finally {
     state.aiBusy = false;
+    state.aiScrollTarget = "last-bot";
     renderShivAiDrawer();
-    const box = document.getElementById("shiv-ai-msgs");
-    if (box) box.scrollTop = box.scrollHeight;
   }
 }
 
 function renderShivAiDrawer() {
   const drawer = document.getElementById("shiv-ai-drawer");
   if (!drawer) return;
+  const prevBox = document.getElementById("shiv-ai-msgs");
+  const prevTop = prevBox ? prevBox.scrollTop : 0;
 
   const ctxBar = state.aiContext ? `
     <div class="shiv-ai-ctx">
@@ -4752,7 +4778,7 @@ function renderShivAiDrawer() {
       </div>
     </div>
   `;
-  scrollAiToBottom();
+  applyAiScroll(prevTop);
 }
 
 document.addEventListener("keydown", e => {
