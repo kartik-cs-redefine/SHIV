@@ -132,10 +132,13 @@ module.exports = async (req, res) => {
   const envModel = (process.env.GEMINI_MODEL || "").trim();
   const modelsToTry = Array.from(new Set([
     ...(envModel ? [envModel] : []),
-    "gemini-2.5-flash-lite",
-    "gemini-flash-latest",
     "gemini-3.5-flash-lite",
+    "gemini-flash-lite-latest",
+    "gemini-2.5-flash-lite",
   ]));
+
+  const numMarks = Number(context?.marks || 0);
+  const maxTokens = (numMarks > 0 && numMarks <= 3) ? 350 : 950;
 
   let lastErr = "Gemini API request failed.";
   for (const model of modelsToTry) {
@@ -144,13 +147,13 @@ module.exports = async (req, res) => {
       const apiResp = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        signal: AbortSignal.timeout(15000),
+        signal: AbortSignal.timeout(10000),
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemText }] },
           contents,
           generationConfig: {
-            temperature: 0.45,
-            maxOutputTokens: 1300,
+            temperature: 0.4,
+            maxOutputTokens: maxTokens,
           },
         }),
       });

@@ -1870,15 +1870,27 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
 }
 
 /* ================= SHIV AI SPLIT SLIDER & TRISHUL MARK ================= */
+:root {
+  --ai-drawer-w: 420px;
+}
+
 .topbar, .container, .site-footer {
   transition: padding-right 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.ai-resizing .topbar,
+body.ai-resizing .container,
+body.ai-resizing .site-footer,
+body.ai-resizing .shiv-ai-drawer {
+  transition: none !important;
+  user-select: none;
 }
 
 @media (min-width: 961px) {
   body.ai-split-open .topbar,
   body.ai-split-open .container,
   body.ai-split-open .site-footer {
-    padding-right: 444px;
+    padding-right: calc(var(--ai-drawer-w) + 24px);
   }
 }
 
@@ -1955,7 +1967,7 @@ body.ai-split-open .shiv-ai-fab {
   right: 0;
   bottom: 0;
   z-index: 100;
-  width: min(420px, 100vw);
+  width: min(var(--ai-drawer-w), 100vw);
   background: var(--surface);
   border-left: 2px solid var(--border-strong);
   box-shadow: -4px 0 24px rgba(8, 12, 20, 0.14);
@@ -1965,7 +1977,30 @@ body.ai-split-open .shiv-ai-fab {
   transform: translateX(100%);
   visibility: hidden;
   pointer-events: none;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s ease;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s ease;
+}
+
+.shiv-ai-resizer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 7px;
+  cursor: ew-resize;
+  z-index: 10;
+  background: transparent;
+  transition: background-color 0.15s ease;
+}
+
+.shiv-ai-resizer:hover,
+body.ai-resizing .shiv-ai-resizer {
+  background: var(--accent);
+}
+
+@media (max-width: 960px) {
+  .shiv-ai-resizer {
+    display: none;
+  }
 }
 
 .shiv-ai-drawer.open {
@@ -2047,9 +2082,9 @@ body.ai-split-open .shiv-ai-fab {
 
 .ai-msg {
   border: 1.5px solid var(--border-strong);
-  padding: 10px 12px;
+  padding: 12px 14px;
   font-size: 13px;
-  line-height: 1.55;
+  line-height: 1.6;
   word-break: break-word;
 }
 
@@ -2058,23 +2093,57 @@ body.ai-split-open .shiv-ai-fab {
   align-self: flex-end;
   max-width: 88%;
   font-weight: 600;
+  white-space: pre-wrap;
 }
 
 .ai-msg.bot {
   background: var(--surface);
   border-left: 4px solid var(--accent);
+  padding: 14px 16px;
   align-self: stretch;
 }
 
+.ai-msg.bot p {
+  margin: 0 0 8px 0;
+}
+
+.ai-msg.bot p:last-child {
+  margin-bottom: 0;
+}
+
 .ai-msg.bot h3, .ai-msg.bot h4 {
-  margin: 8px 0 4px 0;
+  margin: 12px 0 6px 0;
   font-size: 13.5px;
+  font-weight: 800;
   color: var(--accent);
 }
 
+.ai-msg.bot h3:first-child, .ai-msg.bot h4:first-child {
+  margin-top: 0;
+}
+
 .ai-msg.bot ul, .ai-msg.bot ol {
-  margin: 4px 0 6px 18px;
+  margin: 4px 0 10px 18px;
   padding: 0;
+}
+
+.ai-msg.bot li {
+  margin-bottom: 4px;
+}
+
+.ai-msg.bot .ai-hr {
+  border: none;
+  border-top: 1.5px dashed var(--border);
+  margin: 10px 0;
+}
+
+.ai-msg.bot pre {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 9px 10px;
+  overflow-x: auto;
+  font-size: 11.5px;
+  margin: 6px 0 10px 0;
 }
 
 .ai-msg.bot code {
@@ -2083,6 +2152,12 @@ body.ai-split-open .shiv-ai-fab {
   background: var(--surface-2);
   padding: 1px 5px;
   border: 1px solid var(--border);
+}
+
+.ai-msg.bot pre code {
+  border: none;
+  padding: 0;
+  background: transparent;
 }
 
 .ai-msg-actions {
@@ -2310,6 +2385,7 @@ const KEY_TRACKER = "sem4_syl_tracker_v1";
 const KEY_LEARNT = "sem4_q_learnt_v1";
 const KEY_NOTES = "sem4_notes_v1";
 const KEY_AI_LANG = "sem4_ai_lang_v1";
+const KEY_AI_WIDTH = "sem4_ai_width_v1";
 const KEY_AUTH_SKIPPED = "sem4_auth_skipped_v1";
 
 let supabaseClient = null;
@@ -2333,6 +2409,7 @@ let state = {
   notebookFilter: "all",              // "all" | "Note" | "Formula" | "Imp" | "Trick" | "Doubt"
   // Shiv AI
   aiOpen: false,
+  aiWidth: Number(localStorage.getItem(KEY_AI_WIDTH) || 420) || 420,
   aiLangMode: (() => {
     const saved = localStorage.getItem(KEY_AI_LANG);
     if (saved === "english") return "english";
@@ -3899,6 +3976,46 @@ function renderNotebookModalBody(subjId) {
 }
 
 /* ================= SHIV AI EXAM TUTOR ================= */
+function applyAiDrawerWidth(w) {
+  const maxW = Math.min(780, Math.max(420, Math.floor(window.innerWidth * 0.65)));
+  const clamped = Math.max(360, Math.min(maxW, Math.round(w)));
+  state.aiWidth = clamped;
+  document.documentElement.style.setProperty("--ai-drawer-w", `${clamped}px`);
+  localStorage.setItem(KEY_AI_WIDTH, String(clamped));
+}
+
+function toggleAiExpand() {
+  const next = state.aiWidth > 500 ? 420 : Math.min(640, Math.floor(window.innerWidth * 0.52));
+  applyAiDrawerWidth(next);
+  renderShivAiDrawer();
+}
+
+function startAiResize(e) {
+  if (window.innerWidth <= 960) return;
+  e.preventDefault();
+  document.body.classList.add("ai-resizing");
+  const onMove = ev => {
+    const newW = window.innerWidth - ev.clientX;
+    applyAiDrawerWidth(newW);
+  };
+  const onUp = () => {
+    document.body.classList.remove("ai-resizing");
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerup", onUp);
+    renderShivAiDrawer();
+  };
+  window.addEventListener("pointermove", onMove);
+  window.addEventListener("pointerup", onUp);
+}
+
+function cleanQuestionText(raw) {
+  return String(raw || "")
+    .replace(/[^\x20-\x7E\n]/g, " ")
+    .replace(/\b1\s*K\d\b/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function scrollAiToBottom() {
   requestAnimationFrame(() => {
     const box = document.getElementById("shiv-ai-msgs");
@@ -3909,6 +4026,7 @@ function scrollAiToBottom() {
 function toggleShivAi(forceOpen) {
   state.aiOpen = typeof forceOpen === "boolean" ? forceOpen : !state.aiOpen;
   const drawer = document.getElementById("shiv-ai-drawer");
+  applyAiDrawerWidth(state.aiWidth);
   document.body.classList.toggle("ai-split-open", state.aiOpen);
   if (!drawer) return;
   if (state.aiOpen) {
@@ -3945,18 +4063,21 @@ function openShivAiForQuestion(cardId, num) {
   if (!found) { toggleShivAi(true); return; }
   const { card, subj, unitKey } = found;
   const unitMeta = (subj.units || []).find(u => u.id === unitKey);
+  const cleanTitle = cleanQuestionText(card.title);
+  const cleanSearch = cleanQuestionText(card.searchText);
   state.aiContext = {
     cardId: card.id,
     num,
-    title: card.title,
+    title: cleanTitle || card.title,
     marks: card.marks,
     subjectName: subj.name,
     subjectCode: subj.code,
     subjId: subj.id,
     unit: unitMeta ? `${unitMeta.short} — ${unitMeta.title}` : unitKey,
   };
-  const extraText = card.searchText && card.searchText !== card.title ? `\nDetails: ${card.searchText}` : "";
-  const autoPrompt = `Write an AKTU ${card.marks}-Mark exam answer for:\n"${card.title}"${extraText}`;
+  const useSearch = cleanSearch && cleanSearch.length > cleanTitle.length + 12 && !cleanSearch.toLowerCase().startsWith(cleanTitle.toLowerCase().slice(0, 20));
+  const qText = useSearch ? `${cleanTitle}\n(${cleanSearch})` : cleanTitle;
+  const autoPrompt = `Write an AKTU ${card.marks}-Mark exam answer for:\n${qText}`;
   state.aiDraft = "";
   toggleShivAi(true);
   sendShivAiMessage(autoPrompt);
@@ -3992,16 +4113,70 @@ function clearShivAiChat() {
   renderShivAiDrawer();
 }
 
+function formatAiInline(escaped) {
+  return escaped
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+}
+
 function formatAiMarkdown(raw) {
-  let s = escHtml(raw || "");
-  s = s.replace(/```([\s\S]*?)```/g, (_, code) => `<pre style="background:var(--surface-2);border:1px solid var(--border);padding:8px;overflow:auto;font-size:11.5px;"><code>${code.trim()}</code></pre>`);
-  s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
-  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-  s = s.replace(/^### (.+)$/gm, "<h4>$1</h4>");
-  s = s.replace(/^## (.+)$/gm, "<h3>$1</h3>");
-  s = s.replace(/^# (.+)$/gm, "<h3>$1</h3>");
-  s = s.replace(/\n/g, "<br />");
-  return s;
+  const codeBlocks = [];
+  let txt = String(raw || "").replace(/\r\n/g, "\n");
+  txt = txt.replace(/```[a-zA-Z]*\n?([\s\S]*?)```/g, (_, code) => {
+    const idx = codeBlocks.length;
+    codeBlocks.push(`<pre><code>${escHtml(code.trim())}</code></pre>`);
+    return `\n@@CODEBLOCK_${idx}@@\n`;
+  });
+
+  const lines = txt.split("\n");
+  const out = [];
+  let listType = null; // "ul" | "ol"
+  const closeList = () => {
+    if (listType) { out.push(`</${listType}>`); listType = null; }
+  };
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) {
+      closeList();
+      continue;
+    }
+    const cbMatch = line.match(/^@@CODEBLOCK_(\d+)@@$/);
+    if (cbMatch) {
+      closeList();
+      out.push(codeBlocks[Number(cbMatch[1])]);
+      continue;
+    }
+    if (/^(-{3,}|\*{3,})$/.test(line)) {
+      closeList();
+      out.push('<hr class="ai-hr" />');
+      continue;
+    }
+    const hMatch = line.match(/^(#{1,4})\s+(.+)$/);
+    if (hMatch) {
+      closeList();
+      const tag = hMatch[1].length <= 2 ? "h3" : "h4";
+      out.push(`<${tag}>${formatAiInline(escHtml(hMatch[2]))}</${tag}>`);
+      continue;
+    }
+    const ulMatch = line.match(/^[-*•]\s+(.+)$/);
+    if (ulMatch) {
+      if (listType !== "ul") { closeList(); out.push("<ul>"); listType = "ul"; }
+      out.push(`<li>${formatAiInline(escHtml(ulMatch[1]))}</li>`);
+      continue;
+    }
+    const olMatch = line.match(/^\d+[.)]\s+(.+)$/);
+    if (olMatch) {
+      if (listType !== "ol") { closeList(); out.push("<ol>"); listType = "ol"; }
+      out.push(`<li>${formatAiInline(escHtml(olMatch[1]))}</li>`);
+      continue;
+    }
+    closeList();
+    out.push(`<p>${formatAiInline(escHtml(line))}</p>`);
+  }
+  closeList();
+  return out.join("");
 }
 
 async function copyAiReply(idx) {
@@ -4130,7 +4305,9 @@ function renderShivAiDrawer() {
     ? `<div class="ai-msg bot" style="color:var(--muted);"><span class="trishul-mark">Ψ</span> Thinking in ${state.aiLangMode === "english" ? "Only English" : state.aiLangMode === "learning" ? "Learning Mode" : "Both Modes"}...</div>`
     : "";
 
+  const isExpanded = state.aiWidth > 500;
   drawer.innerHTML = `
+    <div class="shiv-ai-resizer" onpointerdown="startAiResize(event)" title="Drag to resize slider"></div>
     <div class="shiv-ai-hdr">
       <div class="shiv-ai-title">
         <span class="trishul-mark" aria-hidden="true">Ψ</span>
@@ -4138,6 +4315,7 @@ function renderShivAiDrawer() {
         <span class="note-tag-pill">AKTU Tutor</span>
       </div>
       <div style="display:flex; gap:6px; align-items:center;">
+        <button type="button" class="mini-btn hide-sm" id="ai-expand-btn" onclick="toggleAiExpand()" title="${isExpanded ? 'Compact width' : 'Expand slider'}">${isExpanded ? "⤡ Compact" : "⤢ Expand"}</button>
         ${state.aiMessages.length ? `<button type="button" class="mini-btn" onclick="clearShivAiChat()">Clear</button>` : ""}
         <button type="button" class="mini-btn" onclick="toggleShivAi(false)">✕</button>
       </div>
