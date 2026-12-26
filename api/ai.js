@@ -67,7 +67,7 @@ module.exports = async (req, res) => {
     const configured = Boolean((process.env.GEMINI_API_KEY || "").trim());
     return res.status(200).json({
       configured,
-      model: process.env.GEMINI_MODEL || "gemini-2.5-flash",
+      model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
       hourlyLimit: MAX_REQ_PER_WINDOW,
     });
   }
@@ -121,8 +121,8 @@ module.exports = async (req, res) => {
   }
   contents.push({ role: "user", parts: [{ text: prompt }] });
 
-  const primaryModel = (process.env.GEMINI_MODEL || "gemini-2.5-flash").trim();
-  const modelsToTry = primaryModel === "gemini-2.0-flash" ? [primaryModel] : [primaryModel, "gemini-2.0-flash"];
+  const primaryModel = (process.env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim();
+  const modelsToTry = primaryModel === "gemini-3.5-flash-lite" ? [primaryModel] : [primaryModel, "gemini-3.5-flash-lite"];
 
   let lastErr = "Gemini API request failed.";
   for (const model of modelsToTry) {
@@ -131,6 +131,7 @@ module.exports = async (req, res) => {
       const apiResp = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(25000),
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemText }] },
           contents,
