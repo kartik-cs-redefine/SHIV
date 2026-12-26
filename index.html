@@ -1598,6 +1598,22 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   background: var(--surface-2);
 }
 
+.google-btn {
+  width: 100%;
+  justify-content: center;
+  padding: 11px 14px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid var(--border-strong);
+  gap: 10px;
+  font-weight: 700;
+}
+
+.google-btn:hover:not(:disabled) {
+  background: var(--surface-2);
+  box-shadow: 2px 2px 0 var(--border-strong);
+}
+
 /* Account & Progress Report Modal */
 .account-box {
   background: var(--surface);
@@ -1923,14 +1939,21 @@ async function initAuthBackend() {
 
   if (supabaseClient) {
     try {
+      const hasOAuthParams = window.location.search.includes("code=") || window.location.hash.includes("access_token=");
       const { data } = await supabaseClient.auth.getSession();
       if (data && data.session && data.session.user) {
-        await applyAuthenticatedUser(data.session.user, { navigateAfter: false });
+        await applyAuthenticatedUser(data.session.user, { navigateAfter: state.viewMode === "auth" });
+        if (hasOAuthParams && window.history && window.history.replaceState) {
+          window.history.replaceState({}, "", window.location.pathname);
+        }
       }
       supabaseClient.auth.onAuthStateChange(async (event, session) => {
         if (event === "SIGNED_IN" && session && session.user) {
           if (!state.user || state.user.id !== session.user.id) {
             await applyAuthenticatedUser(session.user, { navigateAfter: true });
+          }
+          if ((window.location.search.includes("code=") || window.location.hash.includes("access_token=")) && window.history && window.history.replaceState) {
+            window.history.replaceState({}, "", window.location.pathname);
           }
         } else if (event === "SIGNED_OUT") {
           handleLocalSignOutReset();
@@ -2138,6 +2161,32 @@ function toggleAuthPassVisibility() {
   const btn = document.getElementById("auth-eye-btn");
   if (inp) inp.type = state.authShowPass ? "text" : "password";
   if (btn) btn.textContent = state.authShowPass ? "Hide" : "Show";
+}
+
+async function handleGoogleSignIn() {
+  if (state.authBusy) return;
+  if (!state.backendConfigured || !supabaseClient) {
+    state.authError = "Supabase backend is not configured yet.";
+    renderAuthView();
+    return;
+  }
+  state.authBusy = true;
+  state.authError = "";
+  state.authMsg = "";
+  renderAuthView();
+  try {
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: window.location.origin,
+      },
+    });
+    if (error) throw error;
+  } catch (err) {
+    state.authBusy = false;
+    state.authError = err && err.message ? err.message : "Google sign-in could not be started.";
+    renderAuthView();
+  }
 }
 
 async function handleAuthSubmit(e) {
@@ -2639,7 +2688,7 @@ function renderAuthView() {
           ${isSignup ? `
             <div class="auth-field">
               <label for="auth-name">Full Name</label>
-              <input class="auth-input" id="auth-name" type="text" placeholder="e.g. Kartik Sharma" autocomplete="name" />
+              <input class="auth-input" id="auth-name" type="text" placeholder="e.g. Kartik Kumar" autocomplete="name" />
             </div>
           ` : ""}
 
@@ -2664,6 +2713,16 @@ function renderAuthView() {
         </form>
 
         <div class="auth-divider">or</div>
+
+        <button type="button" class="btn-box google-btn" id="google-auth-btn" onclick="handleGoogleSignIn()" ${state.authBusy ? "disabled" : ""}>
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.25-.95 2.31-2.02 3.02l3.27 2.54c1.91-1.76 3.01-4.35 3.01-7.43 0-.71-.06-1.4-.18-2.03H12z"/>
+            <path fill="#34A853" d="M12 22c2.7 0 4.96-.9 6.62-2.44l-3.27-2.54c-.9.6-2.06.96-3.35.96-2.58 0-4.77-1.74-5.55-4.08H3.07v2.61A10 10 0 0 0 12 22z"/>
+            <path fill="#4A90E2" d="M6.45 13.9a5.98 5.98 0 0 1 0-3.8V7.49H3.07a10 10 0 0 0 0 9.02l3.38-2.61z"/>
+            <path fill="#FBBC05" d="M12 6.02c1.47 0 2.79.51 3.83 1.5l2.87-2.87C16.95 3.02 14.7 2 12 2a10 10 0 0 0-8.93 5.49l3.38 2.61C7.23 7.76 9.42 6.02 12 6.02z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
 
         <button type="button" class="btn-box skip-btn" id="skip-auth-btn" onclick="skipAuth()">
           Skip Login · Continue as Guest (Local Storage) →
