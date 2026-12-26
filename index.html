@@ -1,0 +1,2093 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SHIV · B.Tech Semester 4 PYQ &amp; Syllabus Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+<script src="sem4-data.js"></script>
+<style>
+:root {
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --surface-2: #edf1f7;
+  --surface-hover: #f8fafc;
+  --ink: #0b1220;
+  --ink-2: #334155;
+  --muted: #64748b;
+  --border: #cbd5e1;
+  --border-strong: #0f172a;
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.10);
+  --accent-contrast: #ffffff;
+  --cut-bg: rgba(16, 185, 129, 0.08);
+  --cut-border: #10b981;
+  --cut-ink: #047857;
+  --hl-bg: rgba(245, 158, 11, 0.16);
+  --hl-border: #d97706;
+  --hl-ink: #92400e;
+  --shadow: 0 2px 0 rgba(15, 23, 42, 0.08);
+  --shadow-strong: 4px 4px 0 rgba(15, 23, 42, 0.90);
+}
+
+html[data-theme="dark"] {
+  --bg: #080c14;
+  --surface: #101725;
+  --surface-2: #172033;
+  --surface-hover: #1b263c;
+  --ink: #f1f5f9;
+  --ink-2: #cbd5e1;
+  --muted: #94a3b8;
+  --border: #27344d;
+  --border-strong: #475569;
+  --accent: #60a5fa;
+  --accent-soft: rgba(96, 165, 250, 0.14);
+  --accent-contrast: #080c14;
+  --cut-bg: rgba(16, 185, 129, 0.14);
+  --cut-border: #34d399;
+  --cut-ink: #6ee7b7;
+  --hl-bg: rgba(251, 191, 36, 0.16);
+  --hl-border: #fbbf24;
+  --hl-ink: #fde68a;
+  --shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+  --shadow-strong: 4px 4px 0 rgba(0, 0, 0, 0.70);
+}
+
+/* Subject-specific crisp accent overrides */
+.theme-coa { --accent: #0891b2; --accent-soft: rgba(8, 145, 178, 0.11); }
+.theme-da { --accent: #7c3aed; --accent-soft: rgba(124, 58, 237, 0.11); }
+.theme-dbms { --accent: #059669; --accent-soft: rgba(5, 150, 105, 0.11); }
+.theme-hv { --accent: #d97706; --accent-soft: rgba(217, 119, 6, 0.12); }
+.theme-python { --accent: #2563eb; --accent-soft: rgba(37, 99, 235, 0.11); }
+.theme-stats { --accent: #e11d48; --accent-soft: rgba(225, 29, 72, 0.11); }
+
+html[data-theme="dark"] .theme-coa { --accent: #22d3ee; --accent-soft: rgba(34, 211, 238, 0.14); }
+html[data-theme="dark"] .theme-da { --accent: #a78bfa; --accent-soft: rgba(167, 139, 250, 0.14); }
+html[data-theme="dark"] .theme-dbms { --accent: #34d399; --accent-soft: rgba(52, 211, 153, 0.14); }
+html[data-theme="dark"] .theme-hv { --accent: #fbbf24; --accent-soft: rgba(251, 191, 36, 0.15); }
+html[data-theme="dark"] .theme-python { --accent: #60a5fa; --accent-soft: rgba(96, 165, 250, 0.14); }
+html[data-theme="dark"] .theme-stats { --accent: #fb7185; --accent-soft: rgba(251, 113, 133, 0.14); }
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  border-radius: 0 !important;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  line-height: 1.5;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1, h2, h3, h4, .brand-title {
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.mono {
+  font-family: "JetBrains Mono", Consolas, monospace;
+}
+
+button, input {
+  font-family: inherit;
+  outline: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* Sticky Top Navigation Bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: var(--surface);
+  border-bottom: 2px solid var(--border-strong);
+  padding: 0 24px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.brand-mark {
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  padding: 6px 10px;
+  flex-shrink: 0;
+}
+
+.brand-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.brand-title {
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-sub {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.btn-box {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid var(--border-strong);
+  padding: 8px 13px;
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.14s ease, color 0.16s ease;
+  white-space: nowrap;
+}
+
+.btn-box:hover:not(:disabled) {
+  background: var(--surface-2);
+  transform: translateY(-1px);
+  box-shadow: 2px 2px 0 var(--border-strong);
+}
+
+.btn-box:active:not(:disabled),
+.unit-tab:active,
+.f-pill:active,
+.inst-tab:active,
+.mini-btn:active,
+.btn-learnt:active,
+.topic-main-btn:active,
+.footer-git-link:active {
+  transform: translate(1px, 1px) scale(0.975) !important;
+  box-shadow: none !important;
+}
+
+.btn-box:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-accent {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: var(--border-strong);
+}
+
+.btn-accent:hover:not(:disabled) {
+  filter: brightness(1.06);
+  background: var(--accent);
+}
+
+.btn-dark {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+
+.btn-dark:hover:not(:disabled) {
+  background: var(--ink-2);
+}
+
+.stat-pill {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Main Container */
+.container {
+  max-width: 1280px;
+  width: 100%;
+  flex: 1 0 auto;
+  margin: 0 auto;
+  padding: 28px 24px 56px 24px;
+}
+
+/* Landing / Hub View */
+.hero-box {
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  border-left: 8px solid var(--accent);
+  box-shadow: var(--shadow-strong);
+  padding: 26px 28px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.hero-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.hero-box h1 {
+  margin: 0 0 8px 0;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.hero-box p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14.5px;
+  max-width: 680px;
+}
+
+.hero-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(96px, 1fr));
+  gap: 10px;
+}
+
+.metric-cell {
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-2);
+  padding: 12px 14px;
+  text-align: center;
+}
+
+.metric-num {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.metric-lbl {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  margin-top: 4px;
+}
+
+.alert-banner {
+  border: 1px solid #f59e0b;
+  border-left: 5px solid #d97706;
+  background: var(--hl-bg);
+  color: var(--hl-ink);
+  padding: 11px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 24px;
+}
+
+.section-heading-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 16px;
+  gap: 12px;
+}
+
+.section-heading-row h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.landing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.subj-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-top: 6px solid var(--accent);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.subj-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-strong);
+}
+
+.subj-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.code-tag {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  padding: 3px 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.papers-tag {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.subj-card h3 {
+  margin: 0 0 8px 0;
+  font-size: 18.5px;
+  line-height: 1.25;
+}
+
+.subj-card p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
+.subj-stats-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 11px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.subj-prog-track {
+  height: 5px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.subj-prog-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.25s ease;
+}
+
+.subj-actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+/* Subject Workspace */
+.subj-hero {
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  border-left: 8px solid var(--accent);
+  padding: 22px 24px;
+  margin-bottom: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+}
+
+.subj-hero-info {
+  flex: 1 1 420px;
+}
+
+.subj-hero-info h1 {
+  margin: 4px 0 6px 0;
+  font-size: 24px;
+}
+
+.subj-hero-info p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13.5px;
+}
+
+.pdf-actions-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Clean Unit Tab Strip */
+.tab-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid var(--border-strong);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.tab-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.unit-tab {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  color: var(--ink-2);
+  padding: 9px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.unit-tab:hover {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+}
+
+.unit-tab.active {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: var(--border-strong);
+}
+
+.unit-tab .tab-cnt {
+  background: rgba(15, 23, 42, 0.12);
+  padding: 1px 6px;
+  font-size: 11px;
+  font-family: "JetBrains Mono", monospace;
+}
+
+html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.unit-tab.active .tab-cnt {
+  background: rgba(255, 255, 255, 0.22);
+  color: var(--accent-contrast);
+}
+
+.unit-tab.bonus-tab.active {
+  background: #d97706;
+  color: #ffffff;
+}
+
+/* ============================================================
+   INTERACTIVE POINT-WISE SYLLABUS TRACKER
+   ============================================================ */
+.tracker-bar {
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  position: sticky;
+  top: 72px;
+  z-index: 40;
+  box-shadow: var(--shadow);
+}
+
+.tracker-stats {
+  flex: 1 1 280px;
+}
+
+.tracker-nums {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 7px;
+}
+
+.prog-outer {
+  height: 9px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  width: 100%;
+  max-width: 420px;
+}
+
+.prog-inner {
+  height: 100%;
+  background: var(--cut-border);
+  transition: width 0.2s ease;
+}
+
+.tracker-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tracker-hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+}
+
+.syl-unit-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  margin-bottom: 18px;
+  box-shadow: var(--shadow);
+}
+
+.syl-unit-hdr {
+  background: var(--surface-2);
+  border-bottom: 1.5px solid var(--border-strong);
+  padding: 12px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.syl-unit-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.syl-unit-badge {
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 8px;
+  text-transform: uppercase;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.syl-unit-hdr h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.syl-unit-hrs {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.syl-unit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.syl-groups-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 16px 18px;
+}
+
+.syl-group-box {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 12px 14px;
+}
+
+.syl-group-name {
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+}
+
+.topic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.topic-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-left: 3px solid transparent;
+  background: var(--surface-hover);
+  transition: background 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
+}
+
+.topic-row:hover {
+  border-color: var(--border-strong);
+}
+
+.topic-row.is-hl {
+  background: var(--hl-bg);
+  border-color: var(--hl-border);
+  border-left: 4px solid var(--hl-border);
+}
+
+.topic-row.is-cut {
+  background: var(--cut-bg);
+  border-color: var(--cut-border);
+  border-left: 4px solid var(--cut-border);
+}
+
+.topic-main-btn {
+  flex: 1;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 500;
+}
+
+.topic-check {
+  width: 17px;
+  height: 17px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.topic-row.is-cut .topic-check {
+  background: var(--cut-border);
+  border-color: var(--cut-border);
+  color: #ffffff;
+}
+
+.topic-row.is-cut .topic-text {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  color: var(--muted);
+}
+
+.topic-row.is-hl:not(.is-cut) .topic-text {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.topic-row-btns {
+  display: flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.mini-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  padding: 3px 7px;
+  font-size: 11px;
+  font-weight: 800;
+  transition: all 0.1s ease;
+}
+
+.mini-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.mini-btn.active-hl {
+  background: var(--hl-border);
+  border-color: var(--hl-border);
+  color: #0f172a;
+}
+
+.mini-btn.active-cut {
+  background: var(--cut-border);
+  border-color: var(--cut-border);
+  color: #ffffff;
+}
+
+/* ============================================================
+   UNIT QUESTION BANK EXPLORER
+   ============================================================ */
+.paper-index-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  margin-bottom: 16px;
+  align-items: center;
+}
+
+.paper-chip {
+  font-size: 11.5px;
+  font-weight: 700;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 3px 8px;
+  color: var(--ink-2);
+  font-family: "JetBrains Mono", monospace;
+}
+
+.filter-bar {
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.search-wrap {
+  flex: 1 1 250px;
+  display: flex;
+  align-items: center;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg);
+}
+
+.search-wrap input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 9px 12px;
+  color: var(--ink);
+  font-size: 13.5px;
+}
+
+.filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.f-pill {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--ink-2);
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.f-pill.active {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+
+.q-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.q-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  box-shadow: var(--shadow);
+}
+
+.q-card.is-learnt {
+  border-left: 5px solid var(--cut-border);
+}
+
+.q-card-hdr {
+  padding: 12px 16px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.q-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex: 1 1 340px;
+}
+
+.q-idx {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.q-title {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+.q-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.badge-rep {
+  background: var(--hl-bg);
+  color: var(--hl-ink);
+  border: 1px solid var(--hl-border);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 8px;
+}
+
+.badge-marks {
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 8px;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.btn-learnt {
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.btn-learnt.active {
+  background: var(--cut-border);
+  border-color: var(--cut-border);
+  color: #ffffff;
+}
+
+.inst-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 16px 0 16px;
+  background: var(--surface);
+}
+
+.inst-tab {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.inst-tab.active {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: var(--border-strong);
+}
+
+.q-img-wrap {
+  padding: 14px 16px;
+}
+
+.q-paper-frame {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  padding: 10px;
+}
+
+.q-paper-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  color: #475569;
+  margin-bottom: 6px;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.q-paper-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: zoom-in;
+}
+
+.empty-state {
+  background: var(--surface);
+  border: 1.5px dashed var(--border-strong);
+  padding: 36px 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Lightbox Zoom & Download Progress Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 12, 20, 0.84);
+  z-index: 120;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.lightbox-box {
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  max-width: 1040px;
+  width: 100%;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.lightbox-hdr {
+  padding: 12px 16px;
+  background: var(--surface-2);
+  border-bottom: 1.5px solid var(--border-strong);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.lightbox-body {
+  padding: 16px;
+  overflow: auto;
+  background: #ffffff;
+  text-align: center;
+}
+
+.lightbox-body img {
+  max-width: 100%;
+  height: auto;
+}
+
+.dl-box {
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  box-shadow: var(--shadow-strong);
+  max-width: 420px;
+  width: 100%;
+  padding: 22px 24px;
+}
+
+.dl-title {
+  font-weight: 800;
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+
+.dl-sub {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 14px;
+  word-break: break-word;
+}
+
+.dl-bar-outer {
+  height: 12px;
+  background: var(--surface-2);
+  border: 1.5px solid var(--border-strong);
+  margin-bottom: 8px;
+}
+
+.dl-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 0.15s linear;
+}
+
+.dl-pct {
+  font-size: 12px;
+  font-weight: 800;
+  font-family: "JetBrains Mono", monospace;
+  text-align: right;
+}
+
+/* Tablet & Mobile Responsiveness */
+@media (max-width: 980px) {
+  .landing-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .syl-groups-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    padding: 6px 10px;
+    height: 54px;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .topbar-left {
+    gap: 8px;
+  }
+  .brand-mark {
+    padding: 5px 7px;
+    font-size: 11px;
+  }
+  .brand-sub {
+    display: none;
+  }
+  .topbar .btn-box {
+    padding: 6px 9px;
+    font-size: 11.5px;
+  }
+  .container {
+    padding: 14px 12px 48px 12px;
+  }
+  .hero-box {
+    padding: 18px 16px;
+  }
+  .hero-box h1 {
+    font-size: 22px;
+  }
+  .hero-metrics {
+    width: 100%;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .landing-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .subj-hero {
+    padding: 16px;
+  }
+  .subj-hero-info h1 {
+    font-size: 20px;
+  }
+  .pdf-actions-group {
+    width: 100%;
+  }
+  .pdf-actions-group .btn-box {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .tracker-bar {
+    position: static;
+    padding: 12px;
+  }
+  .syl-unit-hdr {
+    padding: 12px;
+  }
+  .syl-groups-grid {
+    padding: 12px;
+    gap: 12px;
+  }
+  .q-card-hdr {
+    padding: 10px 12px;
+  }
+  .q-img-wrap {
+    padding: 10px 12px;
+  }
+  .q-paper-frame {
+    padding: 6px;
+  }
+  .hide-sm {
+    display: none !important;
+  }
+  .footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px 12px;
+  }
+}
+
+/* ================= TRANSITION EFFECTS & CLICK FEEDBACK ================= */
+@keyframes viewEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes clickFlash {
+  0% {
+    outline: 2px solid var(--accent);
+    outline-offset: 0px;
+  }
+  100% {
+    outline: 2px solid transparent;
+    outline-offset: 4px;
+  }
+}
+
+.view-enter {
+  animation: viewEnter 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tab-enter {
+  animation: viewEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.view-enter .subj-card {
+  animation: cardReveal 0.30s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+.tab-enter .q-card,
+.tab-enter .syl-unit-card {
+  animation: cardReveal 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.modal-backdrop {
+  transition: opacity 0.18s ease, visibility 0.18s ease;
+}
+
+.modal-backdrop.open .lightbox-box,
+.modal-backdrop.open .dl-box {
+  animation: modalPop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.is-clicking {
+  animation: clickFlash 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.unit-tab, .f-pill, .inst-tab, .mini-btn, .btn-learnt {
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.unit-tab:hover:not(.active),
+.f-pill:hover:not(.active),
+.inst-tab:hover:not(.active) {
+  transform: translateY(-1px);
+}
+
+.prog-inner, .subj-prog-fill {
+  transition: width 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-enter, .tab-enter, .view-enter .subj-card, .tab-enter .q-card, .tab-enter .syl-unit-card,
+  .modal-backdrop.open .lightbox-box, .modal-backdrop.open .dl-box, .is-clicking {
+    animation: none !important;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ================= BOXY FOOTER ================= */
+.site-footer {
+  background: var(--surface);
+  border-top: 2px solid var(--border-strong);
+  margin-top: auto;
+}
+
+.footer-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 18px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.footer-meta {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.footer-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.footer-git-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  text-decoration: none;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.14s ease;
+}
+
+.footer-git-link:hover {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: var(--border-strong);
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0 var(--border-strong);
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <button id="back-btn" class="btn-box" style="display:none;" onclick="goHome()">← Subjects</button>
+    <div class="brand-mark">SHIV</div>
+    <div class="brand-meta">
+      <div class="brand-title" id="nav-title">Semester 4 · Exam &amp; Syllabus Archive</div>
+      <div class="brand-sub" id="nav-sub">PSIT B.Tech · CS / CSE · 6 Subjects · 43 Papers</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="stat-pill hide-sm" id="nav-progress-pill">Syllabus: 0% Cut</div>
+    <button class="btn-box" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle color theme">🌙 Dark</button>
+  </div>
+</header>
+
+<main class="container">
+  <!-- VIEW 1: LANDING SUBJECT HUB -->
+  <section id="hub-view"></section>
+
+  <!-- VIEW 2: SUBJECT WORKSPACE -->
+  <section id="subject-view" style="display:none;"></section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-meta">SHIV · PSIT B.Tech Semester 4 Archive &amp; Syllabus Tracker</div>
+    <div class="footer-credit">
+      <span>Built by</span>
+      <a class="footer-git-link" id="footer-github-link" href="https://github.com/kartik-cs-redefine" target="_blank" rel="noopener noreferrer" aria-label="Visit kartik-cs-redefine on GitHub">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+        <span>kartik-cs-redefine</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<!-- LIGHTBOX MODAL -->
+<div class="modal-backdrop" id="lightbox-modal" onclick="if(event.target===this) closeLightbox()">
+  <div class="lightbox-box">
+    <div class="lightbox-hdr">
+      <div class="mono" style="font-size:12.5px; font-weight:700;" id="lightbox-caption">Question Preview</div>
+      <button class="btn-box btn-dark" onclick="closeLightbox()">✕ Close</button>
+    </div>
+    <div class="lightbox-body">
+      <img id="lightbox-img" src="" alt="Full resolution question preview" />
+    </div>
+  </div>
+</div>
+
+<!-- STREAMING PDF DOWNLOAD MODAL -->
+<div class="modal-backdrop" id="dl-modal">
+  <div class="dl-box">
+    <div class="dl-title" id="dl-title">Preparing PDF Download...</div>
+    <div class="dl-sub" id="dl-sub">Connecting to archive server</div>
+    <div class="dl-bar-outer"><div class="dl-bar-fill" id="dl-fill"></div></div>
+    <div class="dl-pct" id="dl-pct">0%</div>
+  </div>
+</div>
+
+<script>
+const DATA = window.SEM4_DATA || {};
+const SUBJECT_ORDER = ["coa", "da", "dbms", "human_values", "python", "statistics"];
+
+// Persistent stores
+const KEY_THEME = "sem4_theme_v1";
+const KEY_TRACKER = "sem4_syl_tracker_v1";
+const KEY_LEARNT = "sem4_q_learnt_v1";
+
+let state = {
+  theme: localStorage.getItem(KEY_THEME) || "light",
+  currentSubj: null,
+  activeTab: "syllabus", // "syllabus" | "unit1".."unit5" | "bonus"
+  animateRoute: "view", // "view" | "tab" | null
+  searchQuery: "",
+  marksFilter: "all", // "all" | "2" | "long" | "rep"
+  statusFilter: "all", // "all" | "todo" | "learnt"
+  activeInstanceIdx: {}, // cardId -> idx or "all"
+  tracker: loadJson(KEY_TRACKER, {}), // subjId -> { cut: {topicId: true}, hl: {topicId: true} }
+  learnt: loadJson(KEY_LEARNT, {}),   // cardId -> true
+  undoStacks: {}, // subjId -> [serialized snapshots]
+  redoStacks: {}, // subjId -> [serialized snapshots]
+};
+
+function loadJson(k, fb) {
+  try { return JSON.parse(localStorage.getItem(k) || "") || fb; } catch { return fb; }
+}
+function saveJson(k, v) {
+  localStorage.setItem(k, JSON.stringify(v));
+}
+
+function escHtml(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/* ================= THEME ================= */
+function applyTheme(t) {
+  state.theme = t;
+  document.documentElement.setAttribute("data-theme", t);
+  localStorage.setItem(KEY_THEME, t);
+  const btn = document.getElementById("theme-toggle");
+  if (btn) btn.textContent = t === "dark" ? "☀️ Light" : "🌙 Dark";
+}
+
+function toggleTheme() {
+  applyTheme(state.theme === "dark" ? "light" : "dark");
+}
+
+/* ================= SYLLABUS TRACKER STATE + UNDO/REDO ================= */
+function getSubjTracker(subjId) {
+  if (!state.tracker[subjId]) state.tracker[subjId] = { cut: {}, hl: {} };
+  if (!state.tracker[subjId].cut) state.tracker[subjId].cut = {};
+  if (!state.tracker[subjId].hl) state.tracker[subjId].hl = {};
+  return state.tracker[subjId];
+}
+
+function pushUndo(subjId) {
+  const snap = JSON.stringify(getSubjTracker(subjId));
+  if (!state.undoStacks[subjId]) state.undoStacks[subjId] = [];
+  state.undoStacks[subjId].push(snap);
+  if (state.undoStacks[subjId].length > 100) state.undoStacks[subjId].shift();
+  state.redoStacks[subjId] = [];
+}
+
+function persistTracker() {
+  saveJson(KEY_TRACKER, state.tracker);
+  updateGlobalNavProgress();
+}
+
+function toggleTopicCut(subjId, topicId) {
+  pushUndo(subjId);
+  const tr = getSubjTracker(subjId);
+  if (tr.cut[topicId]) delete tr.cut[topicId];
+  else tr.cut[topicId] = true;
+  persistTracker();
+  renderCurrentView();
+}
+
+function toggleTopicHighlight(subjId, topicId) {
+  pushUndo(subjId);
+  const tr = getSubjTracker(subjId);
+  if (tr.hl[topicId]) delete tr.hl[topicId];
+  else tr.hl[topicId] = true;
+  persistTracker();
+  renderCurrentView();
+}
+
+function toggleUnitAllCut(subjId, unitId) {
+  const pts = DATA[subjId].syllabusPoints[unitId] || [];
+  if (!pts.length) return;
+  pushUndo(subjId);
+  const tr = getSubjTracker(subjId);
+  const allCut = pts.every(p => tr.cut[p.id]);
+  pts.forEach(p => {
+    if (allCut) delete tr.cut[p.id];
+    else tr.cut[p.id] = true;
+  });
+  persistTracker();
+  renderCurrentView();
+}
+
+function resetSubjectTracker(subjId) {
+  const tr = getSubjTracker(subjId);
+  if (!Object.keys(tr.cut).length && !Object.keys(tr.hl).length) return;
+  pushUndo(subjId);
+  state.tracker[subjId] = { cut: {}, hl: {} };
+  persistTracker();
+  renderCurrentView();
+}
+
+function undoTracker(subjId) {
+  const stack = state.undoStacks[subjId] || [];
+  if (!stack.length) return;
+  if (!state.redoStacks[subjId]) state.redoStacks[subjId] = [];
+  state.redoStacks[subjId].push(JSON.stringify(getSubjTracker(subjId)));
+  state.tracker[subjId] = JSON.parse(stack.pop());
+  persistTracker();
+  renderCurrentView();
+}
+
+function redoTracker(subjId) {
+  const stack = state.redoStacks[subjId] || [];
+  if (!stack.length) return;
+  if (!state.undoStacks[subjId]) state.undoStacks[subjId] = [];
+  state.undoStacks[subjId].push(JSON.stringify(getSubjTracker(subjId)));
+  state.tracker[subjId] = JSON.parse(stack.pop());
+  persistTracker();
+  renderCurrentView();
+}
+
+function getSyllabusStats(subjId) {
+  const syl = DATA[subjId].syllabusPoints || {};
+  const tr = getSubjTracker(subjId);
+  let total = 0, cut = 0, hl = 0;
+  Object.values(syl).forEach(arr => {
+    arr.forEach(p => {
+      total++;
+      if (tr.cut[p.id]) cut++;
+      if (tr.hl[p.id]) hl++;
+    });
+  });
+  return { total, cut, hl, pct: total ? Math.round((cut / total) * 100) : 0 };
+}
+
+function updateGlobalNavProgress() {
+  let total = 0, cut = 0;
+  SUBJECT_ORDER.forEach(id => {
+    if (!DATA[id]) return;
+    const st = getSyllabusStats(id);
+    total += st.total;
+    cut += st.cut;
+  });
+  const pct = total ? Math.round((cut / total) * 100) : 0;
+  const pill = document.getElementById("nav-progress-pill");
+  if (pill) pill.textContent = `Syllabus: ${cut}/${total} Cut (${pct}%)`;
+}
+
+function triggerAnim(el, cls) {
+  if (!el || !cls) return;
+  el.classList.remove("view-enter", "tab-enter");
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+
+/* ================= ROUTING / NAVIGATION ================= */
+function openSubject(subjId, tab) {
+  state.currentSubj = subjId;
+  state.activeTab = tab || "syllabus";
+  state.animateRoute = "view";
+  state.searchQuery = "";
+  state.marksFilter = "all";
+  state.statusFilter = "all";
+  document.body.className = DATA[subjId].themeClass;
+  window.location.hash = `${subjId}/${state.activeTab}`;
+  window.scrollTo({ top: 0, behavior: "instant" });
+  renderCurrentView();
+}
+
+function goHome() {
+  state.currentSubj = null;
+  state.animateRoute = "view";
+  document.body.className = "";
+  window.location.hash = "";
+  window.scrollTo({ top: 0, behavior: "instant" });
+  renderCurrentView();
+}
+
+function switchTab(tabId) {
+  state.activeTab = tabId;
+  state.animateRoute = "tab";
+  state.searchQuery = "";
+  state.marksFilter = "all";
+  state.statusFilter = "all";
+  if (state.currentSubj) window.location.hash = `${state.currentSubj}/${tabId}`;
+  renderCurrentView();
+}
+
+function renderCurrentView() {
+  const hub = document.getElementById("hub-view");
+  const subView = document.getElementById("subject-view");
+  const backBtn = document.getElementById("back-btn");
+  const navTitle = document.getElementById("nav-title");
+  const navSub = document.getElementById("nav-sub");
+  const animMode = state.animateRoute;
+  state.animateRoute = null;
+
+  if (!state.currentSubj || !DATA[state.currentSubj]) {
+    backBtn.style.display = "none";
+    subView.style.display = "none";
+    hub.style.display = "block";
+    navTitle.textContent = "Semester 4 · Exam & Syllabus Archive";
+    navSub.textContent = "PSIT B.Tech · 6 Subjects · 43 Papers · 1,012 PYQs";
+    renderHub();
+    if (animMode === "view") triggerAnim(hub, "view-enter");
+  } else {
+    const s = DATA[state.currentSubj];
+    backBtn.style.display = "inline-flex";
+    hub.style.display = "none";
+    subView.style.display = "block";
+    navTitle.textContent = `${s.name} (${s.code})`;
+    navSub.textContent = `${s.papers.length} Exam Papers · ${s.totalQuestions} Cropped PYQs`;
+    renderSubjectWorkspace(s);
+    if (animMode === "view") triggerAnim(subView, "view-enter");
+    else if (animMode === "tab") triggerAnim(document.getElementById("tab-content"), "tab-enter");
+  }
+}
+
+/* ================= VIEW 1: LANDING HUB ================= */
+function renderHub() {
+  let totalPapers = 0, totalQs = 0, totalTopics = 0, totalCut = 0;
+  SUBJECT_ORDER.forEach(k => {
+    const s = DATA[k];
+    if (!s) return;
+    totalPapers += s.papers.length;
+    totalQs += s.totalQuestions;
+    const st = getSyllabusStats(k);
+    totalTopics += st.total;
+    totalCut += st.cut;
+  });
+
+  const cardsHtml = SUBJECT_ORDER.map((k, idx) => {
+    const s = DATA[k];
+    if (!s) return "";
+    const st = getSyllabusStats(k);
+    return `
+      <article class="subj-card ${s.themeClass}" style="--i:${idx}">
+        <div>
+          <div class="subj-top">
+            <span class="code-tag">${escHtml(s.code)}</span>
+            <span class="papers-tag">${s.papers.length} Papers · ${s.totalQuestions} Qs</span>
+          </div>
+          <h3>${escHtml(s.name)}</h3>
+          <p>${escHtml(s.desc)}</p>
+        </div>
+        <div>
+          <div class="subj-stats-row">
+            <span>Syllabus Progress</span>
+            <span class="mono">${st.cut}/${st.total} Cut (${st.pct}%)</span>
+          </div>
+          <div class="subj-prog-track"><div class="subj-prog-fill" style="width:${st.pct}%"></div></div>
+          <div class="subj-actions" style="margin-top:12px;">
+            <button class="btn-box btn-accent" onclick="openSubject('${s.id}','syllabus')">Open Workspace →</button>
+            <button class="btn-box" title="Download Clubbed Original Papers PDF" onclick="downloadPdf('${s.combinedPdf}', '${escHtml(s.shortName)} Original Papers PDF')">📥 PDF</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  document.getElementById("hub-view").innerHTML = `
+    <div class="hero-box">
+      <div>
+        <div class="hero-kicker">PSIT Kanpur · B.Tech Computer Science · Semester 4</div>
+        <h1>Structured PYQ &amp; Point-Wise Syllabus Portal</h1>
+        <p>Select any Semester 4 subject below to track official syllabus topics point-by-point (Cut &amp; Highlight with Undo/Redo), practice high-resolution unit-wise PYQ crops, or download offline archives.</p>
+      </div>
+      <div class="hero-metrics">
+        <div class="metric-cell"><div class="metric-num">${SUBJECT_ORDER.length}</div><div class="metric-lbl">Subjects</div></div>
+        <div class="metric-cell"><div class="metric-num">${totalPapers}</div><div class="metric-lbl">Papers</div></div>
+        <div class="metric-cell"><div class="metric-num">${totalQs}</div><div class="metric-lbl">PYQ Crops</div></div>
+      </div>
+    </div>
+
+    <div class="alert-banner">
+      Archive Transparency: 43 valid AKTU question papers verified across all 6 subjects. Source file <code>DA\\2020-21.pdf</code> was corrupt/empty (0 valid pages) and excluded; trailing third-party promo pages in <code>DA\\2019-20.pdf</code> were stripped cleanly. Out-of-syllabus legacy AKTU questions (e.g., Math-IV PDEs/Fourier/ANOVA vs BS303 LPP, Tkinter GUI, RB-Tree/B-Tree/Binomial Heap) are isolated under each subject's <strong>Out of Syllabus</strong> tab.
+    </div>
+
+    <div class="section-heading-row">
+      <h2>Choose a Semester 4 Subject</h2>
+      <span class="mono" style="font-size:12px; color:var(--muted);">Overall Syllabus: ${totalCut}/${totalTopics} topics cut</span>
+    </div>
+
+    <div class="landing-grid">${cardsHtml}</div>
+  `;
+}
+
+/* ================= VIEW 2: SUBJECT WORKSPACE ================= */
+function renderSubjectWorkspace(s) {
+  const st = getSyllabusStats(s.id);
+  const noteBlock = s.note ? `<div class="alert-banner" style="margin:12px 0 0 0; font-size:12.5px;">${escHtml(s.note)}</div>` : "";
+
+  const tabsHtml = [
+    `<button class="unit-tab ${state.activeTab === 'syllabus' ? 'active' : ''}" onclick="switchTab('syllabus')">📋 Official Syllabus <span class="tab-cnt">${st.cut}/${st.total}</span></button>`,
+    ...s.units.map(u => {
+      if (u.id === "bonus" && u.count === 0) return "";
+      const cls = `unit-tab ${u.id === 'bonus' ? 'bonus-tab' : ''} ${state.activeTab === u.id ? 'active' : ''}`;
+      return `<button class="${cls}" onclick="switchTab('${u.id}')">${escHtml(u.short)} <span class="tab-cnt">${u.count}</span></button>`;
+    })
+  ].join("");
+
+  let bodyHtml = "";
+  if (state.activeTab === "syllabus") {
+    bodyHtml = renderSyllabusTrackerHtml(s, st);
+  } else {
+    bodyHtml = renderUnitQuestionsHtml(s, state.activeTab);
+  }
+
+  document.getElementById("subject-view").innerHTML = `
+    <div class="subj-hero">
+      <div class="subj-hero-info">
+        <span class="code-tag">${escHtml(s.code)}</span>
+        <h1>${escHtml(s.name)}</h1>
+        <p>${escHtml(s.desc)}</p>
+        ${noteBlock}
+      </div>
+      <div class="pdf-actions-group">
+        <button class="btn-box btn-dark" onclick="downloadPdf('${s.combinedPdf}', '${escHtml(s.shortName)} All Original PYQ Papers')">📥 Full Papers PDF</button>
+        <button class="btn-box btn-accent" onclick="downloadPdf('${s.bankPdf}', '${escHtml(s.shortName)} Unit-Wise PYQ Bank')">📄 Unit-Wise PYQs PDF</button>
+      </div>
+    </div>
+
+    <nav class="tab-strip" role="tablist">${tabsHtml}</nav>
+    <div id="tab-content">${bodyHtml}</div>
+  `;
+}
+
+function renderSyllabusTrackerHtml(s, st) {
+  const tr = getSubjTracker(s.id);
+  const canUndo = (state.undoStacks[s.id] || []).length > 0;
+  const canRedo = (state.redoStacks[s.id] || []).length > 0;
+
+  const unitsHtml = s.units.filter(u => u.id !== "bonus").map(u => {
+    const pts = s.syllabusPoints[u.id] || [];
+    const uCut = pts.filter(p => tr.cut[p.id]).length;
+    const allCut = pts.length > 0 && uCut === pts.length;
+
+    const groups = [];
+    const gMap = {};
+    pts.forEach(p => {
+      if (!gMap[p.group]) { gMap[p.group] = []; groups.push([p.group, gMap[p.group]]); }
+      gMap[p.group].push(p);
+    });
+
+    const groupsHtml = groups.map(([gName, items]) => {
+      const rowsHtml = items.map(p => {
+        const isCut = !!tr.cut[p.id];
+        const isHl = !!tr.hl[p.id];
+        const rowCls = `topic-row ${isCut ? 'is-cut' : ''} ${isHl ? 'is-hl' : ''}`;
+        return `
+          <div class="${rowCls}" data-topic-id="${escHtml(p.id)}">
+            <button type="button" class="topic-main-btn" onclick="toggleTopicCut('${s.id}', '${p.id}')" title="Click to toggle Cut / Completed">
+              <span class="topic-check">${isCut ? "✓" : ""}</span>
+              <span class="topic-text">${escHtml(p.text)}</span>
+            </button>
+            <div class="topic-row-btns">
+              <button type="button" class="mini-btn ${isHl ? 'active-hl' : ''}" onclick="toggleTopicHighlight('${s.id}', '${p.id}')" title="Highlight topic">★</button>
+              <button type="button" class="mini-btn ${isCut ? 'active-cut' : ''}" onclick="toggleTopicCut('${s.id}', '${p.id}')" title="${isCut ? 'Restore topic' : 'Cut / Complete topic'}">${isCut ? "Done" : "Cut"}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      return `
+        <div class="syl-group-box">
+          <div class="syl-group-name">${escHtml(gName)}</div>
+          <div class="topic-list">${rowsHtml}</div>
+        </div>
+      `;
+    }).join("");
+
+    return `
+      <div class="syl-unit-card">
+        <div class="syl-unit-hdr">
+          <div class="syl-unit-title-wrap">
+            <span class="syl-unit-badge">${escHtml(u.short)}</span>
+            <h3>${escHtml(u.title)}</h3>
+            <span class="syl-unit-hrs">· ${escHtml(u.hours)} · ${uCut}/${pts.length} Cut</span>
+          </div>
+          <div class="syl-unit-actions">
+            <button type="button" class="btn-box" onclick="toggleUnitAllCut('${s.id}', '${u.id}')">${allCut ? "↺ Uncut Unit" : "✓ Cut All"}</button>
+            <button type="button" class="btn-box btn-accent" onclick="switchTab('${u.id}')">View ${u.count} PYQs →</button>
+          </div>
+        </div>
+        <div class="syl-groups-grid">${groupsHtml}</div>
+      </div>
+    `;
+  }).join("");
+
+  return `
+    <div class="tracker-bar">
+      <div class="tracker-stats">
+        <div class="tracker-nums">
+          <span>Syllabus Tracker: <strong class="mono">${st.cut} / ${st.total} Cut (${st.pct}%)</strong></span>
+          <span class="mono" style="color:var(--hl-ink);">★ ${st.hl} Highlighted</span>
+        </div>
+        <div class="prog-outer"><div class="prog-inner" style="width:${st.pct}%"></div></div>
+      </div>
+      <div class="tracker-controls">
+        <button type="button" class="btn-box" id="btn-undo" ${canUndo ? "" : "disabled"} onclick="undoTracker('${s.id}')">↩ Undo</button>
+        <button type="button" class="btn-box" id="btn-redo" ${canRedo ? "" : "disabled"} onclick="redoTracker('${s.id}')">↪ Redo</button>
+        <button type="button" class="btn-box" onclick="resetSubjectTracker('${s.id}')">↺ Reset All</button>
+      </div>
+    </div>
+
+    <div class="tracker-hint">
+      <span><strong>Cut Topic:</strong> Click any syllabus point or <code>Cut</code> to strike it off as completed.</span>
+      <span><strong>Highlight:</strong> Click <code>★</code> to flag priority topics.</span>
+      <span><strong>History:</strong> Every cut, uncut, highlight, or reset supports instant <strong>Undo / Redo</strong>.</span>
+    </div>
+
+    ${unitsHtml}
+  `;
+}
+
+function renderUnitQuestionsHtml(s, unitKey) {
+  const unitMeta = s.units.find(u => u.id === unitKey);
+  const allCards = s.unitMap[unitKey] || [];
+  const qLower = state.searchQuery.trim().toLowerCase();
+
+  const filtered = allCards.filter(card => {
+    if (qLower) {
+      const hay = `${card.title} ${card.searchText} ${card.years.join(" ")}`.toLowerCase();
+      if (!hay.includes(qLower)) return false;
+    }
+    if (state.marksFilter === "2" && Number(card.marks) > 3) return false;
+    if (state.marksFilter === "long" && Number(card.marks) < 4) return false;
+    if (state.marksFilter === "rep" && card.repeatCount < 2) return false;
+    const isL = !!state.learnt[card.id];
+    if (state.statusFilter === "learnt" && !isL) return false;
+    if (state.statusFilter === "todo" && isL) return false;
+    return true;
+  });
+
+  const papersBar = `
+    <div class="paper-index-strip">
+      <strong style="font-size:12px;">Papers:</strong>
+      ${s.papers.map(p => `<span class="paper-chip">${escHtml(p.yr)} · ${escHtml(p.subCode)}</span>`).join("")}
+    </div>
+  `;
+
+  const filterBar = `
+    <div class="filter-bar">
+      <div class="search-wrap">
+        <input type="text" id="q-search-input" value="${escHtml(state.searchQuery)}" placeholder="Search keyword, formula, or year (e.g. 2024-25)..." oninput="onSearchInput(this.value)" />
+      </div>
+      <div class="filter-pills">
+        <button class="f-pill ${state.marksFilter==='all'?'active':''}" onclick="setMarksFilter('all')">All Marks</button>
+        <button class="f-pill ${state.marksFilter==='2'?'active':''}" onclick="setMarksFilter('2')">2 Marks</button>
+        <button class="f-pill ${state.marksFilter==='long'?'active':''}" onclick="setMarksFilter('long')">7/10 Marks</button>
+        <button class="f-pill ${state.marksFilter==='rep'?'active':''}" onclick="setMarksFilter('rep')">Repeated 2×+</button>
+      </div>
+      <div class="filter-pills">
+        <button class="f-pill ${state.statusFilter==='all'?'active':''}" onclick="setStatusFilter('all')">All (${allCards.length})</button>
+        <button class="f-pill ${state.statusFilter==='todo'?'active':''}" onclick="setStatusFilter('todo')">Pending</button>
+        <button class="f-pill ${state.statusFilter==='learnt'?'active':''}" onclick="setStatusFilter('learnt')">Learnt</button>
+      </div>
+    </div>
+  `;
+
+  let cardsBody = "";
+  if (allCards.length === 0) {
+    cardsBody = `
+      <div class="empty-state">
+        No matching legacy AKTU PYQs exist for <strong>${escHtml(unitMeta.short)} — ${escHtml(unitMeta.title)}</strong>.<br />
+        This module is newly aligned to the PSIT Sem 4 syllabus. Check the <strong>Official Syllabus</strong> tab for all point-wise exam topics!
+      </div>
+    `;
+  } else if (filtered.length === 0) {
+    cardsBody = `<div class="empty-state">No questions match your current search or filter. <button class="btn-box" style="margin-left:8px;" onclick="switchTab('${unitKey}')">Reset Filters</button></div>`;
+  } else {
+    cardsBody = `<div class="q-grid">${filtered.map((card, idx) => renderQuestionCard(card, idx + 1)).join("")}</div>`;
+  }
+
+  return `
+    ${papersBar}
+    ${filterBar}
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <strong style="font-size:15px;">${escHtml(unitMeta.short)}: ${escHtml(unitMeta.title)}</strong>
+      <span class="mono" style="font-size:12px; color:var(--muted);">Showing ${filtered.length} of ${allCards.length} question cards</span>
+    </div>
+    ${cardsBody}
+  `;
+}
+
+function renderQuestionCard(card, num) {
+  const isL = !!state.learnt[card.id];
+  const insts = card.instances || [];
+  const selMode = state.activeInstanceIdx[card.id] !== undefined ? state.activeInstanceIdx[card.id] : 0;
+
+  let instTabs = "";
+  if (insts.length > 1) {
+    instTabs = `
+      <div class="inst-tabs">
+        ${insts.map((ins, idx) => `<button class="inst-tab ${selMode === idx ? 'active' : ''}" onclick="setCardInstance('${card.id}', ${idx})">${escHtml(ins.yr)} · ${escHtml(ins.qNum)}</button>`).join("")}
+        <button class="inst-tab ${selMode === 'all' ? 'active' : ''}" onclick="setCardInstance('${card.id}', 'all')">Show All ${insts.length}</button>
+      </div>
+    `;
+  }
+
+  const visibleInsts = selMode === "all" ? insts : [insts[Math.min(Number(selMode) || 0, insts.length - 1)]];
+  const framesHtml = visibleInsts.map(ins => `
+    <div class="q-paper-frame" style="margin-top:8px;">
+      <div class="q-paper-meta">
+        <span>${escHtml(ins.yr)} · ${escHtml(ins.qNum)}</span>
+        <span>${escHtml(ins.marks)} Marks · Click image to zoom</span>
+      </div>
+      <img src="${escHtml(ins.img)}" decoding="async" alt="${escHtml(card.title)}" onclick="openLightbox('${escHtml(ins.img)}', '${escHtml(ins.yr + ' · ' + ins.qNum + ' — ' + card.title)}')" />
+    </div>
+  `).join("");
+
+  return `
+    <article class="q-card ${isL ? 'is-learnt' : ''}" id="card-${escHtml(card.id)}">
+      <div class="q-card-hdr">
+        <div class="q-title-wrap">
+          <span class="q-idx">#${num}</span>
+          <span class="q-title">${escHtml(card.title)}</span>
+        </div>
+        <div class="q-badges">
+          ${card.repeatCount > 1 ? `<span class="badge-rep">🔥 Repeated ${card.repeatCount}×</span>` : ""}
+          <span class="badge-marks">${escHtml(card.marks)}M</span>
+          <button type="button" class="btn-learnt ${isL ? 'active' : ''}" onclick="toggleQuestionLearnt('${card.id}')">${isL ? "✓ Learnt" : "Mark Learnt"}</button>
+        </div>
+      </div>
+      ${instTabs}
+      <div class="q-img-wrap" style="padding-top:${instTabs ? '6px' : '12px'}">
+        ${framesHtml}
+      </div>
+    </article>
+  `;
+}
+
+function setCardInstance(cardId, mode) {
+  state.activeInstanceIdx[cardId] = mode;
+  renderCurrentView();
+}
+
+function toggleQuestionLearnt(cardId) {
+  if (state.learnt[cardId]) delete state.learnt[cardId];
+  else state.learnt[cardId] = true;
+  saveJson(KEY_LEARNT, state.learnt);
+  renderCurrentView();
+}
+
+function onSearchInput(val) {
+  state.searchQuery = val;
+  const cursor = document.getElementById("q-search-input")?.selectionStart || val.length;
+  renderCurrentView();
+  const el = document.getElementById("q-search-input");
+  if (el) { el.focus(); el.setSelectionRange(cursor, cursor); }
+}
+
+function setMarksFilter(val) { state.marksFilter = val; renderCurrentView(); }
+function setStatusFilter(val) { state.statusFilter = val; renderCurrentView(); }
+
+/* ================= MODALS ================= */
+function openLightbox(src, caption) {
+  document.getElementById("lightbox-img").src = src;
+  document.getElementById("lightbox-caption").textContent = caption;
+  document.getElementById("lightbox-modal").classList.add("open");
+}
+
+function closeLightbox() {
+  document.getElementById("lightbox-modal").classList.remove("open");
+}
+
+async function downloadPdf(url, label) {
+  const modal = document.getElementById("dl-modal");
+  const titleEl = document.getElementById("dl-title");
+  const subEl = document.getElementById("dl-sub");
+  const fillEl = document.getElementById("dl-fill");
+  const pctEl = document.getElementById("dl-pct");
+
+  titleEl.textContent = `Downloading ${label}...`;
+  subEl.textContent = url;
+  fillEl.style.width = "10%";
+  pctEl.textContent = "Starting...";
+  modal.classList.add("open");
+
+  try {
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const total = Number(resp.headers.get("Content-Length") || 0);
+    const reader = resp.body.getReader();
+    const chunks = [];
+    let received = 0;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      received += value.length;
+      if (total > 0) {
+        const pct = Math.min(99, Math.round((received / total) * 100));
+        fillEl.style.width = pct + "%";
+        pctEl.textContent = `${pct}% (${(received / 1048576).toFixed(2)} MB)`;
+      } else {
+        const mb = (received / 1048576).toFixed(2);
+        fillEl.style.width = "75%";
+        pctEl.textContent = `${mb} MB loaded...`;
+      }
+    }
+
+    fillEl.style.width = "100%";
+    pctEl.textContent = "100% Complete!";
+    const blob = new Blob(chunks, { type: "application/pdf" });
+    const blobUrl = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = blobUrl;
+    a.download = url;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+    setTimeout(() => modal.classList.remove("open"), 500);
+  } catch (err) {
+    pctEl.textContent = "Fallback save...";
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = url;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => modal.classList.remove("open"), 700);
+  }
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeLightbox();
+});
+
+// Tactile boxy click feedback on all interactive buttons, tabs, pills & GitHub link
+document.addEventListener("pointerdown", e => {
+  const target = e.target.closest(".btn-box, .unit-tab, .f-pill, .inst-tab, .mini-btn, .btn-learnt, .footer-git-link");
+  if (!target || target.disabled) return;
+  target.classList.remove("is-clicking");
+  void target.offsetWidth;
+  target.classList.add("is-clicking");
+  setTimeout(() => target.classList.remove("is-clicking"), 260);
+});
+
+function initApp() {
+  applyTheme(state.theme);
+  updateGlobalNavProgress();
+  state.animateRoute = "view";
+  const h = (window.location.hash || "").replace(/^#/, "");
+  if (h) {
+    const [sub, tab] = h.split("/");
+    if (DATA[sub]) {
+      state.currentSubj = sub;
+      state.activeTab = tab || "syllabus";
+      document.body.className = DATA[sub].themeClass;
+    }
+  }
+  renderCurrentView();
+}
+if (document.readyState === "loading") {
+  window.addEventListener("DOMContentLoaded", initApp);
+} else {
+  initApp();
+}
+</script>
+</body>
+</html>
