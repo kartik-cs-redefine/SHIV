@@ -2412,9 +2412,9 @@ let state = {
   aiWidth: Number(localStorage.getItem(KEY_AI_WIDTH) || 420) || 420,
   aiLangMode: (() => {
     const saved = localStorage.getItem(KEY_AI_LANG);
-    if (saved === "english") return "english";
     if (saved === "learning" || saved === "hinglish") return "learning";
-    return "both";
+    if (saved === "both") return "both";
+    return "english";
   })(), // "english" | "learning" | "both"
   aiBusy: false,
   aiContext: null, // { cardId, num, title, marks, subjectName, subjectCode, unit }
@@ -4078,6 +4078,8 @@ function openShivAiForQuestion(cardId, num) {
   const useSearch = cleanSearch && cleanSearch.length > cleanTitle.length + 12 && !cleanSearch.toLowerCase().startsWith(cleanTitle.toLowerCase().slice(0, 20));
   const qText = useSearch ? `${cleanTitle}\n(${cleanSearch})` : cleanTitle;
   const autoPrompt = `Write an AKTU ${card.marks}-Mark exam answer for:\n${qText}`;
+  state.aiLangMode = "english";
+  localStorage.setItem(KEY_AI_LANG, "english");
   state.aiDraft = "";
   toggleShivAi(true);
   sendShivAiMessage(autoPrompt);
@@ -4103,9 +4105,27 @@ function clearAiContext() {
 }
 
 function setAiLangMode(mode) {
+  const prevMode = state.aiLangMode;
   state.aiLangMode = mode;
   localStorage.setItem(KEY_AI_LANG, mode);
   renderShivAiDrawer();
+  if (mode !== prevMode && state.aiOpen && !state.aiBusy && state.aiMessages.length > 0) {
+    let lastUserPrompt = "";
+    for (let i = state.aiMessages.length - 1; i >= 0; i--) {
+      if (state.aiMessages[i].role === "user") {
+        lastUserPrompt = state.aiMessages[i].rawPrompt || state.aiMessages[i].text;
+        break;
+      }
+    }
+    if (lastUserPrompt) {
+      const label = mode === "learning"
+        ? "Switch to Learning Mode"
+        : mode === "both"
+          ? "Show Both (English + Learning)"
+          : "Switch to Only English";
+      sendShivAiMessage(lastUserPrompt, { displayText: label });
+    }
+  }
 }
 
 function clearShivAiChat() {
@@ -4207,7 +4227,7 @@ function saveAiReplyToNote(idx) {
   }
 }
 
-async function sendShivAiMessage(customText) {
+async function sendShivAiMessage(customText, opts = {}) {
   if (state.aiBusy) return;
   const inp = document.getElementById("shiv-ai-input");
   const prompt = (customText !== undefined ? customText : (inp ? inp.value : state.aiDraft)).trim();
@@ -4221,7 +4241,13 @@ async function sendShivAiMessage(customText) {
     marks: "7/10",
   } : { subjectName: "AKTU B.Tech Semester 4", marks: "Exam" });
 
-  state.aiMessages.push({ role: "user", text: prompt, langMode: state.aiLangMode, ctxSnapshot: ctx });
+  state.aiMessages.push({
+    role: "user",
+    text: opts.displayText || prompt,
+    rawPrompt: prompt,
+    langMode: state.aiLangMode,
+    ctxSnapshot: ctx,
+  });
   state.aiDraft = "";
   state.aiBusy = true;
   renderShivAiDrawer();
@@ -4323,9 +4349,9 @@ function renderShivAiDrawer() {
 
     <div class="shiv-ai-lang-bar">
       <span class="shiv-ai-lang-label">Mode:</span>
-      <button type="button" class="shiv-ai-lang-pill ${state.aiLangMode === 'both' ? 'active' : ''}" onclick="setAiLangMode('both')">Both</button>
       <button type="button" class="shiv-ai-lang-pill ${state.aiLangMode === 'english' ? 'active' : ''}" onclick="setAiLangMode('english')">Only English</button>
       <button type="button" class="shiv-ai-lang-pill ${state.aiLangMode === 'learning' ? 'active' : ''}" onclick="setAiLangMode('learning')">Learning Mode</button>
+      <button type="button" class="shiv-ai-lang-pill ${state.aiLangMode === 'both' ? 'active' : ''}" onclick="setAiLangMode('both')">Both</button>
     </div>
 
     ${ctxBar}
