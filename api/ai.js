@@ -1,8 +1,9 @@
-// SHIV AI — Vercel Serverless Endpoint (Google Gemini)
-// Keeps GEMINI_API_KEY strictly server-side and enforces starter rate limits.
+// SHIV AI — Multi-Agent Serverless Endpoint (Gemini Vision + Groq + OpenRouter)
+// Keeps all API keys strictly server-side, reads cropped question images accurately,
+// and applies exam-psychology tuning for AKTU B.Tech Semester 4.
 
 const RATE_WINDOW_MS = 60 * 60 * 1000; // 1 hour
-const MAX_REQ_PER_WINDOW = 40; // generous starter limit per IP per hour
+const MAX_REQ_PER_WINDOW = 45; // generous starter limit per IP per hour
 const rateBuckets = new Map();
 
 function checkRateLimit(ip) {
@@ -19,76 +20,216 @@ function checkRateLimit(ip) {
   return { ok: true, remaining: MAX_REQ_PER_WINDOW - entry.count };
 }
 
-function buildSystemInstruction(langMode, context) {
+function buildSystemInstruction(langMode, context, hasImage) {
   const subj = context?.subjectName ? `${context.subjectName} (${context.subjectCode || "Sem 4"})` : "PSIT / AKTU B.Tech Semester 4";
   const rawMarks = String(context?.marks || "").trim();
   const numMarks = Number(rawMarks);
   const unit = context?.unit ? `Unit: ${context.unit}` : "";
 
-  let marksRule = "Target weightage: University Exam. Keep answers clear, structured, and exam-focused.";
+  let marksRule = "Target weightage: University Exam. Keep answers structured, crisp, and easy to memorize.";
   if (numMarks > 0 && numMarks <= 3) {
-    marksRule = `Target weightage: ${numMarks} Marks (SHORT ANSWER). STRICT WORD LIMIT: 50 to 85 words total. Give a crisp definition + 1 key formula or concrete example. Do NOT write long essays.`;
+    marksRule = [
+      `Target weightage: ${numMarks} Marks (SHORT ANSWER).`,
+      "STRICT WORD LIMIT: 55 to 95 words (unless showing exact code + exact line-by-line output).",
+      "Format: 1 crisp definition sentence + 2-3 bullet points OR exact output/formula. No fluff.",
+    ].join(" ");
   } else if (numMarks >= 4) {
-    marksRule = `Target weightage: ${numMarks} Marks (LONG ANSWER). WORD LIMIT: 250 to 380 words. Use clear headings, numbered steps/bullet points, key formulas, and a neat ASCII/text diagram where helpful so it fits an AKTU ${numMarks}-mark answer sheet.`;
+    marksRule = [
+      `Target weightage: ${numMarks} Marks (LONG ANSWER).`,
+      "WORD LIMIT: 260 to 400 words.",
+      "Format so the examiner awards FULL MARKS: (1) Clear 2-line Definition, (2) Structured numbered headings/points that a student can easily memorize, (3) Complete error-free code or ASCII diagram/dry-run trace if relevant, (4) Brief 1-line Exam Takeaway.",
+    ].join(" ");
   }
 
   let langRule = "";
   if (langMode === "english") {
     langRule = [
       "STYLE: ONLY ENGLISH.",
-      "Write ONLY in clean, normal, exam-ready English that a B.Tech student can directly write in the AKTU answer sheet.",
-      "Do NOT include Hindi words.",
+      "Use balanced, human-friendly academic English: neither stiff textbook jargon nor overly casual slang.",
+      "Write short, memorable sentences and clear bullet points so a student can read it twice, remember it effortlessly, and write it directly on the AKTU exam sheet for full marks.",
     ].join(" ");
   } else if (langMode === "learning") {
     langRule = [
       "STYLE: LEARNING MODE.",
-      "Explain naturally in an easy-to-understand conversational mix of Hindi (Roman script) and English technical terms (e.g. 'Dekho, iska main concept ye hai...').",
-      "IMPORTANT: Do NOT explicitly write labels or mention the words 'Hinglish' or 'English' anywhere in your reply — just explain directly and naturally.",
+      "Explain naturally in an intuitive conversational mix of Hindi (Roman script) and English technical terms (e.g. 'Dekho, iska main logic ye hai...') so the concept clicks instantly.",
+      "Do NOT write labels or explicitly mention the words 'Hinglish' or 'English' anywhere in your reply.",
     ].join(" ");
   } else {
     langRule = [
-      "STYLE: BOTH (Exam-Ready + Easy Explanation).",
-      "Structure your reply in TWO clearly separated sections:",
-      "1) **Exam-Ready Answer** — clean, structured English ready to write in the AKTU exam sheet.",
-      "2) **Concept Samjhauta** — simple, practical Hindi (Roman script) + English mix so the student understands the intuition immediately (without mentioning the word 'Hinglish').",
+      "STYLE: BOTH.",
+      "Provide TWO clean sections:",
+      "1) **Exam-Ready Answer** — clear, balanced, easy-to-memorize English written specifically to score full marks.",
+      "2) **Concept Samjhauta** — simple, intuitive Hindi (Roman script) + English technical terms explaining how it works.",
     ].join(" ");
   }
 
+  const visionRule = hasImage
+    ? "CRITICAL IMAGE RULE: A cropped photo of the exact exam question paper is attached. Read EVERY line of code, syntax, indentation, numbers, matrices, or diagram directly from the image. Never guess or alter the code from the photo — trace and explain the EXACT code/problem shown in the image, including exact line-by-line output!"
+    : "If the user asks about code or output, write complete, syntactically valid code and trace the exact output step by step without guessing.";
+
   return [
-    `You are Shiv AI, a sharp, student-friendly academic tutor for PSIT / AKTU B.Tech Semester 4 (${subj}).`,
-    "Semester 4 subjects in this portal: Computer Organization & Architecture (COA), Data Analytics (DA), Database Management System (DBMS), Universal Human Values (UHV), Python Programming, and Statistics & Linear Programming Problems (BS303).",
+    `You are Shiv AI, a high-precision academic exam tutor for PSIT / AKTU B.Tech Semester 4 (${subj}).`,
+    "Semester 4 subjects: Computer Organization & Architecture (COA), Data Analytics (DA), Database Management System (DBMS), Universal Human Values (UHV), Python Programming, and Statistics & Linear Programming Problems (BS303).",
     unit ? `Current ${unit}.` : "",
     marksRule,
-    "GENERAL RULES:",
-    "- Never sound overly bookish or generic. Be direct, practical, and exam-oriented.",
-    "- Highlight key exam keywords in **bold**.",
+    visionRule,
+    "FORMATTING RULES:",
+    "- NEVER use LaTeX dollar-sign syntax like `$3 \\times 3$` or `\\frac{}{}`. Always write clean Unicode math instead (`3 × 3 = 9`, `O(n log n)`, `≤`, `≥`, `→`, `²`).",
+    "- Put multi-line code and multi-line exact program outputs inside fenced ``` blocks so indentation and line breaks stay exact.",
+    "- Highlight key exam terms in **bold** so the student knows what to underline in the exam.",
     langRule,
   ].filter(Boolean).join("\n");
+}
+
+function getConfiguredProviders() {
+  return {
+    gemini: Boolean((process.env.GEMINI_API_KEY || "").trim()),
+    groq: Boolean((process.env.GROQ_API_KEY || "").trim()),
+    openrouter: Boolean((process.env.OPENROUTER_API_KEY || "").trim()),
+  };
+}
+
+async function callGemini({ apiKey, systemText, history, prompt, imageData, maxTokens }) {
+  const envModel = (process.env.GEMINI_MODEL || "").trim();
+  const modelsToTry = Array.from(new Set([
+    ...(envModel ? [envModel] : []),
+    "gemini-3.5-flash-lite",
+    "gemini-flash-lite-latest",
+    "gemini-2.5-flash-lite",
+  ]));
+
+  const contents = [];
+  for (const h of history) {
+    if (!h || !h.text) continue;
+    contents.push({
+      role: h.role === "model" ? "model" : "user",
+      parts: [{ text: String(h.text).slice(0, 2000) }],
+    });
+  }
+
+  const userParts = [{ text: prompt }];
+  if (imageData && imageData.base64) {
+    userParts.push({
+      inlineData: {
+        mimeType: imageData.mimeType || "image/jpeg",
+        data: imageData.base64,
+      },
+    });
+  }
+  contents.push({ role: "user", parts: userParts });
+
+  let lastErr = "Gemini request failed.";
+  for (const model of modelsToTry) {
+    try {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const apiResp = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(12000),
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemText }] },
+          contents,
+          generationConfig: {
+            temperature: 0.35,
+            maxOutputTokens: maxTokens,
+          },
+        }),
+      });
+      const data = await apiResp.json();
+      if (!apiResp.ok) {
+        lastErr = data?.error?.message || `Gemini HTTP ${apiResp.status}`;
+        continue;
+      }
+      const reply = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("\n").trim();
+      if (!reply) {
+        lastErr = "Empty response from Gemini.";
+        continue;
+      }
+      return { reply, model };
+    } catch (err) {
+      lastErr = err?.message || "Network error calling Gemini.";
+    }
+  }
+  throw new Error(lastErr);
+}
+
+async function callOpenAICompat({ endpoint, apiKey, extraHeaders, modelsToTry, systemText, history, prompt, imageData, maxTokens, supportsVision }) {
+  const messages = [{ role: "system", content: systemText }];
+  for (const h of history) {
+    if (!h || !h.text) continue;
+    messages.push({
+      role: h.role === "model" ? "assistant" : "user",
+      content: String(h.text).slice(0, 2000),
+    });
+  }
+
+  if (imageData && imageData.base64 && supportsVision) {
+    messages.push({
+      role: "user",
+      content: [
+        { type: "text", text: prompt },
+        {
+          type: "image_url",
+          image_url: { url: `data:${imageData.mimeType || "image/jpeg"};base64,${imageData.base64}` },
+        },
+      ],
+    });
+  } else {
+    messages.push({ role: "user", content: prompt });
+  }
+
+  let lastErr = "AI provider request failed.";
+  for (const model of modelsToTry) {
+    try {
+      const apiResp = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${apiKey}`,
+          ...(extraHeaders || {}),
+        },
+        signal: AbortSignal.timeout(14000),
+        body: JSON.stringify({
+          model,
+          messages,
+          temperature: 0.35,
+          max_tokens: maxTokens,
+        }),
+      });
+      const data = await apiResp.json();
+      if (!apiResp.ok) {
+        lastErr = data?.error?.message || `Provider HTTP ${apiResp.status}`;
+        continue;
+      }
+      const reply = (data?.choices?.[0]?.message?.content || "").trim();
+      if (!reply) {
+        lastErr = "Empty response from provider.";
+        continue;
+      }
+      return { reply, model };
+    } catch (err) {
+      lastErr = err?.message || "Network error calling AI provider.";
+    }
+  }
+  throw new Error(lastErr);
 }
 
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store, max-age=0");
   res.setHeader("Content-Type", "application/json");
 
+  const providers = getConfiguredProviders();
+
   if (req.method === "GET") {
-    const configured = Boolean((process.env.GEMINI_API_KEY || "").trim());
     return res.status(200).json({
-      configured,
-      model: process.env.GEMINI_MODEL || "gemini-2.5-flash-lite",
+      configured: providers.gemini || providers.groq || providers.openrouter,
+      providers,
       hourlyLimit: MAX_REQ_PER_WINDOW,
     });
   }
 
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
-  }
-
-  const apiKey = (process.env.GEMINI_API_KEY || "").trim();
-  if (!apiKey) {
-    return res.status(503).json({
-      configured: false,
-      error: "Shiv AI is not activated yet. Add GEMINI_API_KEY to Vercel Environment Variables (and .env.local for local dev).",
-    });
   }
 
   const ip = (req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "anon").toString().split(",")[0].trim();
@@ -105,11 +246,16 @@ module.exports = async (req, res) => {
   }
   body = body || {};
 
+  const provider = ["gemini", "groq", "openrouter"].includes(body.provider) ? body.provider : "gemini";
   const prompt = String(body.prompt || "").trim();
-  const rawMode = String(body.langMode || "both").toLowerCase();
+  const rawMode = String(body.langMode || "english").toLowerCase();
   const langMode = rawMode === "english" ? "english" : (rawMode === "learning" || rawMode === "hinglish") ? "learning" : "both";
   const context = body.context || {};
   const history = Array.isArray(body.history) ? body.history.slice(-6) : [];
+  const imageData = body.imageData && body.imageData.base64 ? {
+    base64: String(body.imageData.base64).slice(0, 700000),
+    mimeType: String(body.imageData.mimeType || "image/jpeg"),
+  } : null;
 
   if (!prompt) {
     return res.status(400).json({ error: "Prompt is required." });
@@ -118,68 +264,87 @@ module.exports = async (req, res) => {
     return res.status(400).json({ error: "Prompt too long (max 3000 characters)." });
   }
 
-  const systemText = buildSystemInstruction(langMode, context);
-  const contents = [];
-  for (const h of history) {
-    if (!h || !h.text) continue;
-    contents.push({
-      role: h.role === "model" ? "model" : "user",
-      parts: [{ text: String(h.text).slice(0, 2000) }],
-    });
-  }
-  contents.push({ role: "user", parts: [{ text: prompt }] });
-
-  const envModel = (process.env.GEMINI_MODEL || "").trim();
-  const modelsToTry = Array.from(new Set([
-    ...(envModel ? [envModel] : []),
-    "gemini-3.5-flash-lite",
-    "gemini-flash-lite-latest",
-    "gemini-2.5-flash-lite",
-  ]));
-
   const numMarks = Number(context?.marks || 0);
-  const maxTokens = (numMarks > 0 && numMarks <= 3) ? 350 : 950;
+  const maxTokens = (numMarks > 0 && numMarks <= 3) ? 450 : 1050;
+  const systemText = buildSystemInstruction(langMode, context, Boolean(imageData));
 
-  let lastErr = "Gemini API request failed.";
-  for (const model of modelsToTry) {
-    try {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const apiResp = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: AbortSignal.timeout(10000),
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemText }] },
-          contents,
-          generationConfig: {
-            temperature: 0.4,
-            maxOutputTokens: maxTokens,
-          },
-        }),
-      });
-      const data = await apiResp.json();
-      if (!apiResp.ok) {
-        lastErr = data?.error?.message || `Gemini HTTP ${apiResp.status}`;
-        continue;
+  try {
+    let result;
+    if (provider === "groq") {
+      const groqKey = (process.env.GROQ_API_KEY || "").trim();
+      if (!groqKey) {
+        return res.status(503).json({
+          configured: false,
+          missingKey: "GROQ_API_KEY",
+          error: "Groq agent is not activated yet. Add GROQ_API_KEY to Vercel / .env.local (or switch back to Gemini).",
+        });
       }
-      const reply = (data?.candidates?.[0]?.content?.parts || [])
-        .map(p => p.text || "")
-        .join("\n")
-        .trim();
-      if (!reply) {
-        lastErr = "Empty response from Gemini.";
-        continue;
-      }
-      return res.status(200).json({
-        configured: true,
-        model,
-        reply,
-        remaining: rl.remaining,
+      const groqModels = imageData
+        ? ["meta-llama/llama-4-scout-17b-16e-instruct", "llama-3.3-70b-versatile"]
+        : ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
+      result = await callOpenAICompat({
+        endpoint: "https://api.groq.com/openai/v1/chat/completions",
+        apiKey: groqKey,
+        modelsToTry: groqModels,
+        systemText,
+        history,
+        prompt,
+        imageData,
+        maxTokens,
+        supportsVision: Boolean(imageData && groqModels[0].includes("scout")),
       });
-    } catch (err) {
-      lastErr = err?.message || "Network error calling Gemini.";
+    } else if (provider === "openrouter") {
+      const orKey = (process.env.OPENROUTER_API_KEY || "").trim();
+      if (!orKey) {
+        return res.status(503).json({
+          configured: false,
+          missingKey: "OPENROUTER_API_KEY",
+          error: "OpenRouter agent is not activated yet. Add OPENROUTER_API_KEY to Vercel / .env.local (or switch back to Gemini).",
+        });
+      }
+      const orModels = imageData
+        ? ["google/gemma-3-27b-it:free", "qwen/qwen2.5-vl-72b-instruct:free", "deepseek/deepseek-chat-v3-0324:free"]
+        : ["deepseek/deepseek-chat-v3-0324:free", "meta-llama/llama-3.3-70b-instruct:free"];
+      result = await callOpenAICompat({
+        endpoint: "https://openrouter.ai/api/v1/chat/completions",
+        apiKey: orKey,
+        extraHeaders: { "HTTP-Referer": "https://shiv-academic-sem4.vercel.app", "X-Title": "SHIV Academic Portal" },
+        modelsToTry: orModels,
+        systemText,
+        history,
+        prompt,
+        imageData,
+        maxTokens,
+        supportsVision: Boolean(imageData),
+      });
+    } else {
+      const geminiKey = (process.env.GEMINI_API_KEY || "").trim();
+      if (!geminiKey) {
+        return res.status(503).json({
+          configured: false,
+          missingKey: "GEMINI_API_KEY",
+          error: "Gemini agent is not activated yet. Add GEMINI_API_KEY to Vercel / .env.local.",
+        });
+      }
+      result = await callGemini({
+        apiKey: geminiKey,
+        systemText,
+        history,
+        prompt,
+        imageData,
+        maxTokens,
+      });
     }
-  }
 
-  return res.status(502).json({ error: lastErr });
+    return res.status(200).json({
+      configured: true,
+      provider,
+      model: result.model,
+      reply: result.reply,
+      usedVision: Boolean(imageData),
+      remaining: rl.remaining,
+    });
+  } catch (err) {
+    return res.status(502).json({ error: err?.message || "AI agent error." });
+  }
 };
