@@ -20,40 +20,47 @@ function checkRateLimit(ip) {
 }
 
 function buildSystemInstruction(langMode, context) {
-  const subj = context?.subjectName ? `${context.subjectName} (${context.subjectCode || "Sem 4"})` : "AKTU B.Tech Semester 4";
-  const marks = context?.marks ? `${context.marks} Marks` : "University Exam";
+  const subj = context?.subjectName ? `${context.subjectName} (${context.subjectCode || "Sem 4"})` : "PSIT / AKTU B.Tech Semester 4";
+  const rawMarks = String(context?.marks || "").trim();
+  const numMarks = Number(rawMarks);
   const unit = context?.unit ? `Unit: ${context.unit}` : "";
+
+  let marksRule = "Target weightage: University Exam. Keep answers clear, structured, and exam-focused.";
+  if (numMarks > 0 && numMarks <= 3) {
+    marksRule = `Target weightage: ${numMarks} Marks (SHORT ANSWER). STRICT WORD LIMIT: 50 to 85 words total. Give a crisp definition + 1 key formula or concrete example. Do NOT write long essays.`;
+  } else if (numMarks >= 4) {
+    marksRule = `Target weightage: ${numMarks} Marks (LONG ANSWER). WORD LIMIT: 250 to 380 words. Use clear headings, numbered steps/bullet points, key formulas, and a neat ASCII/text diagram where helpful so it fits an AKTU ${numMarks}-mark answer sheet.`;
+  }
 
   let langRule = "";
   if (langMode === "english") {
     langRule = [
-      "LANGUAGE MODE: ONLY ENGLISH.",
-      "Write ONLY in clean, crisp, exam-ready English that a B.Tech student can directly write in the AKTU answer sheet.",
-      "Do NOT include Hindi/Hinglish.",
+      "STYLE: ONLY ENGLISH.",
+      "Write ONLY in clean, normal, exam-ready English that a B.Tech student can directly write in the AKTU answer sheet.",
+      "Do NOT include Hindi words.",
     ].join(" ");
-  } else if (langMode === "hinglish") {
+  } else if (langMode === "learning") {
     langRule = [
-      "LANGUAGE MODE: ONLY HINGLISH (Hindi + English mix in Roman script).",
-      "Explain in super easy, relatable Hinglish (e.g. 'Dekho, iska main logic ye hai...') while keeping technical terms & keywords in English so it is effortless to understand and remember.",
-      "Do NOT write pure formal bookish paragraphs.",
+      "STYLE: LEARNING MODE.",
+      "Explain naturally in an easy-to-understand conversational mix of Hindi (Roman script) and English technical terms (e.g. 'Dekho, iska main concept ye hai...').",
+      "IMPORTANT: Do NOT explicitly write labels or mention the words 'Hinglish' or 'English' anywhere in your reply — just explain directly and naturally.",
     ].join(" ");
   } else {
     langRule = [
-      "LANGUAGE MODE: BOTH (Exam-Ready English + Easy Hinglish).",
+      "STYLE: BOTH (Exam-Ready + Easy Explanation).",
       "Structure your reply in TWO clearly separated sections:",
-      "1) **Exam-Ready English** — crisp, structured answer ready to write in the AKTU exam sheet.",
-      "2) **Easy Hinglish Samjhauta** — simple, practical Hindi+English (Roman script) explanation so the concept clicks immediately.",
+      "1) **Exam-Ready Answer** — clean, structured English ready to write in the AKTU exam sheet.",
+      "2) **Concept Samjhauta** — simple, practical Hindi (Roman script) + English mix so the student understands the intuition immediately (without mentioning the word 'Hinglish').",
     ].join(" ");
   }
 
   return [
     `You are Shiv AI, a sharp, student-friendly academic tutor for PSIT / AKTU B.Tech Semester 4 (${subj}).`,
+    "Semester 4 subjects in this portal: Computer Organization & Architecture (COA), Data Analytics (DA), Database Management System (DBMS), Universal Human Values (UHV), Python Programming, and Statistics & Linear Programming Problems (BS303).",
     unit ? `Current ${unit}.` : "",
-    `Target weightage: ${marks}.`,
-    "STYLE RULES:",
-    "- Never sound overly bookish or generic. Be direct, practical, and exam-focused.",
-    "- If it is a 2-Mark question, keep the answer tight (definition + 1 concrete example or formula).",
-    "- If it is a 7-Mark or 10-Mark question, use clear headings, numbered steps/bullets, key formulas, and a neat ASCII/text diagram where helpful.",
+    marksRule,
+    "GENERAL RULES:",
+    "- Never sound overly bookish or generic. Be direct, practical, and exam-oriented.",
     "- Highlight key exam keywords in **bold**.",
     langRule,
   ].filter(Boolean).join("\n");
@@ -67,7 +74,7 @@ module.exports = async (req, res) => {
     const configured = Boolean((process.env.GEMINI_API_KEY || "").trim());
     return res.status(200).json({
       configured,
-      model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+      model: process.env.GEMINI_MODEL || "gemini-2.5-flash-lite",
       hourlyLimit: MAX_REQ_PER_WINDOW,
     });
   }
@@ -99,7 +106,8 @@ module.exports = async (req, res) => {
   body = body || {};
 
   const prompt = String(body.prompt || "").trim();
-  const langMode = ["english", "hinglish", "both"].includes(body.langMode) ? body.langMode : "both";
+  const rawMode = String(body.langMode || "both").toLowerCase();
+  const langMode = rawMode === "english" ? "english" : (rawMode === "learning" || rawMode === "hinglish") ? "learning" : "both";
   const context = body.context || {};
   const history = Array.isArray(body.history) ? body.history.slice(-6) : [];
 
@@ -121,8 +129,13 @@ module.exports = async (req, res) => {
   }
   contents.push({ role: "user", parts: [{ text: prompt }] });
 
-  const primaryModel = (process.env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim();
-  const modelsToTry = primaryModel === "gemini-3.5-flash-lite" ? [primaryModel] : [primaryModel, "gemini-3.5-flash-lite"];
+  const envModel = (process.env.GEMINI_MODEL || "").trim();
+  const modelsToTry = Array.from(new Set([
+    ...(envModel ? [envModel] : []),
+    "gemini-2.5-flash-lite",
+    "gemini-flash-latest",
+    "gemini-3.5-flash-lite",
+  ]));
 
   let lastErr = "Gemini API request failed.";
   for (const model of modelsToTry) {
@@ -131,13 +144,13 @@ module.exports = async (req, res) => {
       const apiResp = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        signal: AbortSignal.timeout(25000),
+        signal: AbortSignal.timeout(15000),
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemText }] },
           contents,
           generationConfig: {
             temperature: 0.45,
-            maxOutputTokens: 1400,
+            maxOutputTokens: 1300,
           },
         }),
       });

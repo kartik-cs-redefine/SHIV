@@ -1869,7 +1869,29 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   flex-wrap: wrap;
 }
 
-/* ================= SHIV AI FLOATING ASSISTANT ================= */
+/* ================= SHIV AI SPLIT SLIDER & TRISHUL MARK ================= */
+.topbar, .container, .site-footer {
+  transition: padding-right 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 961px) {
+  body.ai-split-open .topbar,
+  body.ai-split-open .container,
+  body.ai-split-open .site-footer {
+    padding-right: 444px;
+  }
+}
+
+.trishul-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 800;
+  font-size: 1.15em;
+  line-height: 1;
+}
+
 .btn-ai {
   background: var(--ink);
   color: var(--bg);
@@ -1879,7 +1901,7 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   font-weight: 700;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease, color 0.15s ease;
 }
 
@@ -1905,13 +1927,19 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, box-shadow 0.16s ease;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, background-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .shiv-ai-fab:hover {
   background: var(--accent);
   color: var(--accent-contrast);
   transform: translate(-2px, -2px);
+}
+
+body.ai-split-open .shiv-ai-fab {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(12px);
 }
 
 .shiv-ai-fab-dot {
@@ -1923,22 +1951,27 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
 
 .shiv-ai-drawer {
   position: fixed;
-  right: 20px;
-  bottom: 76px;
+  top: 0;
+  right: 0;
+  bottom: 0;
   z-index: 100;
-  width: min(470px, calc(100vw - 24px));
-  height: min(630px, calc(100vh - 104px));
+  width: min(420px, 100vw);
   background: var(--surface);
-  border: 2px solid var(--border-strong);
-  box-shadow: var(--shadow-strong);
-  display: none;
+  border-left: 2px solid var(--border-strong);
+  box-shadow: -4px 0 24px rgba(8, 12, 20, 0.14);
+  display: flex;
   flex-direction: column;
   overflow: hidden;
+  transform: translateX(100%);
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s ease;
 }
 
 .shiv-ai-drawer.open {
-  display: flex;
-  animation: modalPop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform: translateX(0);
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .shiv-ai-hdr {
@@ -2102,10 +2135,7 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
     font-size: 12.5px;
   }
   .shiv-ai-drawer {
-    right: 12px;
-    bottom: 62px;
-    width: calc(100vw - 24px);
-    height: min(74vh, 560px);
+    width: 100vw;
   }
 }
 
@@ -2239,7 +2269,8 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
 <!-- SHIV AI FLOATING ASSISTANT -->
 <button type="button" class="shiv-ai-fab" id="shiv-ai-fab" onclick="toggleShivAi()" aria-label="Open Shiv AI Tutor">
   <span class="shiv-ai-fab-dot" aria-hidden="true"></span>
-  <span>✨ Shiv AI</span>
+  <span class="trishul-mark" aria-hidden="true">Ψ</span>
+  <span>Shiv AI</span>
 </button>
 
 <aside class="shiv-ai-drawer" id="shiv-ai-drawer" aria-label="Shiv AI Exam Tutor"></aside>
@@ -2302,7 +2333,12 @@ let state = {
   notebookFilter: "all",              // "all" | "Note" | "Formula" | "Imp" | "Trick" | "Doubt"
   // Shiv AI
   aiOpen: false,
-  aiLangMode: localStorage.getItem(KEY_AI_LANG) || "both", // "english" | "hinglish" | "both"
+  aiLangMode: (() => {
+    const saved = localStorage.getItem(KEY_AI_LANG);
+    if (saved === "english") return "english";
+    if (saved === "learning" || saved === "hinglish") return "learning";
+    return "both";
+  })(), // "english" | "learning" | "both"
   aiBusy: false,
   aiContext: null, // { cardId, num, title, marks, subjectName, subjectCode, unit }
   aiMessages: [],  // [{ role: 'user'|'model', text, langMode, ctxSnapshot }]
@@ -3524,7 +3560,7 @@ function renderQuestionCard(card, num) {
         <div class="q-badges">
           ${card.repeatCount > 1 ? `<span class="badge-rep">🔥 Repeated ${card.repeatCount}×</span>` : ""}
           <span class="badge-marks">${escHtml(card.marks)}M</span>
-          <button type="button" class="btn-ai" onclick="openShivAiForQuestion('${escHtml(card.id)}', ${num})" title="Ask Shiv AI for exam-ready answer">✨ Ask Shiv AI</button>
+          <button type="button" class="btn-ai" onclick="openShivAiForQuestion('${escHtml(card.id)}', ${num})" title="Ask Shiv AI for exam-ready answer"><span class="trishul-mark" aria-hidden="true">Ψ</span> Ask Shiv AI</button>
           <button type="button" class="btn-note ${qNote ? 'has-note' : ''}" onclick="openNoteModal('${qNoteKey}', 'Question Note · #${num}', '${escHtml(card.title)}', '${escHtml(state.currentSubj || '')}')" title="${qNote ? 'Edit question note' : 'Add note to this question'}">${qNote ? "📝 Note" : "+ Note"}</button>
           <button type="button" class="btn-learnt ${isL ? 'active' : ''}" onclick="toggleQuestionLearnt('${card.id}')">${isL ? "✓ Learnt" : "Mark Learnt"}</button>
         </div>
@@ -3863,14 +3899,23 @@ function renderNotebookModalBody(subjId) {
 }
 
 /* ================= SHIV AI EXAM TUTOR ================= */
+function scrollAiToBottom() {
+  requestAnimationFrame(() => {
+    const box = document.getElementById("shiv-ai-msgs");
+    if (box) box.scrollTop = box.scrollHeight;
+  });
+}
+
 function toggleShivAi(forceOpen) {
   state.aiOpen = typeof forceOpen === "boolean" ? forceOpen : !state.aiOpen;
   const drawer = document.getElementById("shiv-ai-drawer");
+  document.body.classList.toggle("ai-split-open", state.aiOpen);
   if (!drawer) return;
   if (state.aiOpen) {
     renderShivAiDrawer();
     drawer.classList.add("open");
-    setTimeout(() => document.getElementById("shiv-ai-input")?.focus(), 40);
+    scrollAiToBottom();
+    setTimeout(() => document.getElementById("shiv-ai-input")?.focus(), 60);
   } else {
     drawer.classList.remove("open");
   }
@@ -3911,8 +3956,24 @@ function openShivAiForQuestion(cardId, num) {
     unit: unitMeta ? `${unitMeta.short} — ${unitMeta.title}` : unitKey,
   };
   const extraText = card.searchText && card.searchText !== card.title ? `\nDetails: ${card.searchText}` : "";
-  state.aiDraft = `Write an AKTU ${card.marks}-Mark exam answer for:\n"${card.title}"${extraText}`;
+  const autoPrompt = `Write an AKTU ${card.marks}-Mark exam answer for:\n"${card.title}"${extraText}`;
+  state.aiDraft = "";
   toggleShivAi(true);
+  sendShivAiMessage(autoPrompt);
+}
+
+function retryLastAiPrompt() {
+  if (state.aiBusy) return;
+  for (let i = state.aiMessages.length - 1; i >= 0; i--) {
+    if (state.aiMessages[i].role === "user") {
+      const lastPrompt = state.aiMessages[i].text;
+      if (state.aiMessages[state.aiMessages.length - 1]?.isError) {
+        state.aiMessages.pop();
+      }
+      sendShivAiMessage(lastPrompt);
+      return;
+    }
+  }
 }
 
 function clearAiContext() {
@@ -4039,7 +4100,7 @@ function renderShivAiDrawer() {
     </div>
   ` : "";
 
-  const msgsHtml = state.aiMessages.length ? state.aiMessages.map((m, idx) => {
+    const msgsHtml = state.aiMessages.length ? state.aiMessages.map((m, idx) => {
     if (m.role === "user") {
       return `<div class="ai-msg user">${escHtml(m.text)}</div>`;
     }
@@ -4051,24 +4112,29 @@ function renderShivAiDrawer() {
             <button type="button" class="mini-btn" id="ai-copy-${idx}" onclick="copyAiReply(${idx})">📋 Copy</button>
             <button type="button" class="mini-btn" onclick="saveAiReplyToNote(${idx})">📝 Save to Note</button>
           </div>
-        ` : ""}
+        ` : `
+          <div class="ai-msg-actions">
+            <button type="button" class="mini-btn" onclick="retryLastAiPrompt()">↻ Retry</button>
+          </div>
+        `}
       </div>
     `;
   }).join("") : `
     <div class="empty-state" style="padding:18px; font-size:12.5px;">
       <strong>Namaste! I'm Shiv AI</strong> — your AKTU Sem 4 Exam Tutor.<br /><br />
-      Choose your answer style above (<strong>Only English</strong>, <strong>Only Hinglish</strong>, or <strong>Both</strong>), then ask any doubt or click <strong>✨ Ask Shiv AI</strong> on any PYQ card!
+      Select <strong>Both</strong>, <strong>Only English</strong>, or <strong>Learning Mode</strong> above, then ask anything or click <strong><span class="trishul-mark">Ψ</span> Ask Shiv AI</strong> on any PYQ card!
     </div>
   `;
 
   const typingHtml = state.aiBusy
-    ? `<div class="ai-msg bot" style="color:var(--muted);">✨ Thinking in ${state.aiLangMode === "english" ? "Exam English" : state.aiLangMode === "hinglish" ? "Hinglish" : "English + Hinglish"}...</div>`
+    ? `<div class="ai-msg bot" style="color:var(--muted);"><span class="trishul-mark">Ψ</span> Thinking in ${state.aiLangMode === "english" ? "Only English" : state.aiLangMode === "learning" ? "Learning Mode" : "Both Modes"}...</div>`
     : "";
 
   drawer.innerHTML = `
     <div class="shiv-ai-hdr">
       <div class="shiv-ai-title">
-        <span>✨ SHIV AI</span>
+        <span class="trishul-mark" aria-hidden="true">Ψ</span>
+        <span>SHIV AI</span>
         <span class="note-tag-pill">AKTU Tutor</span>
       </div>
       <div style="display:flex; gap:6px; align-items:center;">
@@ -4078,10 +4144,10 @@ function renderShivAiDrawer() {
     </div>
 
     <div class="shiv-ai-lang-bar">
-      <span class="shiv-ai-lang-label">Style:</span>
-      <button type="button" class="shiv-ai-lang-pill ${state.aiLangMode === 'english' ? 'active' : ''}" onclick="setAiLangMode('english')">Only English</button>
-      <button type="button" class="shiv-ai-lang-pill ${state.aiLangMode === 'hinglish' ? 'active' : ''}" onclick="setAiLangMode('hinglish')">Only Hinglish</button>
+      <span class="shiv-ai-lang-label">Mode:</span>
       <button type="button" class="shiv-ai-lang-pill ${state.aiLangMode === 'both' ? 'active' : ''}" onclick="setAiLangMode('both')">Both</button>
+      <button type="button" class="shiv-ai-lang-pill ${state.aiLangMode === 'english' ? 'active' : ''}" onclick="setAiLangMode('english')">Only English</button>
+      <button type="button" class="shiv-ai-lang-pill ${state.aiLangMode === 'learning' ? 'active' : ''}" onclick="setAiLangMode('learning')">Learning Mode</button>
     </div>
 
     ${ctxBar}
@@ -4110,6 +4176,7 @@ function renderShivAiDrawer() {
       </div>
     </div>
   `;
+  scrollAiToBottom();
 }
 
 document.addEventListener("keydown", e => {
