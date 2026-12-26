@@ -153,33 +153,36 @@ async function callGemini({ apiKey, systemText, history, prompt, imageData, maxT
   throw new Error(lastErr);
 }
 
-async function callOpenAICompat({ endpoint, apiKey, extraHeaders, modelsToTry, systemText, history, prompt, imageData, maxTokens, supportsVision }) {
-  const messages = [{ role: "system", content: systemText }];
+async function callOpenAICompat({ endpoint, apiKey, extraHeaders, modelsToTry, systemText, history, prompt, imageData, maxTokens }) {
+  const baseHistory = [];
   for (const h of history) {
     if (!h || !h.text) continue;
-    messages.push({
+    baseHistory.push({
       role: h.role === "model" ? "assistant" : "user",
       content: String(h.text).slice(0, 2000),
     });
   }
 
-  if (imageData && imageData.base64 && supportsVision) {
-    messages.push({
-      role: "user",
-      content: [
-        { type: "text", text: prompt },
-        {
-          type: "image_url",
-          image_url: { url: `data:${imageData.mimeType || "image/jpeg"};base64,${imageData.base64}` },
-        },
-      ],
-    });
-  } else {
-    messages.push({ role: "user", content: prompt });
-  }
-
   let lastErr = "AI provider request failed.";
-  for (const model of modelsToTry) {
+  for (const entry of modelsToTry) {
+    const model = typeof entry === "string" ? entry : entry.id;
+    const canVision = Boolean(imageData && imageData.base64 && (typeof entry === "object" ? entry.vision : false));
+    const messages = [{ role: "system", content: systemText }, ...baseHistory];
+    if (canVision) {
+      messages.push({
+        role: "user",
+        content: [
+          { type: "text", text: prompt },
+          {
+            type: "image_url",
+            image_url: { url: `data:${imageData.mimeType || "image/jpeg"};base64,${imageData.base64}` },
+          },
+        ],
+      });
+    } else {
+      messages.push({ role: "user", content: prompt });
+    }
+
     try {
       const apiResp = await fetch(endpoint, {
         method: "POST",
@@ -206,7 +209,7 @@ async function callOpenAICompat({ endpoint, apiKey, extraHeaders, modelsToTry, s
         lastErr = "Empty response from provider.";
         continue;
       }
-      return { reply, model };
+      return { reply, model, usedVision: canVision };
     } catch (err) {
       lastErr = err?.message || "Network error calling AI provider.";
     }
@@ -279,19 +282,20 @@ module.exports = async (req, res) => {
           error: "Groq agent is not activated yet. Add GROQ_API_KEY to Vercel / .env.local (or switch back to Gemini).",
         });
       }
-      const groqModels = imageData
-        ? ["meta-llama/llama-4-scout-17b-16e-instruct", "llama-3.3-70b-versatile"]
-        : ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
+      const groqModels = [
+        { id: "openai/gpt-oss-120b", vision: false },
+        { id: "qwen/qwen3.8-27b", vision: false },
+        { id: "openai/gpt-oss-20b", vision: false },
+      ];
       result = await callOpenAICompat({
         endpoint: "https://api.groq.com/openai/v1/chat/completions",
         apiKey: groqKey,
         modelsToTry: groqModels,
-        systemText,
+        systemText: buildSystemInstruction(langMode, context, false),
         history,
         prompt,
-        imageData,
-        maxTokens,
-        supportsVision: Boolean(imageData && groqModels[0].includes("scout")),
+        imageData: null,
+        maxTokens: Math.max(maxTokens, 1100),
       });
     } else if (provider === "openrouter") {
       const orKey = (process.env.OPENROUTER_API_KEY || "").trim();
@@ -303,8 +307,17 @@ module.exports = async (req, res) => {
         });
       }
       const orModels = imageData
-        ? ["google/gemma-3-27b-it:free", "qwen/qwen2.5-vl-72b-instruct:free", "deepseek/deepseek-chat-v3-0324:free"]
-        : ["deepseek/deepseek-chat-v3-0324:free", "meta-llama/llama-3.3-70b-instruct:free"];
+        ? [
+            { id: "nvidia/nemotron-3.5-super-vl:free", vision: true },
+            { id: "google/gemma-4-31b-it:free", vision: true },
+            { id: "nvidia/nemotron-3.5-lightning:free", vision: false },
+            { id: "openrouter/free", vision: false },
+          ]
+        : [
+            { id: "nvidia/nemotron-3.5-lightning:free", vision: false },
+            { id: "nvidia/nemotron-3.5-super-vl:free", vision: false },
+            { id: "openrouter/free", vision: false },
+          ];
       result = await callOpenAICompat({
         endpoint: "https://openrouter.ai/api/v1/chat/completions",
         apiKey: orKey,
@@ -314,8 +327,7 @@ module.exports = async (req, res) => {
         history,
         prompt,
         imageData,
-        maxTokens,
-        supportsVision: Boolean(imageData),
+        maxTokens: Math.max(maxTokens, 900),
       });
     } else {
       const geminiKey = (process.env.GEMINI_API_KEY || "").trim();
@@ -334,6 +346,7 @@ module.exports = async (req, res) => {
         imageData,
         maxTokens,
       });
+      result.usedVision = Boolean(imageData);
     }
 
     return res.status(200).json({
@@ -341,7 +354,7 @@ module.exports = async (req, res) => {
       provider,
       model: result.model,
       reply: result.reply,
-      usedVision: Boolean(imageData),
+      usedVision: Boolean(result.usedVision),
       remaining: rl.remaining,
     });
   } catch (err) {

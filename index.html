@@ -4329,7 +4329,7 @@ function setAiProvider(provider) {
       }
     }
     if (lastUserPrompt) {
-      const label = provider === "groq" ? "Re-answer with Groq Llama" : provider === "openrouter" ? "Re-answer with OpenRouter" : "Re-answer with Gemini Vision";
+      const label = provider === "groq" ? "Re-answer with Groq Fast" : provider === "openrouter" ? "Re-answer with OpenRouter" : "Re-answer with Gemini Vision";
       sendShivAiMessage(lastUserPrompt, { displayText: label });
     }
   }
@@ -4638,7 +4638,7 @@ function renderShivAiDrawer() {
 
   const agents = [
     { id: "gemini", label: "Gemini Vision" },
-    { id: "groq", label: "Groq Llama" },
+    { id: "groq", label: "Groq Fast" },
     { id: "openrouter", label: "OpenRouter" },
   ];
   const agentBarHtml = agents.map(a => {
