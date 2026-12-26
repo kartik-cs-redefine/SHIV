@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
 <script src="sem4-data.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <style>
 :root {
   --bg: #f4f6fa;
@@ -1200,11 +1201,44 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
 @keyframes viewEnter {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(14px) scale(0.992);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes viewEnterForward {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes viewEnterBack {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes viewLeave {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.994);
   }
 }
 
@@ -1242,14 +1276,28 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
 }
 
 .view-enter {
-  animation: viewEnter 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: viewEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.view-enter-forward {
+  animation: viewEnterForward 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.view-enter-back {
+  animation: viewEnterBack 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.view-leave {
+  animation: viewLeave 0.14s cubic-bezier(0.4, 0, 1, 1) both;
+  pointer-events: none;
 }
 
 .tab-enter {
   animation: viewEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.view-enter .subj-card {
+.view-enter .subj-card,
+.view-enter-back .subj-card {
   animation: cardReveal 0.30s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: calc(var(--i, 0) * 45ms);
 }
@@ -1264,7 +1312,8 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
 }
 
 .modal-backdrop.open .lightbox-box,
-.modal-backdrop.open .dl-box {
+.modal-backdrop.open .dl-box,
+.modal-backdrop.open .account-box {
   animation: modalPop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -1272,13 +1321,14 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   animation: clickFlash 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.unit-tab, .f-pill, .inst-tab, .mini-btn, .btn-learnt {
+.unit-tab, .f-pill, .inst-tab, .mini-btn, .btn-learnt, .auth-tab {
   transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .unit-tab:hover:not(.active),
 .f-pill:hover:not(.active),
-.inst-tab:hover:not(.active) {
+.inst-tab:hover:not(.active),
+.auth-tab:hover:not(.active) {
   transform: translateY(-1px);
 }
 
@@ -1286,9 +1336,356 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   transition: width 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* ================= AUTH VIEW & ACCOUNT UI ================= */
+.sync-pill {
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  padding: 5px 10px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.sync-pill.is-cloud {
+  border-color: var(--cut-border);
+  background: var(--cut-bg);
+  color: var(--cut-ink);
+}
+
+.sync-pill.is-syncing {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.sync-pill.is-error {
+  border-color: #e11d48;
+  background: rgba(225, 29, 72, 0.10);
+  color: #e11d48;
+}
+
+.auth-shell {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 24px;
+  align-items: stretch;
+  margin-top: 8px;
+}
+
+.auth-info-panel {
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  box-shadow: var(--shadow-strong);
+  padding: 32px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.auth-kicker {
+  display: inline-block;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  padding: 4px 10px;
+  margin-bottom: 14px;
+}
+
+.auth-info-panel h1 {
+  margin: 0 0 12px 0;
+  font-size: clamp(24px, 3vw, 32px);
+  line-height: 1.15;
+  font-weight: 800;
+}
+
+.auth-info-panel p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14.5px;
+}
+
+.auth-features {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.auth-feature-item {
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  padding: 12px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.auth-feature-icon {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  background: var(--ink);
+  color: var(--bg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.auth-feature-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  margin-bottom: 2px;
+}
+
+.auth-feature-desc {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.auth-card {
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  box-shadow: var(--shadow-strong);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-2);
+}
+
+.auth-tab {
+  border: none;
+  border-right: 1.5px solid var(--border-strong);
+  background: transparent;
+  color: var(--ink-2);
+  padding: 10px 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.auth-tab:last-child {
+  border-right: none;
+}
+
+.auth-tab.active {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auth-field label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}
+
+.auth-input {
+  width: 100%;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid var(--border-strong);
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.auth-input:focus {
+  border-color: var(--accent);
+  box-shadow: 2px 2px 0 var(--accent);
+}
+
+.auth-pass-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-pass-wrap .auth-input {
+  padding-right: 44px;
+}
+
+.auth-eye-btn {
+  position: absolute;
+  right: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--ink-2);
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.auth-feedback {
+  border: 1.5px solid var(--border-strong);
+  padding: 10px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.auth-feedback.is-error {
+  border-color: #e11d48;
+  background: rgba(225, 29, 72, 0.10);
+  color: #e11d48;
+}
+
+.auth-feedback.is-ok {
+  border-color: var(--cut-border);
+  background: var(--cut-bg);
+  color: var(--cut-ink);
+}
+
+.auth-feedback.is-warn {
+  border-color: var(--hl-border);
+  background: var(--hl-bg);
+  color: var(--hl-ink);
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.skip-btn {
+  width: 100%;
+  justify-content: center;
+  padding: 11px 14px;
+  background: var(--surface-2);
+}
+
+/* Account & Progress Report Modal */
+.account-box {
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  box-shadow: var(--shadow-strong);
+  max-width: 580px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+.account-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1.5px solid var(--border);
+  margin-bottom: 16px;
+}
+
+.account-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.account-stat-cell {
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-2);
+  padding: 12px;
+}
+
+.account-stat-val {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.account-stat-lbl {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.account-subj-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.account-subj-row {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  padding: 9px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+}
+
+@media (max-width: 900px) {
+  .auth-shell {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .account-stats-grid {
+    grid-template-columns: 1fr;
+  }
+  .auth-info-panel, .auth-card {
+    padding: 20px 16px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .view-enter, .tab-enter, .view-enter .subj-card, .tab-enter .q-card, .tab-enter .syl-unit-card,
-  .modal-backdrop.open .lightbox-box, .modal-backdrop.open .dl-box, .is-clicking {
+  .view-enter, .view-enter-forward, .view-enter-back, .view-leave,
+  .tab-enter, .view-enter .subj-card, .view-enter-back .subj-card,
+  .tab-enter .q-card, .tab-enter .syl-unit-card,
+  .modal-backdrop.open .lightbox-box, .modal-backdrop.open .dl-box,
+  .modal-backdrop.open .account-box, .is-clicking {
     animation: none !important;
   }
   *, *::before, *::after {
@@ -1366,13 +1763,18 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   </div>
   <div class="topbar-right">
     <div class="stat-pill hide-sm" id="nav-progress-pill">Syllabus: 0% Cut</div>
+    <div class="sync-pill hide-sm" id="sync-pill" title="Storage sync status">Local Guest</div>
+    <button class="btn-box btn-accent" id="auth-btn" onclick="handleAuthHeaderClick()">Sign In</button>
     <button class="btn-box" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle color theme">🌙 Dark</button>
   </div>
 </header>
 
 <main class="container">
+  <!-- VIEW 0: OPTIONAL LOGIN / ACCOUNT SYNC -->
+  <section id="auth-view" style="display:none;"></section>
+
   <!-- VIEW 1: LANDING SUBJECT HUB -->
-  <section id="hub-view"></section>
+  <section id="hub-view" style="display:none;"></section>
 
   <!-- VIEW 2: SUBJECT WORKSPACE -->
   <section id="subject-view" style="display:none;"></section>
@@ -1405,6 +1807,11 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   </div>
 </div>
 
+<!-- ACCOUNT & PROGRESS REPORT MODAL -->
+<div class="modal-backdrop" id="account-modal" onclick="if(event.target===this) closeAccountModal()">
+  <div class="account-box" id="account-modal-body"></div>
+</div>
+
 <!-- STREAMING PDF DOWNLOAD MODAL -->
 <div class="modal-backdrop" id="dl-modal">
   <div class="dl-box">
@@ -1423,12 +1830,18 @@ const SUBJECT_ORDER = ["coa", "da", "dbms", "human_values", "python", "statistic
 const KEY_THEME = "sem4_theme_v1";
 const KEY_TRACKER = "sem4_syl_tracker_v1";
 const KEY_LEARNT = "sem4_q_learnt_v1";
+const KEY_AUTH_SKIPPED = "sem4_auth_skipped_v1";
+
+let supabaseClient = null;
+let syncTimer = null;
+let viewTransitionTimer = null;
 
 let state = {
   theme: localStorage.getItem(KEY_THEME) || "light",
+  viewMode: "hub", // "auth" | "hub" | "subject"
   currentSubj: null,
   activeTab: "syllabus", // "syllabus" | "unit1".."unit5" | "bonus"
-  animateRoute: "view", // "view" | "tab" | null
+  animateRoute: "view", // "view" | "forward" | "back" | "tab" | null
   searchQuery: "",
   marksFilter: "all", // "all" | "2" | "long" | "rep"
   statusFilter: "all", // "all" | "todo" | "learnt"
@@ -1437,7 +1850,22 @@ let state = {
   learnt: loadJson(KEY_LEARNT, {}),   // cardId -> true
   undoStacks: {}, // subjId -> [serialized snapshots]
   redoStacks: {}, // subjId -> [serialized snapshots]
+  // Auth & Cloud Sync
+  backendConfigured: false,
+  backendChecked: false,
+  user: null, // { id, email, displayName }
+  authMode: "signin", // "signin" | "signup" | "reset"
+  authShowPass: false,
+  authBusy: false,
+  authError: "",
+  authMsg: "",
+  syncStatus: "local", // "local" | "syncing" | "synced" | "error"
+  lastSyncedAt: null,
 };
+
+function getUserCacheKey(uid) {
+  return `sem4_user_cache_v1_${uid}`;
+}
 
 function loadJson(k, fb) {
   try { return JSON.parse(localStorage.getItem(k) || "") || fb; } catch { return fb; }
@@ -1455,16 +1883,448 @@ function escHtml(s) {
 }
 
 /* ================= THEME ================= */
-function applyTheme(t) {
+function applyTheme(t, skipSync) {
   state.theme = t;
   document.documentElement.setAttribute("data-theme", t);
   localStorage.setItem(KEY_THEME, t);
   const btn = document.getElementById("theme-toggle");
   if (btn) btn.textContent = t === "dark" ? "☀️ Light" : "🌙 Dark";
+  if (!skipSync && state.user) {
+    saveUserLocalCache();
+    scheduleCloudSync();
+  }
 }
 
 function toggleTheme() {
   applyTheme(state.theme === "dark" ? "light" : "dark");
+}
+
+/* ================= SUPABASE AUTH & CLOUD STORAGE ================= */
+async function initAuthBackend() {
+  try {
+    const resp = await fetch("/api/config", { cache: "no-store" });
+    if (resp.ok) {
+      const cfg = await resp.json();
+      if (cfg && cfg.configured && cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase) {
+        supabaseClient = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true,
+          },
+        });
+        state.backendConfigured = true;
+      }
+    }
+  } catch {
+    state.backendConfigured = false;
+  }
+  state.backendChecked = true;
+
+  if (supabaseClient) {
+    try {
+      const { data } = await supabaseClient.auth.getSession();
+      if (data && data.session && data.session.user) {
+        await applyAuthenticatedUser(data.session.user, { navigateAfter: false });
+      }
+      supabaseClient.auth.onAuthStateChange(async (event, session) => {
+        if (event === "SIGNED_IN" && session && session.user) {
+          if (!state.user || state.user.id !== session.user.id) {
+            await applyAuthenticatedUser(session.user, { navigateAfter: true });
+          }
+        } else if (event === "SIGNED_OUT") {
+          handleLocalSignOutReset();
+        }
+      });
+    } catch (err) {
+      console.warn("Auth session check error:", err);
+    }
+  }
+  updateAuthHeaderUI();
+  if (state.viewMode === "auth") renderAuthView();
+}
+
+function getUserDisplayName(user) {
+  if (!user) return "";
+  const meta = user.user_metadata || {};
+  return (meta.full_name || meta.name || (user.email ? user.email.split("@")[0] : "Student")).trim();
+}
+
+function saveUserLocalCache() {
+  if (!state.user) return;
+  saveJson(getUserCacheKey(state.user.id), {
+    tracker: state.tracker,
+    learnt: state.learnt,
+    theme: state.theme,
+    updatedAt: new Date().toISOString(),
+  });
+}
+
+function hasAnyProgress(trackerObj, learntObj) {
+  const hasLearnt = learntObj && Object.keys(learntObj).length > 0;
+  if (hasLearnt) return true;
+  if (!trackerObj) return false;
+  return Object.values(trackerObj).some(
+    v => (v && v.cut && Object.keys(v.cut).length > 0) || (v && v.hl && Object.keys(v.hl).length > 0)
+  );
+}
+
+async function applyAuthenticatedUser(rawUser, opts = {}) {
+  const displayName = getUserDisplayName(rawUser);
+  state.user = {
+    id: rawUser.id,
+    email: rawUser.email || "",
+    displayName,
+  };
+  state.undoStacks = {};
+  state.redoStacks = {};
+  state.syncStatus = "syncing";
+  updateAuthHeaderUI();
+
+  // Load local per-user cache immediately for snappy UI
+  const cached = loadJson(getUserCacheKey(rawUser.id), null);
+  if (cached) {
+    state.tracker = cached.tracker || {};
+    state.learnt = cached.learnt || {};
+  }
+
+  try {
+    const { data: row, error } = await supabaseClient
+      .from("user_progress")
+      .select("tracker, learnt, theme, display_name, updated_at")
+      .eq("user_id", rawUser.id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (row) {
+      state.tracker = row.tracker && typeof row.tracker === "object" ? row.tracker : {};
+      state.learnt = row.learnt && typeof row.learnt === "object" ? row.learnt : {};
+      if (row.theme === "dark" || row.theme === "light") {
+        applyTheme(row.theme, true);
+      }
+      state.lastSyncedAt = row.updated_at || new Date().toISOString();
+      state.syncStatus = "synced";
+      saveUserLocalCache();
+    } else {
+      // Brand new cloud account: migrate guest local progress if present, else start fresh
+      const guestTracker = loadJson(KEY_TRACKER, {});
+      const guestLearnt = loadJson(KEY_LEARNT, {});
+      if (hasAnyProgress(guestTracker, guestLearnt)) {
+        state.tracker = guestTracker;
+        state.learnt = guestLearnt;
+      } else {
+        state.tracker = {};
+        state.learnt = {};
+      }
+      saveUserLocalCache();
+      await upsertCloudProgressNow();
+    }
+  } catch (err) {
+    console.warn("Cloud load error:", err);
+    state.syncStatus = "error";
+  }
+
+  updateGlobalNavProgress();
+  updateAuthHeaderUI();
+
+  if (opts.navigateAfter && state.viewMode === "auth") {
+    navigateToView("hub", "forward");
+  } else {
+    renderCurrentView();
+  }
+}
+
+async function upsertCloudProgressNow() {
+  if (!supabaseClient || !state.user) return;
+  state.syncStatus = "syncing";
+  updateAuthHeaderUI();
+  try {
+    const nowIso = new Date().toISOString();
+    const { error } = await supabaseClient.from("user_progress").upsert(
+      {
+        user_id: state.user.id,
+        display_name: state.user.displayName,
+        tracker: state.tracker,
+        learnt: state.learnt,
+        theme: state.theme,
+        updated_at: nowIso,
+      },
+      { onConflict: "user_id" }
+    );
+    if (error) throw error;
+    state.syncStatus = "synced";
+    state.lastSyncedAt = nowIso;
+  } catch (err) {
+    console.warn("Cloud save error:", err);
+    state.syncStatus = "error";
+  }
+  updateAuthHeaderUI();
+  if (document.getElementById("account-modal")?.classList.contains("open")) {
+    renderAccountModalBody();
+  }
+}
+
+function scheduleCloudSync() {
+  if (!supabaseClient || !state.user) return;
+  state.syncStatus = "syncing";
+  updateAuthHeaderUI();
+  if (syncTimer) clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => {
+    syncTimer = null;
+    upsertCloudProgressNow();
+  }, 600);
+}
+
+function updateAuthHeaderUI() {
+  const pill = document.getElementById("sync-pill");
+  const btn = document.getElementById("auth-btn");
+  if (!pill || !btn) return;
+
+  pill.classList.remove("is-cloud", "is-syncing", "is-error");
+  if (state.user) {
+    if (state.syncStatus === "syncing") {
+      pill.textContent = "↻ Syncing...";
+      pill.classList.add("is-syncing");
+    } else if (state.syncStatus === "error") {
+      pill.textContent = "⚠ Sync Retry";
+      pill.classList.add("is-error");
+    } else {
+      pill.textContent = "☁ Cloud Synced";
+      pill.classList.add("is-cloud");
+    }
+    btn.className = "btn-box";
+    btn.textContent = `👤 ${state.user.displayName}`;
+    btn.setAttribute("title", `Signed in as ${state.user.email}`);
+  } else {
+    pill.textContent = "Local Guest";
+    btn.className = "btn-box btn-accent";
+    btn.textContent = "Sign In";
+    btn.setAttribute("title", "Sign in to sync your progress to the cloud");
+  }
+}
+
+function handleAuthHeaderClick() {
+  if (state.user) {
+    openAccountModal();
+  } else {
+    openAuthView();
+  }
+}
+
+function openAuthView() {
+  state.authError = "";
+  state.authMsg = "";
+  navigateToView("auth", state.viewMode === "hub" ? "back" : "view");
+}
+
+function skipAuth() {
+  localStorage.setItem(KEY_AUTH_SKIPPED, "1");
+  state.authError = "";
+  state.authMsg = "";
+  navigateToView("hub", "forward");
+}
+
+function setAuthMode(mode) {
+  state.authMode = mode;
+  state.authError = "";
+  state.authMsg = "";
+  renderAuthView();
+}
+
+function toggleAuthPassVisibility() {
+  state.authShowPass = !state.authShowPass;
+  const inp = document.getElementById("auth-password");
+  const btn = document.getElementById("auth-eye-btn");
+  if (inp) inp.type = state.authShowPass ? "text" : "password";
+  if (btn) btn.textContent = state.authShowPass ? "Hide" : "Show";
+}
+
+async function handleAuthSubmit(e) {
+  e.preventDefault();
+  if (state.authBusy) return;
+
+  const email = (document.getElementById("auth-email")?.value || "").trim();
+  const password = document.getElementById("auth-password")?.value || "";
+  const fullName = (document.getElementById("auth-name")?.value || "").trim();
+
+  if (!email || !email.includes("@")) {
+    state.authError = "Please enter a valid email address.";
+    renderAuthView();
+    return;
+  }
+
+  if (!state.backendConfigured || !supabaseClient) {
+    state.authError = "Supabase environment variables are not configured yet. Click 'Skip Login · Continue as Guest' below to use Local Storage right now.";
+    renderAuthView();
+    return;
+  }
+
+  if (state.authMode !== "reset" && password.length < 6) {
+    state.authError = "Password must be at least 6 characters.";
+    renderAuthView();
+    return;
+  }
+
+  state.authBusy = true;
+  state.authError = "";
+  state.authMsg = "";
+  renderAuthView();
+
+  try {
+    if (state.authMode === "signin") {
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      if (data && data.user) {
+        await applyAuthenticatedUser(data.user, { navigateAfter: true });
+      }
+    } else if (state.authMode === "signup") {
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { full_name: fullName || email.split("@")[0] },
+          emailRedirectTo: window.location.origin,
+        },
+      });
+      if (error) throw error;
+      if (data && data.session && data.user) {
+        await applyAuthenticatedUser(data.user, { navigateAfter: true });
+      } else {
+        state.authMsg = "Account created! Check your email inbox to confirm, then sign in.";
+        state.authMode = "signin";
+      }
+    } else if (state.authMode === "reset") {
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin,
+      });
+      if (error) throw error;
+      state.authMsg = "Password reset link sent! Check your email inbox.";
+    }
+  } catch (err) {
+    state.authError = err && err.message ? err.message : "Authentication failed. Please try again.";
+  } finally {
+    state.authBusy = false;
+    if (state.viewMode === "auth") renderAuthView();
+  }
+}
+
+function handleLocalSignOutReset() {
+  if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
+  state.user = null;
+  state.syncStatus = "local";
+  state.lastSyncedAt = null;
+  state.undoStacks = {};
+  state.redoStacks = {};
+  state.tracker = loadJson(KEY_TRACKER, {});
+  state.learnt = loadJson(KEY_LEARNT, {});
+  localStorage.setItem(KEY_AUTH_SKIPPED, "1");
+  updateGlobalNavProgress();
+  updateAuthHeaderUI();
+  closeAccountModal();
+  navigateToView("auth", "back");
+}
+
+async function signOutUser() {
+  if (syncTimer) {
+    clearTimeout(syncTimer);
+    syncTimer = null;
+    await upsertCloudProgressNow();
+  }
+  if (supabaseClient) {
+    try { await supabaseClient.auth.signOut(); } catch {}
+  }
+  handleLocalSignOutReset();
+}
+
+function openAccountModal() {
+  renderAccountModalBody();
+  document.getElementById("account-modal").classList.add("open");
+}
+
+function closeAccountModal() {
+  document.getElementById("account-modal").classList.remove("open");
+}
+
+function forceCloudSync() {
+  if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
+  upsertCloudProgressNow();
+}
+
+function renderAccountModalBody() {
+  const box = document.getElementById("account-modal-body");
+  if (!box || !state.user) return;
+
+  let totalTopics = 0, totalCut = 0, totalQs = 0, totalLearnt = 0;
+  const rowsHtml = SUBJECT_ORDER.map(k => {
+    const s = DATA[k];
+    if (!s) return "";
+    const st = getSyllabusStats(k);
+    totalTopics += st.total;
+    totalCut += st.cut;
+    totalQs += s.totalQuestions;
+    let subjLearnt = 0;
+    Object.values(s.unitMap || {}).forEach(arr => {
+      arr.forEach(c => { if (state.learnt[c.id]) subjLearnt++; });
+    });
+    totalLearnt += subjLearnt;
+    return `
+      <div class="account-subj-row">
+        <div>
+          <strong>${escHtml(s.shortName)}</strong>
+          <span class="mono" style="color:var(--muted); margin-left:6px;">${escHtml(s.code)}</span>
+        </div>
+        <div class="mono">
+          <span>${st.cut}/${st.total} Cut (${st.pct}%)</span>
+          <span style="color:var(--muted); margin-left:10px;">${subjLearnt}/${s.totalQuestions} Learnt</span>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  const overallPct = totalTopics ? Math.round((totalCut / totalTopics) * 100) : 0;
+  const syncLabel = state.syncStatus === "syncing"
+    ? "Syncing to cloud..."
+    : state.syncStatus === "error"
+      ? "Sync issue — click Sync Now to retry"
+      : `Synced to Cloud${state.lastSyncedAt ? " · " + new Date(state.lastSyncedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}`;
+
+  box.innerHTML = `
+    <div class="account-hdr">
+      <div>
+        <div class="auth-kicker" style="margin-bottom:6px;">Cloud Account</div>
+        <h2 style="margin:0; font-size:20px;">${escHtml(state.user.displayName)}</h2>
+        <div class="mono" style="font-size:12px; color:var(--muted); margin-top:2px;">${escHtml(state.user.email)}</div>
+        <div class="mono" style="font-size:11.5px; color:var(--cut-ink); margin-top:6px;">● ${escHtml(syncLabel)}</div>
+      </div>
+      <button class="btn-box btn-dark" onclick="closeAccountModal()">✕ Close</button>
+    </div>
+
+    <div class="account-stats-grid">
+      <div class="account-stat-cell">
+        <div class="account-stat-val">${overallPct}%</div>
+        <div class="account-stat-lbl">Syllabus Cut</div>
+      </div>
+      <div class="account-stat-cell">
+        <div class="account-stat-val">${totalCut}/${totalTopics}</div>
+        <div class="account-stat-lbl">Topics Done</div>
+      </div>
+      <div class="account-stat-cell">
+        <div class="account-stat-val">${totalLearnt}/${totalQs}</div>
+        <div class="account-stat-lbl">PYQs Learnt</div>
+      </div>
+    </div>
+
+    <div style="font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); margin-bottom:8px;">
+      Subject-Wise Progress Report
+    </div>
+    <div class="account-subj-list">${rowsHtml}</div>
+
+    <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+      <button class="btn-box" onclick="forceCloudSync()">↻ Sync Now</button>
+      <button class="btn-box btn-dark" onclick="signOutUser()">Sign Out</button>
+    </div>
+  `;
 }
 
 /* ================= SYLLABUS TRACKER STATE + UNDO/REDO ================= */
@@ -1484,7 +2344,12 @@ function pushUndo(subjId) {
 }
 
 function persistTracker() {
-  saveJson(KEY_TRACKER, state.tracker);
+  if (state.user) {
+    saveUserLocalCache();
+    scheduleCloudSync();
+  } else {
+    saveJson(KEY_TRACKER, state.tracker);
+  }
   updateGlobalNavProgress();
 }
 
@@ -1578,32 +2443,64 @@ function updateGlobalNavProgress() {
 
 function triggerAnim(el, cls) {
   if (!el || !cls) return;
-  el.classList.remove("view-enter", "tab-enter");
+  el.classList.remove("view-enter", "view-enter-forward", "view-enter-back", "view-leave", "tab-enter");
   void el.offsetWidth;
   el.classList.add(cls);
 }
 
 /* ================= ROUTING / NAVIGATION ================= */
+function getActiveViewElement() {
+  if (state.viewMode === "auth") return document.getElementById("auth-view");
+  if (state.viewMode === "subject") return document.getElementById("subject-view");
+  return document.getElementById("hub-view");
+}
+
+function navigateToView(targetMode, dir) {
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const currentEl = getActiveViewElement();
+  const applyTarget = () => {
+    state.viewMode = targetMode;
+    if (targetMode !== "subject") {
+      state.currentSubj = null;
+      document.body.className = "";
+    }
+    state.animateRoute = dir || "view";
+    window.scrollTo({ top: 0, behavior: "instant" });
+    renderCurrentView();
+  };
+
+  if (viewTransitionTimer) {
+    clearTimeout(viewTransitionTimer);
+    viewTransitionTimer = null;
+  }
+
+  if (!reducedMotion && currentEl && currentEl.style.display !== "none" && state.viewMode !== targetMode) {
+    currentEl.classList.remove("view-enter", "view-enter-forward", "view-enter-back");
+    void currentEl.offsetWidth;
+    currentEl.classList.add("view-leave");
+    viewTransitionTimer = setTimeout(() => {
+      currentEl.classList.remove("view-leave");
+      applyTarget();
+    }, 130);
+  } else {
+    applyTarget();
+  }
+}
+
 function openSubject(subjId, tab) {
   state.currentSubj = subjId;
   state.activeTab = tab || "syllabus";
-  state.animateRoute = "view";
   state.searchQuery = "";
   state.marksFilter = "all";
   state.statusFilter = "all";
   document.body.className = DATA[subjId].themeClass;
   window.location.hash = `${subjId}/${state.activeTab}`;
-  window.scrollTo({ top: 0, behavior: "instant" });
-  renderCurrentView();
+  navigateToView("subject", "forward");
 }
 
 function goHome() {
-  state.currentSubj = null;
-  state.animateRoute = "view";
-  document.body.className = "";
   window.location.hash = "";
-  window.scrollTo({ top: 0, behavior: "instant" });
-  renderCurrentView();
+  navigateToView("hub", "back");
 }
 
 function switchTab(tabId) {
@@ -1617,6 +2514,7 @@ function switchTab(tabId) {
 }
 
 function renderCurrentView() {
+  const authView = document.getElementById("auth-view");
   const hub = document.getElementById("hub-view");
   const subView = document.getElementById("subject-view");
   const backBtn = document.getElementById("back-btn");
@@ -1625,25 +2523,154 @@ function renderCurrentView() {
   const animMode = state.animateRoute;
   state.animateRoute = null;
 
-  if (!state.currentSubj || !DATA[state.currentSubj]) {
-    backBtn.style.display = "none";
+  const enterClass = animMode === "forward"
+    ? "view-enter-forward"
+    : animMode === "back"
+      ? "view-enter-back"
+      : "view-enter";
+
+  if (state.viewMode === "auth") {
+    backBtn.style.display = "inline-flex";
+    backBtn.textContent = "← Subjects";
+    hub.style.display = "none";
     subView.style.display = "none";
-    hub.style.display = "block";
-    navTitle.textContent = "Semester 4 · Exam & Syllabus Archive";
-    navSub.textContent = "PSIT B.Tech · 6 Subjects · 43 Papers · 1,012 PYQs";
-    renderHub();
-    if (animMode === "view") triggerAnim(hub, "view-enter");
-  } else {
+    authView.style.display = "block";
+    navTitle.textContent = "Account & Cloud Sync";
+    navSub.textContent = "Sign in to sync across devices or skip to use Local Storage";
+    renderAuthView();
+    if (animMode) triggerAnim(authView, enterClass);
+  } else if (state.viewMode === "subject" && state.currentSubj && DATA[state.currentSubj]) {
     const s = DATA[state.currentSubj];
     backBtn.style.display = "inline-flex";
+    backBtn.textContent = "← Subjects";
+    authView.style.display = "none";
     hub.style.display = "none";
     subView.style.display = "block";
     navTitle.textContent = `${s.name} (${s.code})`;
     navSub.textContent = `${s.papers.length} Exam Papers · ${s.totalQuestions} Cropped PYQs`;
     renderSubjectWorkspace(s);
-    if (animMode === "view") triggerAnim(subView, "view-enter");
-    else if (animMode === "tab") triggerAnim(document.getElementById("tab-content"), "tab-enter");
+    if (animMode === "tab") triggerAnim(document.getElementById("tab-content"), "tab-enter");
+    else if (animMode) triggerAnim(subView, enterClass);
+  } else {
+    state.viewMode = "hub";
+    backBtn.style.display = "none";
+    authView.style.display = "none";
+    subView.style.display = "none";
+    hub.style.display = "block";
+    navTitle.textContent = "Semester 4 · Exam & Syllabus Archive";
+    navSub.textContent = "PSIT B.Tech · 6 Subjects · 43 Papers · 1,012 PYQs";
+    renderHub();
+    if (animMode) triggerAnim(hub, enterClass);
   }
+}
+
+/* ================= VIEW 0: AUTH / LOGIN & SKIP ================= */
+function renderAuthView() {
+  const container = document.getElementById("auth-view");
+  if (!container) return;
+
+  const isSignup = state.authMode === "signup";
+  const isReset = state.authMode === "reset";
+  const submitLabel = state.authBusy
+    ? "Please wait..."
+    : isSignup
+      ? "Create Account →"
+      : isReset
+        ? "Send Reset Link →"
+        : "Sign In →";
+
+  const backendNotice = state.backendChecked && !state.backendConfigured
+    ? `<div class="auth-feedback is-warn">
+         <strong>Cloud Backend Pending:</strong> Add <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> to Vercel / <code>.env.local</code> to activate cloud accounts. Meanwhile, <strong>Skip Login</strong> works 100% offline with Local Storage!
+       </div>`
+    : "";
+
+  const feedbackHtml = state.authError
+    ? `<div class="auth-feedback is-error">${escHtml(state.authError)}</div>`
+    : state.authMsg
+      ? `<div class="auth-feedback is-ok">${escHtml(state.authMsg)}</div>`
+      : "";
+
+  container.innerHTML = `
+    <div class="auth-shell">
+      <div class="auth-info-panel">
+        <div>
+          <span class="auth-kicker">SHIV · Account &amp; Cloud Sync</span>
+          <h1>Track Your Semester 4 Progress Everywhere</h1>
+          <p>Sign in with your own account to keep your Syllabus Cuts, ★ Highlights, and Learnt PYQs synced securely—or skip login anytime and store everything locally on this device.</p>
+        </div>
+
+        <div class="auth-features">
+          <div class="auth-feature-item">
+            <div class="auth-feature-icon">01</div>
+            <div>
+              <div class="auth-feature-title">Separate Student Accounts</div>
+              <div class="auth-feature-desc">Every student gets an isolated progress tracker &amp; live subject-wise report.</div>
+            </div>
+          </div>
+          <div class="auth-feature-item">
+            <div class="auth-feature-icon">02</div>
+            <div>
+              <div class="auth-feature-title">Automatic Cloud Storage</div>
+              <div class="auth-feature-desc">Every Cut, Highlight, Undo/Redo, and Learnt PYQ syncs automatically across devices.</div>
+            </div>
+          </div>
+          <div class="auth-feature-item">
+            <div class="auth-feature-icon">03</div>
+            <div>
+              <div class="auth-feature-title">Optional — Skip Anytime</div>
+              <div class="auth-feature-desc">No account required. Skip login to save all progress directly in your browser's local storage.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab ${state.authMode === 'signin' ? 'active' : ''}" onclick="setAuthMode('signin')">Sign In</button>
+          <button type="button" class="auth-tab ${state.authMode === 'signup' ? 'active' : ''}" onclick="setAuthMode('signup')">Create Account</button>
+          <button type="button" class="auth-tab ${state.authMode === 'reset' ? 'active' : ''}" onclick="setAuthMode('reset')">Reset</button>
+        </div>
+
+        ${backendNotice}
+        ${feedbackHtml}
+
+        <form class="auth-form" onsubmit="handleAuthSubmit(event)">
+          ${isSignup ? `
+            <div class="auth-field">
+              <label for="auth-name">Full Name</label>
+              <input class="auth-input" id="auth-name" type="text" placeholder="e.g. Kartik Sharma" autocomplete="name" />
+            </div>
+          ` : ""}
+
+          <div class="auth-field">
+            <label for="auth-email">Email Address</label>
+            <input class="auth-input" id="auth-email" type="email" required placeholder="student@example.com" autocomplete="email" />
+          </div>
+
+          ${!isReset ? `
+            <div class="auth-field">
+              <label for="auth-password">Password</label>
+              <div class="auth-pass-wrap">
+                <input class="auth-input" id="auth-password" type="${state.authShowPass ? 'text' : 'password'}" required minlength="6" placeholder="Minimum 6 characters" autocomplete="${isSignup ? 'new-password' : 'current-password'}" />
+                <button type="button" class="auth-eye-btn" id="auth-eye-btn" onclick="toggleAuthPassVisibility()">${state.authShowPass ? 'Hide' : 'Show'}</button>
+              </div>
+            </div>
+          ` : ""}
+
+          <button type="submit" class="btn-box btn-accent" style="width:100%; justify-content:center; padding:11px 14px;" ${state.authBusy ? "disabled" : ""}>
+            ${submitLabel}
+          </button>
+        </form>
+
+        <div class="auth-divider">or</div>
+
+        <button type="button" class="btn-box skip-btn" id="skip-auth-btn" onclick="skipAuth()">
+          Skip Login · Continue as Guest (Local Storage) →
+        </button>
+      </div>
+    </div>
+  `;
 }
 
 /* ================= VIEW 1: LANDING HUB ================= */
@@ -1967,7 +2994,12 @@ function setCardInstance(cardId, mode) {
 function toggleQuestionLearnt(cardId) {
   if (state.learnt[cardId]) delete state.learnt[cardId];
   else state.learnt[cardId] = true;
-  saveJson(KEY_LEARNT, state.learnt);
+  if (state.user) {
+    saveUserLocalCache();
+    scheduleCloudSync();
+  } else {
+    saveJson(KEY_LEARNT, state.learnt);
+  }
   renderCurrentView();
 }
 
@@ -2055,12 +3087,15 @@ async function downloadPdf(url, label) {
 }
 
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") closeLightbox();
+  if (e.key === "Escape") {
+    closeLightbox();
+    closeAccountModal();
+  }
 });
 
 // Tactile boxy click feedback on all interactive buttons, tabs, pills & GitHub link
 document.addEventListener("pointerdown", e => {
-  const target = e.target.closest(".btn-box, .unit-tab, .f-pill, .inst-tab, .mini-btn, .btn-learnt, .footer-git-link");
+  const target = e.target.closest(".btn-box, .unit-tab, .f-pill, .inst-tab, .mini-btn, .btn-learnt, .footer-git-link, .auth-tab");
   if (!target || target.disabled) return;
   target.classList.remove("is-clicking");
   void target.offsetWidth;
@@ -2068,20 +3103,35 @@ document.addEventListener("pointerdown", e => {
   setTimeout(() => target.classList.remove("is-clicking"), 260);
 });
 
+window.addEventListener("beforeunload", () => {
+  if (syncTimer && state.user && supabaseClient) {
+    clearTimeout(syncTimer);
+    syncTimer = null;
+    upsertCloudProgressNow();
+  }
+});
+
 function initApp() {
-  applyTheme(state.theme);
+  applyTheme(state.theme, true);
   updateGlobalNavProgress();
+  updateAuthHeaderUI();
   state.animateRoute = "view";
   const h = (window.location.hash || "").replace(/^#/, "");
   if (h) {
     const [sub, tab] = h.split("/");
     if (DATA[sub]) {
+      state.viewMode = "subject";
       state.currentSubj = sub;
       state.activeTab = tab || "syllabus";
       document.body.className = DATA[sub].themeClass;
     }
+  } else if (!localStorage.getItem(KEY_AUTH_SKIPPED)) {
+    state.viewMode = "auth";
+  } else {
+    state.viewMode = "hub";
   }
   renderCurrentView();
+  initAuthBackend();
 }
 if (document.readyState === "loading") {
   window.addEventListener("DOMContentLoaded", initApp);
