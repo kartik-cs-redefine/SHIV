@@ -2756,11 +2756,11 @@ body.ai-split-open .shiv-ai-fab {
   bottom: 0;
   z-index: 100;
   width: min(var(--ai-drawer-w), 100vw);
-  background: var(--surface);
-  backdrop-filter: blur(26px) saturate(185%);
-  -webkit-backdrop-filter: blur(26px) saturate(185%);
-  border-left: 1px solid var(--border-strong);
-  box-shadow: var(--glass-shine), -12px 0 36px rgba(0, 0, 0, 0.18);
+  background: linear-gradient(165deg, rgba(249, 251, 255, 0.72) 0%, rgba(232, 239, 252, 0.60) 100%);
+  backdrop-filter: blur(42px) saturate(210%) brightness(1.03);
+  -webkit-backdrop-filter: blur(42px) saturate(210%) brightness(1.03);
+  border-left: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.94), inset 0 1px 0 rgba(255, 255, 255, 0.95), -18px 0 48px rgba(15, 23, 42, 0.12);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -2773,6 +2773,14 @@ body.ai-split-open .shiv-ai-fab {
     opacity 0.28s var(--ease-calm),
     width 0.26s var(--ease-calm),
     visibility 0.36s ease;
+}
+
+html[data-theme="dark"] .shiv-ai-drawer {
+  background: linear-gradient(165deg, rgba(16, 22, 34, 0.74) 0%, rgba(9, 13, 21, 0.68) 100%);
+  backdrop-filter: blur(42px) saturate(195%);
+  -webkit-backdrop-filter: blur(42px) saturate(195%);
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.08), -18px 0 54px rgba(0, 0, 0, 0.66);
 }
 
 .shiv-ai-resizer {
@@ -2820,12 +2828,19 @@ body.ai-resizing .shiv-ai-resizer {
 
 .shiv-ai-hdr {
   padding: 12px 14px;
-  background: var(--surface-2);
-  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.34);
+  border-bottom: 1px solid rgba(20, 32, 42, 0.08);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.55);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+html[data-theme="dark"] .shiv-ai-hdr {
+  background: rgba(255, 255, 255, 0.035);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .shiv-ai-title {
@@ -2839,12 +2854,17 @@ body.ai-resizing .shiv-ai-resizer {
 
 .shiv-ai-lang-bar {
   padding: 8px 12px;
-  background: transparent;
-  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.20);
+  border-bottom: 1px solid rgba(20, 32, 42, 0.07);
   display: flex;
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
+}
+
+html[data-theme="dark"] .shiv-ai-lang-bar {
+  background: rgba(255, 255, 255, 0.02);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .shiv-ai-lang-label {
@@ -2894,28 +2914,28 @@ body.ai-resizing .shiv-ai-resizer {
 
 .shiv-ai-agent-stage {
   position: absolute;
-  inset: 0 0 38px 0;
+  inset: 0;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  opacity: 0.94;
-  transition: opacity 0.42s var(--ease-calm);
+  opacity: 0.96;
+  transition: opacity 0.45s var(--ease-calm);
 }
 
 html[data-theme="dark"] .shiv-ai-agent-stage {
-  background: radial-gradient(circle at 50% 42%, rgba(127, 168, 248, 0.08), transparent 68%);
+  background: radial-gradient(circle at 50% 44%, rgba(127, 168, 248, 0.11), transparent 70%);
 }
 
 html[data-theme="light"] .shiv-ai-agent-stage {
-  background: radial-gradient(circle at 50% 42%, rgba(59, 76, 202, 0.05), transparent 68%);
+  background: radial-gradient(ellipse 68% 60% at 50% 45%, rgba(64, 97, 235, 0.09), rgba(14, 165, 233, 0.04) 52%, transparent 78%);
 }
 
 .shiv-ai-agent-stage.has-messages {
-  opacity: 0.16;
+  opacity: 0.56;
 }
 
 html[data-theme="dark"] .shiv-ai-agent-stage.has-messages {
-  opacity: 0.24;
+  opacity: 0.50;
 }
 
 .shiv-ai-agent-stage canvas {
@@ -2935,95 +2955,6 @@ html[data-theme="dark"] .shiv-ai-agent-stage.has-messages {
   gap: 12px;
 }
 
-.shiv-ai-empty-dock {
-  margin-top: auto;
-  padding: 11px 13px !important;
-  font-size: 12px !important;
-  line-height: 1.55 !important;
-  text-align: left !important;
-  background: color-mix(in srgb, var(--surface-solid) 84%, transparent) !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-.shiv-ai-agent-modes {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 6px 10px;
-  border-top: 1px solid var(--border);
-  background: color-mix(in srgb, var(--surface-solid) 82%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
-
-.shiv-agent-live {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-family: "JetBrains Mono", Consolas, monospace;
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--accent);
-  white-space: nowrap;
-  flex-shrink: 0;
-  min-width: 68px;
-}
-
-.shiv-agent-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 8px var(--accent);
-  animation: agentPulseDot 1.8s ease-in-out infinite;
-}
-
-@keyframes agentPulseDot {
-  0%, 100% { opacity: 0.45; transform: scale(0.9); }
-  50% { opacity: 1; transform: scale(1.15); }
-}
-
-.shiv-agent-btns {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  flex-wrap: nowrap;
-  justify-content: flex-end;
-  min-width: 0;
-}
-
-.shiv-agent-chip {
-  border: 1px solid var(--border-strong);
-  border-radius: var(--r-xs);
-  background: var(--surface-2);
-  color: var(--ink-2);
-  padding: 3px 6.5px;
-  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1.25;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
-}
-
-.shiv-agent-chip:hover {
-  border-color: var(--accent);
-  color: var(--ink);
-}
-
-.shiv-agent-chip.active {
-  background: var(--accent);
-  color: var(--accent-contrast);
-  border-color: transparent;
-}
-
 .shiv-portal-canvas {
   position: fixed;
   inset: 0;
@@ -3032,28 +2963,46 @@ html[data-theme="dark"] .shiv-ai-agent-stage.has-messages {
 }
 
 .ai-msg {
-  border: 1px solid var(--border);
+  border: 1px solid rgba(255, 255, 255, 0.65);
   border-radius: var(--r-md);
   padding: 12px 14px;
   font-size: 13px;
   line-height: 1.6;
   word-break: break-word;
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
 }
 
 .ai-msg.user {
-  background: var(--surface-2);
+  background: rgba(59, 76, 202, 0.09);
+  border: 1px solid rgba(59, 76, 202, 0.20);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 4px 14px -6px rgba(20, 32, 42, 0.08);
   align-self: flex-end;
   max-width: 88%;
   font-weight: 600;
   white-space: pre-wrap;
 }
 
+html[data-theme="dark"] .ai-msg.user {
+  background: rgba(127, 168, 248, 0.13);
+  border: 1px solid rgba(127, 168, 248, 0.26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
 .ai-msg.bot {
-  background: var(--surface-solid);
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.85);
   border-left: 3px solid var(--accent);
-  box-shadow: var(--shadow);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 8px 24px -10px rgba(20, 32, 42, 0.10);
   padding: 14px 16px;
   align-self: stretch;
+}
+
+html[data-theme="dark"] .ai-msg.bot {
+  background: rgba(18, 25, 38, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-left: 3px solid var(--accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 26px -10px rgba(0, 0, 0, 0.45);
 }
 
 .ai-msg.bot p {
@@ -3126,11 +3075,30 @@ html[data-theme="dark"] .shiv-ai-agent-stage.has-messages {
 
 .shiv-ai-input-bar {
   padding: 10px 12px 12px 12px;
-  background: var(--surface-2);
-  border-top: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.34);
+  border-top: 1px solid rgba(20, 32, 42, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+html[data-theme="dark"] .shiv-ai-input-bar {
+  background: rgba(255, 255, 255, 0.03);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.shiv-ai-input-bar .voice-shell {
+  background: rgba(255, 255, 255, 0.52);
+  backdrop-filter: blur(16px) saturate(175%);
+  -webkit-backdrop-filter: blur(16px) saturate(175%);
+  border-color: rgba(20, 32, 42, 0.12);
+}
+
+html[data-theme="dark"] .shiv-ai-input-bar .voice-shell {
+  background: rgba(16, 22, 34, 0.54);
+  border-color: rgba(255, 255, 255, 0.11);
 }
 
 .shiv-ai-input-row {
@@ -5873,6 +5841,9 @@ function syncVoiceTextarea(ses) {
     if (delta > 0 || (liveJoined && liveJoined !== ses.lastLiveJoined)) {
       ses.speechPulseUntil = Date.now() + 900;
       emitSparklesToCaret(ses.targetId, Math.max(4, Math.min(18, Math.abs(delta) || 6)));
+      if (ses.targetId === "ai" && typeof shivParticleEngine !== "undefined" && shivParticleEngine) {
+        shivParticleEngine.ripple(0.58);
+      }
     }
   }
   ses.lastLiveJoined = liveJoined;
@@ -6740,36 +6711,17 @@ window.__shivVoicePreview = function (targetId, wordsToType) {
 };
 
 /* ================= SHIV AI WEBGL PARTICLE AGENT ================= */
-const SHIV_AGENT_MODES = [
-  { id: "idle", label: "Rest", note: "Calm cursor-reactive presence" },
-  { id: "thinking", label: "Think", note: "Orbiting reasoning streaks" },
-  { id: "research", label: "Deep", note: "Latitude/longitude deep scan grid" },
-  { id: "review", label: "Scan", note: "Document & PYQ sweep beam" },
-  { id: "analyse", label: "Analyse", note: "Mark-scheme breakdown columns" },
-];
-
-const SHIV_AGENT_LABELS = {
-  idle: "Idle",
-  listening: "Listening",
-  thinking: "Thinking",
-  voice: "Voice Sync",
-  research: "Deep Scan",
-  review: "Paper Scan",
-  analyse: "Analyse",
-  reading: "Reading",
-  speaking: "Speaking",
-  error: "Error",
-  asleep: "Standby",
-  streaming: "Streaming",
-};
+const AI_AMBIENT_CYCLE = ["idle", "research", "review", "analyse"];
 
 let shivParticleStageEl = null;
 let shivParticleCanvasEl = null;
 let shivParticleEngine = null;
 let shivThemeObserver = null;
-let aiAgentManualMode = null;
+let aiAmbientIdx = 0;
+let aiAmbientTimer = null;
 let aiAgentTransient = null;
 let aiAgentTransientTimer = null;
+let aiAgentChainTimer = null;
 let aiClosingTimer = null;
 let aiIsClosing = false;
 let aiUserEngagedInput = false;
@@ -6985,6 +6937,7 @@ function createShivParticleEngine(canvas) {
 
   varying float vAlpha;
   varying vec3 vColor;
+  varying float vLightMode;
 
   const float CAMERA = 5.0;
   const float CHIN = 0.050;
@@ -7149,28 +7102,32 @@ function createShivParticleEngine(canvas) {
     hem = mix(hem, smoothstep(-0.92, -0.62, aPos.y), uRows);
     darkLight *= hem * uDensity * (0.85 + 0.15 * sin(uTime * 1.3 + aSeed.x * 40.0));
 
-    float lightBase = (0.14 + 0.58 * rim + 0.24 * key * key + 0.45 * pow(bounce, 2.5)) * dimFactor;
-    float lightSig = (lightBase + glow * 0.88 + near * 0.50) * hem * uDensity;
-    lightSig = mix(lightSig, 0.82 * open * core, isEye);
-    lightSig *= fade * mix(0.16, 1.0, smoothstep(-0.2, 0.15, facing));
-    lightSig *= mix(1.0, 0.36 + 0.14 * sin(uTime * 1.2), uSleep);
+    float lightBase = (0.10 + 0.36 * rim + 0.18 * key * key + 0.28 * pow(bounce, 2.4)) * dimFactor;
+    float lightSig = (lightBase + glow * 0.92 + near * 0.55) * hem * uDensity;
+    lightSig = mix(lightSig, 0.78 * open * core, isEye);
+    lightSig *= fade * mix(0.22, 1.0, smoothstep(-0.2, 0.15, facing));
+    lightSig *= mix(1.0, 0.38 + 0.14 * sin(uTime * 1.2), uSleep);
 
     float finalLight = mix(darkLight, lightSig, uLightMode);
-    float colorMix = clamp(glow * (0.78 + 0.22 * uLightMode) + near * 0.65, 0.0, 1.0);
-    vec3 accentShade = mix(uGlowColor, uRimColor, clamp(rim * 0.55, 0.0, 1.0));
+    float colorMix = clamp(glow * (0.78 + 0.22 * uLightMode) + near * 0.65 + (0.28 * rim * uLightMode), 0.0, 1.0);
+    vec3 accentShade = mix(uGlowColor, uRimColor, clamp(rim * 0.58, 0.0, 1.0));
     vColor = mix(uBaseColor, accentShade, colorMix);
 
-    gl_PointSize = max(1.0, uSize * (0.82 + 0.68 * finalLight) * persp * (0.75 + 0.5 * aSeed.y));
-    vAlpha = clamp(finalLight, 0.0, 1.0) * uFade;
+    float lightSpread = mix(1.0, 1.36, uLightMode);
+    gl_PointSize = max(1.0, uSize * lightSpread * (0.82 + 0.68 * finalLight) * persp * (0.75 + 0.5 * aSeed.y));
+    vAlpha = clamp(finalLight * mix(1.0, 0.88, uLightMode), 0.0, 1.0) * uFade;
+    vLightMode = uLightMode;
   }`;
 
   const FRAG = `
   precision mediump float;
   varying float vAlpha;
   varying vec3 vColor;
+  varying float vLightMode;
   void main() {
     float d = length(gl_PointCoord - 0.5);
-    float a = smoothstep(0.5, 0.22, d) * vAlpha;
+    float inner = mix(0.22, 0.06, vLightMode);
+    float a = (1.0 - smoothstep(inner, 0.5, d)) * vAlpha;
     gl_FragColor = vec4(vColor * a, a);
   }`;
 
@@ -7367,9 +7324,9 @@ function createShivParticleEngine(canvas) {
       gl.uniform3f(uGlowColor, 0.49, 0.69, 0.98);
       gl.uniform3f(uRimColor, 0.42, 0.84, 0.70);
     } else {
-      gl.uniform3f(uBaseColor, 0.06, 0.11, 0.20);
-      gl.uniform3f(uGlowColor, 0.23, 0.30, 0.79);
-      gl.uniform3f(uRimColor, 0.05, 0.46, 0.56);
+      gl.uniform3f(uBaseColor, 0.22, 0.31, 0.48);
+      gl.uniform3f(uGlowColor, 0.25, 0.38, 0.92);
+      gl.uniform3f(uRimColor, 0.04, 0.56, 0.72);
     }
 
     for (let i = 0; i < patternKeys.length; i++) gl.uniform1f(PATTERNS[patternKeys[i]], weights[i]);
@@ -7465,7 +7422,7 @@ function createShivParticleEngine(canvas) {
         gl.viewport(0, 0, pw, ph);
       }
       const unit = Math.min(h / 2.35, w / 2.15);
-      frame = { width: w, height: h, cx: w * 0.5, cy: emptyMode ? h * 0.41 : h * 0.48, unit: Math.max(48, unit) };
+      frame = { width: w, height: h, cx: w * 0.5, cy: h * 0.49, unit: Math.max(48, unit) };
       if (reduced && active) draw();
     },
     setActive(on) {
@@ -7602,19 +7559,30 @@ function resolveShivAgentMode() {
     return "voice";
   }
   if (aiAgentTransient) return aiAgentTransient;
-  if (aiAgentManualMode) return aiAgentManualMode;
   const inp = document.getElementById("shiv-ai-input");
   const hasDraft = (inp ? inp.value : state.aiDraft || "").trim().length > 0;
   if (hasDraft || (aiUserEngagedInput && document.activeElement?.id === "shiv-ai-input")) return "listening";
-  return "idle";
+  return AI_AMBIENT_CYCLE[aiAmbientIdx % AI_AMBIENT_CYCLE.length] || "idle";
 }
 
-function updateShivAgentModesUI(activeMode) {
-  const lbl = document.getElementById("shiv-agent-live-label");
-  if (lbl) lbl.textContent = SHIV_AGENT_LABELS[activeMode] || "Idle";
-  document.querySelectorAll(".shiv-agent-chip").forEach((btn) => {
-    btn.classList.toggle("active", btn.getAttribute("data-agent-mode") === activeMode);
-  });
+function startAmbientAgentCycle() {
+  stopAmbientAgentCycle();
+  aiAmbientIdx = 0;
+  aiAmbientTimer = setInterval(() => {
+    if (!state.aiOpen || aiIsClosing || state.aiBusy) return;
+    if (activeVoice?.targetId === "ai" || aiAgentTransient || aiUserEngagedInput) return;
+    const inp = document.getElementById("shiv-ai-input");
+    if ((inp ? inp.value : state.aiDraft || "").trim().length > 0) return;
+    aiAmbientIdx = (aiAmbientIdx + 1) % AI_AMBIENT_CYCLE.length;
+    syncShivAgentState(false);
+  }, 6500);
+}
+
+function stopAmbientAgentCycle() {
+  if (aiAmbientTimer) {
+    clearInterval(aiAmbientTimer);
+    aiAmbientTimer = null;
+  }
 }
 
 function syncShivAgentState(doPulse = false) {
@@ -7623,33 +7591,31 @@ function syncShivAgentState(doPulse = false) {
   lastResolvedAgentMode = mode;
   shivParticleEngine?.setState(mode);
   if (doPulse && changed) shivParticleEngine?.pulse(0.85);
-  updateShivAgentModesUI(mode);
 }
 
-function triggerShivAgentTransient(mode, durationMs = 2600) {
+function triggerShivAgentTransient(mode, durationMs = 2600, followMode = null, followMs = 3000) {
   if (aiAgentTransientTimer) clearTimeout(aiAgentTransientTimer);
+  if (aiAgentChainTimer) clearTimeout(aiAgentChainTimer);
   aiAgentTransient = mode;
   syncShivAgentState(true);
   aiAgentTransientTimer = setTimeout(() => {
     aiAgentTransient = null;
-    syncShivAgentState(false);
+    if (followMode) {
+      aiAgentTransient = followMode;
+      syncShivAgentState(false);
+      aiAgentChainTimer = setTimeout(() => {
+        aiAgentTransient = null;
+        syncShivAgentState(false);
+      }, followMs);
+    } else {
+      syncShivAgentState(false);
+    }
   }, durationMs);
 }
 
 function handleShivAgentComposerInput(val) {
-  aiAgentManualMode = null;
   aiUserEngagedInput = String(val || "").trim().length > 0;
   if (aiUserEngagedInput) shivParticleEngine?.ripple(0.55);
-  syncShivAgentState(false);
-}
-
-function selectShivAgentMode(modeId) {
-  aiAgentTransient = null;
-  aiUserEngagedInput = false;
-  aiAgentManualMode = modeId;
-  const inp = document.getElementById("shiv-ai-input");
-  if (inp && document.activeElement === inp) inp.blur();
-  shivParticleEngine?.pulse(0.7);
   syncShivAgentState(false);
 }
 
@@ -7744,7 +7710,9 @@ function toggleShivAi(forceOpen, triggerEl) {
     }
     aiIsClosing = false;
     aiUserEngagedInput = false;
-    aiAgentManualMode = null;
+    aiAgentTransient = null;
+    if (aiAgentTransientTimer) clearTimeout(aiAgentTransientTimer);
+    if (aiAgentChainTimer) clearTimeout(aiAgentChainTimer);
     state.aiOpen = true;
     document.body.classList.add("ai-split-open");
     drawer.classList.remove("is-closing");
@@ -7762,6 +7730,7 @@ function toggleShivAi(forceOpen, triggerEl) {
     if (shivParticleEngine) {
       shivParticleEngine.setActive(true);
       shivParticleEngine.scatterIn();
+      startAmbientAgentCycle();
       syncShivAgentState(false);
     }
     setTimeout(() => document.getElementById("shiv-ai-input")?.focus(), 90);
@@ -7770,6 +7739,7 @@ function toggleShivAi(forceOpen, triggerEl) {
     if (activeVoice?.targetId === "ai") stopVoiceDictation(true);
     unmountVoiceCanvas("ai");
     state.aiOpen = false;
+    stopAmbientAgentCycle();
     updateDockState();
 
     if (aiClosingTimer) clearTimeout(aiClosingTimer);
@@ -8120,8 +8090,9 @@ async function sendShivAiMessage(customText, opts = {}) {
   const {aiLangMode, aiProvider} = state;
   const timer = setTimeout(() => request.abort(), 30000);
   state.aiBusy = true;
-  aiAgentManualMode = null;
   aiAgentTransient = null;
+  if (aiAgentTransientTimer) clearTimeout(aiAgentTransientTimer);
+  if (aiAgentChainTimer) clearTimeout(aiAgentChainTimer);
   state.aiScrollTarget = "bottom";
   renderShivAiDrawer();
   syncShivAgentState(true);
@@ -8165,7 +8136,7 @@ async function sendShivAiMessage(customText, opts = {}) {
     state.aiBusy = false;
     state.aiScrollTarget = "last-bot";
     renderShivAiDrawer();
-    triggerShivAgentTransient(reqErrored ? "error" : "speaking", reqErrored ? 2000 : 2800);
+    triggerShivAgentTransient(reqErrored ? "error" : "speaking", reqErrored ? 2000 : 2600, reqErrored ? null : "reading", 3400);
   }
 }
 
@@ -8205,11 +8176,7 @@ function renderShivAiDrawer() {
         `}
       </div>
     `;
-  }).join("") : `
-    <div class="empty-state shiv-ai-empty-dock">
-      <strong>Shiv AI</strong> · Sem 4 Study Tutor — Select mode above, ask below, tap <strong>Mic</strong> for voice, or click <strong>Ask Shiv AI</strong> on any PYQ card.
-    </div>
-  `;
+  }).join("") : "";
 
   const typingHtml = state.aiBusy
     ? `<div class="ai-msg bot" style="color:var(--muted); display:flex; align-items:center; gap:9px;">
@@ -8234,16 +8201,6 @@ function renderShivAiDrawer() {
       ${state.aiBusy ? "Cancel" : "Ask →"}
     </button>
   `;
-  const activeMode = resolveShivAgentMode();
-  const modeButtonsHtml = SHIV_AGENT_MODES.map(m => `
-    <button
-      type="button"
-      class="shiv-agent-chip ${activeMode === m.id ? "active" : ""}"
-      data-agent-mode="${m.id}"
-      title="${escHtml(m.note)}"
-      onclick="selectShivAgentMode('${m.id}')"
-    >${escHtml(m.label)}</button>
-  `).join("");
 
   drawer.innerHTML = `
     <div class="shiv-ai-resizer" onpointerdown="startAiResize(event)" title="Drag to resize slider"></div>
@@ -8273,15 +8230,6 @@ function renderShivAiDrawer() {
       <div class="shiv-ai-msgs" id="shiv-ai-msgs">
         ${msgsHtml}
         ${typingHtml}
-      </div>
-      <div class="shiv-ai-agent-modes" aria-label="Agent visual state">
-        <span class="shiv-agent-live" title="Live AI state">
-          <span class="shiv-agent-dot" aria-hidden="true"></span>
-          <span id="shiv-agent-live-label">${escHtml(SHIV_AGENT_LABELS[activeMode] || "Idle")}</span>
-        </span>
-        <div class="shiv-agent-btns" role="group" aria-label="Visual modes">
-          ${modeButtonsHtml}
-        </div>
       </div>
     </div>
 
