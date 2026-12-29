@@ -52,22 +52,22 @@
 }
 
 html[data-theme="dark"] {
-  --bg: #0b0e14;
-  --dock-bg: #121821;
-  --dock-ink: #e8eef4;
-  --surface: color-mix(in oklab, #e8eef4 6.5%, #0b0e14);
-  --surface-solid: #121720;
-  --surface-2: color-mix(in oklab, #e8eef4 11%, #0b0e14);
-  --surface-hover: color-mix(in oklab, #e8eef4 14%, #0b0e14);
-  --ink: #e8eef4;
-  --ink-2: #b4c0cc;
-  --muted: #8695a5;
-  --border: rgba(232, 238, 244, 0.085);
-  --border-strong: rgba(232, 238, 244, 0.16);
-  --glass-shine: inset 0 1px 0 rgba(232, 238, 244, 0.075);
-  --accent: #7fa8f8;
-  --accent-soft: rgba(127, 168, 248, 0.14);
-  --accent-contrast: #0b0e14;
+  --bg: #050506;
+  --dock-bg: #09090b;
+  --dock-ink: #f4f4f6;
+  --surface: color-mix(in oklab, #ffffff 5.5%, #050506);
+  --surface-solid: #0c0c0e;
+  --surface-2: color-mix(in oklab, #ffffff 9%, #050506);
+  --surface-hover: color-mix(in oklab, #ffffff 12.5%, #050506);
+  --ink: #f4f4f6;
+  --ink-2: #c2c2c8;
+  --muted: #84848e;
+  --border: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.075);
+  --accent: #f0f0f3;
+  --accent-soft: rgba(255, 255, 255, 0.085);
+  --accent-contrast: #060608;
   --cut-bg: rgba(74, 212, 164, 0.10);
   --cut-border: rgba(74, 212, 164, 0.36);
   --cut-ink: #6ee7b7;
@@ -75,10 +75,10 @@ html[data-theme="dark"] {
   --hl-border: rgba(245, 185, 66, 0.36);
   --hl-ink: #fcd34d;
   --danger: #fb7185;
-  --sparkle-1: 169, 210, 241;
-  --sparkle-2: 111, 211, 176;
-  --shadow: 0 2px 6px rgba(0, 0, 0, 0.32), 0 12px 26px -12px rgba(0, 0, 0, 0.55);
-  --shadow-strong: 0 4px 12px rgba(0, 0, 0, 0.4), 0 24px 52px -16px rgba(0, 0, 0, 0.75);
+  --sparkle-1: 244, 244, 246;
+  --sparkle-2: 184, 188, 198;
+  --shadow: 0 2px 6px rgba(0, 0, 0, 0.48), 0 14px 28px -12px rgba(0, 0, 0, 0.72);
+  --shadow-strong: 0 4px 14px rgba(0, 0, 0, 0.56), 0 24px 54px -16px rgba(0, 0, 0, 0.85);
   color-scheme: dark;
 }
 
@@ -136,9 +136,9 @@ body::before {
 
 html[data-theme="dark"] body::before {
   background:
-    radial-gradient(ellipse 68% 48% at 10% -8%, rgba(79, 128, 224, 0.13), transparent 64%),
-    radial-gradient(ellipse 58% 45% at 92% 8%, rgba(56, 178, 154, 0.09), transparent 62%),
-    radial-gradient(ellipse 50% 40% at 85% 96%, rgba(165, 148, 249, 0.06), transparent 60%);
+    radial-gradient(ellipse 68% 48% at 10% -8%, rgba(255, 255, 255, 0.045), transparent 64%),
+    radial-gradient(ellipse 58% 45% at 92% 8%, rgba(255, 255, 255, 0.025), transparent 62%),
+    radial-gradient(ellipse 50% 40% at 85% 96%, rgba(255, 255, 255, 0.02), transparent 60%);
 }
 
 h1, h2, h3, h4, .brand-title {
@@ -2776,11 +2776,11 @@ body.ai-split-open .shiv-ai-fab {
 }
 
 html[data-theme="dark"] .shiv-ai-drawer {
-  background: linear-gradient(165deg, rgba(16, 22, 34, 0.74) 0%, rgba(9, 13, 21, 0.68) 100%);
-  backdrop-filter: blur(42px) saturate(195%);
-  -webkit-backdrop-filter: blur(42px) saturate(195%);
+  background: linear-gradient(165deg, rgba(12, 12, 14, 0.80) 0%, rgba(5, 5, 6, 0.74) 100%);
+  backdrop-filter: blur(42px) saturate(160%);
+  -webkit-backdrop-filter: blur(42px) saturate(160%);
   border-left: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.08), -18px 0 54px rgba(0, 0, 0, 0.66);
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.07), -18px 0 54px rgba(0, 0, 0, 0.75);
 }
 
 .shiv-ai-resizer {
@@ -2923,7 +2923,7 @@ html[data-theme="dark"] .shiv-ai-lang-bar {
 }
 
 html[data-theme="dark"] .shiv-ai-agent-stage {
-  background: radial-gradient(circle at 50% 44%, rgba(127, 168, 248, 0.11), transparent 70%);
+  background: radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 0.05), transparent 68%);
 }
 
 html[data-theme="light"] .shiv-ai-agent-stage {
@@ -2984,8 +2984,8 @@ html[data-theme="dark"] .shiv-ai-agent-stage.has-messages {
 }
 
 html[data-theme="dark"] .ai-msg.user {
-  background: rgba(127, 168, 248, 0.13);
-  border: 1px solid rgba(127, 168, 248, 0.26);
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
@@ -2999,10 +2999,10 @@ html[data-theme="dark"] .ai-msg.user {
 }
 
 html[data-theme="dark"] .ai-msg.bot {
-  background: rgba(18, 25, 38, 0.58);
+  background: rgba(14, 14, 17, 0.64);
   border: 1px solid rgba(255, 255, 255, 0.11);
   border-left: 3px solid var(--accent);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 26px -10px rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 26px -10px rgba(0, 0, 0, 0.55);
 }
 
 .ai-msg.bot p {
@@ -3097,8 +3097,8 @@ html[data-theme="dark"] .shiv-ai-input-bar {
 }
 
 html[data-theme="dark"] .shiv-ai-input-bar .voice-shell {
-  background: rgba(16, 22, 34, 0.54);
-  border-color: rgba(255, 255, 255, 0.11);
+  background: rgba(14, 14, 17, 0.62);
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
 .shiv-ai-input-row {
@@ -5680,8 +5680,8 @@ function mountVoiceCanvas(id, textareaId) {
 
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
     const cs = getComputedStyle(document.documentElement);
-    const col1 = (cs.getPropertyValue("--sparkle-1") || (isDark ? "169,210,241" : "59,76,202")).trim();
-    const col2 = (cs.getPropertyValue("--sparkle-2") || (isDark ? "111,211,176" : "14,116,144")).trim();
+    const col1 = (cs.getPropertyValue("--sparkle-1") || (isDark ? "244,244,246" : "59,76,202")).trim();
+    const col2 = (cs.getPropertyValue("--sparkle-2") || (isDark ? "184,188,198" : "14,116,144")).trim();
 
     // 1. Acoustic Glyph Shimmer Mound sitting cleanly on bottom edge above the HUD bar
     if (m.env > 0.01) {
@@ -7320,9 +7320,9 @@ function createShivParticleEngine(canvas) {
     gl.uniform1f(uLightMode, isDarkTheme ? 0.0 : 1.0);
     gl.uniform1f(uFade, dispersing || fadeVal < 0.999 ? fadeVal : 1.0);
     if (isDarkTheme) {
-      gl.uniform3f(uBaseColor, 0.80, 0.88, 0.98);
-      gl.uniform3f(uGlowColor, 0.49, 0.69, 0.98);
-      gl.uniform3f(uRimColor, 0.42, 0.84, 0.70);
+      gl.uniform3f(uBaseColor, 0.94, 0.94, 0.96);
+      gl.uniform3f(uGlowColor, 1.00, 1.00, 1.00);
+      gl.uniform3f(uRimColor, 0.78, 0.80, 0.86);
     } else {
       gl.uniform3f(uBaseColor, 0.22, 0.31, 0.48);
       gl.uniform3f(uGlowColor, 0.25, 0.38, 0.92);
@@ -7471,7 +7471,7 @@ function spawnAiPortalBurst(sourceEl, isOpening) {
       ctrlY: (startY + endY) * 0.5 - (isOpening ? 70 : -50) + (Math.random() - 0.5) * 90,
       r: 1.2 + Math.random() * 2.1,
       delay: (idx % 12) * 0.012,
-      col: idx % 2 === 0 ? (isDark ? "169,210,241" : "59,76,202") : (isDark ? "111,211,176" : "14,116,144"),
+      col: idx % 2 === 0 ? (isDark ? "244,244,246" : "59,76,202") : (isDark ? "184,188,198" : "14,116,144"),
     };
   });
 
