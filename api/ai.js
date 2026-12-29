@@ -264,7 +264,64 @@ module.exports = async (req, res) => {
   if (typeof body === "string") {
     try { body = JSON.parse(body); } catch { body = {}; }
   }
-  body = body || {};
+  const bodyObj = body || {};
+
+  if (bodyObj.action === "transcribe") {
+    const audio = bodyObj.audioData && bodyObj.audioData.base64 ? {
+      base64: String(bodyObj.audioData.base64).slice(0, 1800000),
+      mimeType: String(bodyObj.audioData.mimeType || "audio/webm").split(";")[0].trim(),
+    } : null;
+    if (!audio || !audio.base64) {
+      return res.status(400).json({ error: "Audio clip required for transcription." });
+    }
+    const buf = Buffer.from(audio.base64, "base64");
+    const ext = audio.mimeType.includes("mp4") ? "mp4" : audio.mimeType.includes("ogg") ? "ogg" : audio.mimeType.includes("wav") ? "wav" : "webm";
+    let tErr = "Transcription unavailable.";
+
+    const groqKey = (process.env.GROQ_API_KEY || "").trim();
+    if (groqKey) {
+      try {
+        const form = new FormData();
+        form.append("file", new Blob([buf], { type: audio.mimeType }), `clip.${ext}`);
+        form.append("model", "whisper-large-v3-turbo");
+        form.append("response_format", "json");
+        form.append("prompt", "B.Tech CS study notes: COA pipelining DBMS normalization SQL algorithms Python statistics AKTU.");
+        const gr = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${groqKey}` },
+          signal: AbortSignal.timeout(12000),
+          body: form,
+        });
+        const gData = await gr.json();
+        if (gr.ok && typeof gData?.text === "string") {
+          return res.status(200).json({ text: gData.text.trim(), provider: "groq-whisper", model: "whisper-large-v3-turbo", remaining: rl.remaining });
+        }
+        tErr = gData?.error?.message || `Groq Whisper HTTP ${gr.status}`;
+      } catch (err) {
+        tErr = err?.message || tErr;
+      }
+    }
+
+    const geminiKey = (process.env.GEMINI_API_KEY || "").trim();
+    if (geminiKey) {
+      try {
+        const gemRes = await callGemini({
+          apiKey: geminiKey,
+          systemText: "You are an exact speech transcriber. Output only the spoken words accurately in plain text (English/Hinglish as spoken). Do not answer questions, summarize, or add extra quotes. If silent or unintelligible, return an empty string.",
+          history: [],
+          prompt: "Transcribe this student's spoken study note or question verbatim:",
+          imageData: { base64: audio.base64, mimeType: audio.mimeType },
+          maxTokens: 320,
+        });
+        return res.status(200).json({ text: String(gemRes.reply || "").trim(), provider: "gemini-audio", model: gemRes.model, remaining: rl.remaining });
+      } catch (err) {
+        tErr = err?.message || tErr;
+      }
+    }
+    return res.status(502).json({ error: tErr });
+  }
+
+  body = bodyObj;
 
   const provider = ["gemini", "groq"].includes(body.provider) ? body.provider : "gemini";
   const prompt = String(body.prompt || "").trim();

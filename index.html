@@ -5039,7 +5039,7 @@ function renderVoiceComposerHtml({ id, textareaId, cls, placeholder, value, hint
           <span>${isThisLive && activeVoice.lastInterim ? `<span class="voice-interim-chip">${escHtml(activeVoice.lastInterim)}</span>` : escHtml(hint || "Click mic to speak")}</span>
         </div>
         <div class="voice-hud-controls">
-          <div class="voice-status-pill ${isLive ? "is-visible" : ""}" id="voice-pill-${id}">
+          <div class="voice-status-pill ${isLive ? "is-visible" : ""}" id="voice-pill-${id}" onclick="switchVoiceEngineNow('${id}')" title="${voiceLocalOsAvailable ? 'Click to switch between Browser Mic and Windows OS Mic' : 'Live dictation status'}" style="${voiceLocalOsAvailable ? 'cursor:pointer;' : ''}">
             <span class="voice-status-dot"></span>
             <span id="voice-timer-${id}">${timerStr}</span>
           </div>
@@ -5089,10 +5089,16 @@ function updateVoiceHudUI(id) {
   });
   if (pill) pill.classList.toggle("is-visible", isLive);
   if (timer && isThis) {
-    if (phase === "thinking") timer.textContent = "thinking";
+    if (phase === "thinking") timer.textContent = "finalizing…";
     else {
       const s = Math.floor((Date.now() - activeVoice.startedAt) / 1000);
-      timer.textContent = `0:${String(Math.min(59, s)).padStart(2, "0")}`;
+      const tStr = `0:${String(Math.min(59, s)).padStart(2, "0")}`;
+      const engTag = activeVoice.engine === "os-sapi"
+        ? "OS Mic"
+        : activeVoice.engine === "media-ai"
+          ? "Smart Mic"
+          : "Live";
+      timer.textContent = `${tStr} · ${engTag}`;
     }
   }
 }
@@ -5215,13 +5221,25 @@ function mountVoiceCanvas(id, textareaId) {
       }
     }
 
-    // Read real audio mic loudness if Web Audio analyser is active
+    // Read live loudness from Windows SAPI level, Web Audio analyser, or Speech API pulse
     let audioBoost = 0;
     if (isLive && activeVoice.analyser && activeVoice.freqBuf) {
       activeVoice.analyser.getByteFrequencyData(activeVoice.freqBuf);
       let sum = 0;
-      for (let i = 0; i < activeVoice.freqBuf.length; i++) sum += activeVoice.freqBuf[i];
-      audioBoost = Math.min(1, (sum / (activeVoice.freqBuf.length * 95)));
+      let peak = 0;
+      for (let i = 0; i < activeVoice.freqBuf.length; i++) {
+        sum += activeVoice.freqBuf[i];
+        if (activeVoice.freqBuf[i] > peak) peak = activeVoice.freqBuf[i];
+      }
+      const norm = sum / (activeVoice.freqBuf.length * 95);
+      audioBoost = Math.min(1, norm);
+      if (peak / 255 > (activeVoice.chunkMaxRms || 0)) {
+        activeVoice.chunkMaxRms = peak / 255;
+      }
+    } else if (isLive && typeof activeVoice.osLevel === "number" && activeVoice.osLevel > 0) {
+      audioBoost = Math.min(1, activeVoice.osLevel);
+    } else if (isLive && activeVoice.speechPulseUntil && Date.now() < activeVoice.speechPulseUntil) {
+      audioBoost = 0.45 + 0.35 * (0.5 + 0.5 * Math.sin(t * 14));
     }
 
     const targetEnv = phase === "listening"
@@ -5329,6 +5347,56 @@ function mountVoiceCanvas(id, textareaId) {
   m.raf = requestAnimationFrame(tick);
 }
 
+let voiceLocalOsAvailable = false;
+let voiceWebSpeechBlocked = false;
+
+async function probeLocalOsVoice() {
+  try {
+    const r = await fetch("/api/local-voice/check", { cache: "no-store" });
+    if (r.ok) {
+      const d = await r.json();
+      voiceLocalOsAvailable = Boolean(d && d.available);
+    }
+  } catch {}
+}
+
+function setVoiceStreamHint(id, html) {
+  const stEl = document.getElementById(`voice-stream-${id}`);
+  if (stEl) stEl.innerHTML = html;
+}
+
+function syncVoiceTextarea(ses) {
+  const ta = document.getElementById(ses.textareaId);
+  if (!ta) return;
+  const liveJoined = [ses.committedText, ses.lastInterim]
+    .filter(Boolean)
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const nextVal = ses.baseValue
+    ? (liveJoined ? `${ses.baseValue}${/\n$/.test(ses.baseValue) ? "" : " "}${liveJoined}` : ses.baseValue)
+    : liveJoined;
+
+  const prevLen = ta.value.length;
+  if (nextVal !== ta.value) {
+    ta.value = nextVal;
+    ta.scrollTop = ta.scrollHeight;
+    try { ta.setSelectionRange(nextVal.length, nextVal.length); } catch {}
+    if (ses.targetId === "note" && state.noteEditor) {
+      state.noteEditor.text = nextVal;
+      updateNoteCharCount();
+    } else if (ses.targetId === "ai") {
+      state.aiDraft = nextVal;
+    }
+    const delta = nextVal.length - prevLen;
+    if (delta > 0 || (liveJoined && liveJoined !== ses.lastLiveJoined)) {
+      ses.speechPulseUntil = Date.now() + 900;
+      emitSparklesToCaret(ses.targetId, Math.max(4, Math.min(18, Math.abs(delta) || 6)));
+    }
+  }
+  ses.lastLiveJoined = liveJoined;
+}
+
 function insertDictatedChunk(id, textareaId, chunk) {
   const ta = document.getElementById(textareaId);
   if (!ta || !chunk) return;
@@ -5338,7 +5406,7 @@ function insertDictatedChunk(id, textareaId, chunk) {
   const sep = val && !/[\s\n]$/.test(val) ? " " : "";
   ta.value = val + sep + clean;
   ta.scrollTop = ta.scrollHeight;
-  ta.setSelectionRange(ta.value.length, ta.value.length);
+  try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch {}
   if (id === "note" && state.noteEditor) {
     state.noteEditor.text = ta.value;
     updateNoteCharCount();
@@ -5348,35 +5416,363 @@ function insertDictatedChunk(id, textareaId, chunk) {
   emitSparklesToCaret(id, clean.length);
 }
 
+function stopVoiceResources(ses) {
+  if (!ses) return;
+  ses.handingOff = true;
+  if (ses.restartTimer) { clearTimeout(ses.restartTimer); ses.restartTimer = null; }
+  if (ses.sliceTimer) { clearInterval(ses.sliceTimer); ses.sliceTimer = null; }
+  if (ses.recognition) {
+    try {
+      ses.recognition.onresult = null;
+      ses.recognition.onend = null;
+      ses.recognition.onerror = null;
+      ses.recognition.stop();
+    } catch {}
+    ses.recognition = null;
+  }
+  if (ses.sse) {
+    try { ses.sse.close(); } catch {}
+    ses.sse = null;
+  }
+  if (ses.recorder && ses.recorder.state !== "inactive") {
+    try { ses.recorder.stop(); } catch {}
+  }
+  ses.recorder = null;
+  if (ses.stream) {
+    try { ses.stream.getTracks().forEach(tr => tr.stop()); } catch {}
+    ses.stream = null;
+  }
+  if (ses.audioCtx) {
+    try { ses.audioCtx.close(); } catch {}
+    ses.audioCtx = null;
+  }
+}
+
 function stopVoiceDictation(immediate = false) {
   const ses = activeVoice;
   if (!ses) return;
-  const { targetId, recognition, stream, audioCtx } = ses;
-  if (recognition) {
-    try { recognition.onend = null; recognition.onerror = null; recognition.stop(); } catch {}
+  const targetId = ses.targetId;
+  ses.phase = immediate ? "idle" : "thinking";
+  if (ses.lastInterim) {
+    ses.committedText = [ses.committedText, ses.lastInterim].filter(Boolean).join(" ").trim();
+    ses.lastInterim = "";
+    syncVoiceTextarea(ses);
   }
-  if (stream) {
-    try { stream.getTracks().forEach(tr => tr.stop()); } catch {}
+  // If Smart Audio capture is mid-slice, wait briefly for final clip before closing stream
+  if (!immediate && ses.engine === "media-ai" && ses.recorder && ses.recorder.state === "recording") {
+    if (ses.sliceTimer) { clearInterval(ses.sliceTimer); ses.sliceTimer = null; }
+    try { ses.recorder.stop(); } catch {}
+    updateVoiceHudUI(targetId);
+    setTimeout(() => {
+      stopVoiceResources(ses);
+      if (activeVoice === ses) {
+        activeVoice = null;
+        updateVoiceHudUI(targetId);
+        setVoiceStreamHint(targetId, `<span>Click mic to speak — sparkles stream straight into your text</span>`);
+      }
+    }, 950);
+    return;
   }
-  if (audioCtx) {
-    try { audioCtx.close(); } catch {}
-  }
+
+  stopVoiceResources(ses);
   if (immediate) {
     activeVoice = null;
     updateVoiceHudUI(targetId);
     return;
   }
-  ses.phase = "thinking";
-  ses.lastInterim = "";
   updateVoiceHudUI(targetId);
   setTimeout(() => {
     if (activeVoice === ses) {
       activeVoice = null;
       updateVoiceHudUI(targetId);
-      const stEl = document.getElementById(`voice-stream-${targetId}`);
-      if (stEl) stEl.innerHTML = `<span>Click mic to speak — sparkles stream straight into your text</span>`;
+      setVoiceStreamHint(targetId, `<span>Click mic to speak — sparkles stream straight into your text</span>`);
     }
   }, 520);
+}
+
+function startLocalSapiVoice(ses) {
+  if (activeVoice !== ses || ses.phase !== "listening") return;
+  stopVoiceResources(ses);
+  ses.handingOff = false;
+  ses.engine = "os-sapi";
+  ses.osLevel = 0;
+  updateVoiceHudUI(ses.targetId);
+  setVoiceStreamHint(ses.targetId, `<span class="voice-interim-chip">Windows built-in mic active — speak clearly…</span>`);
+
+  const sse = new EventSource("/api/local-voice");
+  ses.sse = sse;
+
+  sse.onmessage = (ev) => {
+    if (activeVoice !== ses || ses.phase !== "listening") return;
+    let msg;
+    try { msg = JSON.parse(ev.data); } catch { return; }
+    if (msg.type === "ready") {
+      setVoiceStreamHint(ses.targetId, `<span class="voice-interim-chip">Listening via Windows Mic — speak now</span>`);
+    } else if (msg.type === "level") {
+      ses.osLevel = Math.min(1, Number(msg.v || 0) / 50);
+    } else if (msg.type === "interim" && msg.text) {
+      ses.lastInterim = String(msg.text).trim();
+      syncVoiceTextarea(ses);
+      setVoiceStreamHint(ses.targetId, `<span class="voice-interim-chip">${escHtml(ses.lastInterim)}</span>`);
+    } else if (msg.type === "final" && msg.text) {
+      ses.committedText = [ses.committedText, String(msg.text).trim()].filter(Boolean).join(" ").trim();
+      ses.lastInterim = "";
+      syncVoiceTextarea(ses);
+      setVoiceStreamHint(ses.targetId, `<span style="color:var(--accent);font-weight:600;">Listening via Windows Mic…</span>`);
+    } else if (msg.type === "error") {
+      stopVoiceDictation(true);
+      setVoiceStreamHint(ses.targetId, `<span style="color:var(--hl-ink);font-weight:600;">Windows Mic: ${escHtml(msg.message || "Audio device busy")}</span>`);
+    } else if (msg.type === "stopped") {
+      if (activeVoice === ses && ses.phase === "listening") stopVoiceDictation(false);
+    }
+  };
+
+  sse.onerror = () => {
+    if (activeVoice !== ses || ses.phase !== "listening") return;
+    sse.close();
+    ses.sse = null;
+    startMediaRecorderVoice(ses);
+  };
+}
+
+async function sendAudioBlobToTranscribe(ses, blob, mimeType) {
+  if (!blob || blob.size < 600) return;
+  try {
+    const reader = new FileReader();
+    const b64 = await new Promise((resolve, reject) => {
+      reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+    if (!b64) return;
+    const resp = await fetch("/api/ai", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-shiv-client": getShivClientId(),
+      },
+      body: JSON.stringify({
+        action: "transcribe",
+        audioData: { base64: b64, mimeType },
+      }),
+    });
+    if (!resp.ok) return;
+    const data = await resp.json();
+    const txt = String(data?.text || "").trim();
+    if (!txt || txt === "." || txt === "...") return;
+    ses.committedText = [ses.committedText, txt].filter(Boolean).join(" ").trim();
+    ses.lastInterim = "";
+    syncVoiceTextarea(ses);
+    setVoiceStreamHint(ses.targetId, `<span class="voice-interim-chip">${escHtml(txt)}</span>`);
+  } catch {}
+}
+
+async function startMediaRecorderVoice(ses) {
+  if (activeVoice !== ses || ses.phase !== "listening") return;
+  stopVoiceResources(ses);
+  ses.handingOff = false;
+  ses.engine = "media-ai";
+  updateVoiceHudUI(ses.targetId);
+
+  if (!navigator.mediaDevices?.getUserMedia || typeof window.MediaRecorder !== "function") {
+    stopVoiceDictation(true);
+    setVoiceStreamHint(ses.targetId, `<span style="color:var(--hl-ink);font-weight:600;">Microphone recording unavailable in this browser.</span>`);
+    return;
+  }
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (activeVoice !== ses) { stream.getTracks().forEach(t => t.stop()); return; }
+    ses.stream = stream;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) {
+      ses.audioCtx = new AC();
+      const src = ses.audioCtx.createMediaStreamSource(stream);
+      ses.analyser = ses.audioCtx.createAnalyser();
+      ses.analyser.fftSize = 64;
+      src.connect(ses.analyser);
+      ses.freqBuf = new Uint8Array(ses.analyser.frequencyBinCount);
+    }
+
+    const mimePref = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"]
+      .find(m => MediaRecorder.isTypeSupported(m)) || "";
+
+    setVoiceStreamHint(ses.targetId, `<span class="voice-interim-chip">Listening… streaming voice live</span>`);
+
+    const spawnRecorder = () => {
+      if (activeVoice !== ses || !ses.stream) return;
+      ses.chunkMaxRms = 0;
+      const chunks = [];
+      const rec = mimePref ? new MediaRecorder(ses.stream, { mimeType: mimePref }) : new MediaRecorder(ses.stream);
+      ses.recorder = rec;
+      rec.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+      };
+      rec.onstop = () => {
+        const isClosing = ses.phase !== "listening";
+        const hadSpeech = isClosing || (ses.chunkMaxRms || 0) > 0.008;
+        const mime = rec.mimeType || mimePref || "audio/webm";
+        const blob = chunks.length ? new Blob(chunks, { type: mime }) : null;
+        if (activeVoice === ses && ses.phase === "listening") {
+          spawnRecorder();
+        }
+        if (hadSpeech && blob && blob.size > 800) {
+          sendAudioBlobToTranscribe(ses, blob, mime);
+        }
+      };
+      try { rec.start(); } catch {}
+    };
+
+    spawnRecorder();
+    ses.sliceTimer = setInterval(() => {
+      if (ses.analyser && ses.freqBuf) {
+        ses.analyser.getByteFrequencyData(ses.freqBuf);
+        let peak = 0;
+        for (let i = 0; i < ses.freqBuf.length; i++) if (ses.freqBuf[i] > peak) peak = ses.freqBuf[i];
+        if (peak / 255 > (ses.chunkMaxRms || 0)) ses.chunkMaxRms = peak / 255;
+      }
+      const elapsedChunk = Date.now() - (ses.lastSliceAt || ses.startedAt);
+      if (activeVoice === ses && ses.phase === "listening" && ses.recorder && ses.recorder.state === "recording" && elapsedChunk >= 2300) {
+        ses.lastSliceAt = Date.now();
+        if ((ses.chunkMaxRms || 0) > 0.008) {
+          try { ses.recorder.stop(); } catch {}
+        }
+      }
+    }, 180);
+  } catch (err) {
+    stopVoiceDictation(true);
+    setVoiceStreamHint(ses.targetId, `<span style="color:var(--hl-ink);font-weight:600;">Microphone permission denied — enable mic in browser settings.</span>`);
+  }
+}
+
+async function fallbackVoiceEngine(ses, reason) {
+  if (activeVoice !== ses || ses.phase !== "listening" || ses.handingOff) return;
+  ses.handingOff = true;
+  if (voiceLocalOsAvailable) {
+    startLocalSapiVoice(ses);
+    return;
+  }
+  await startMediaRecorderVoice(ses);
+}
+
+async function startWebSpeechVoice(ses) {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec || voiceWebSpeechBlocked) {
+    await fallbackVoiceEngine(ses, "unavailable");
+    return;
+  }
+
+  ses.engine = "web-speech";
+  updateVoiceHudUI(ses.targetId);
+  setVoiceStreamHint(ses.targetId, `<span class="voice-interim-chip">Listening… speak naturally</span>`);
+
+  // IMPORTANT: Do NOT call getUserMedia() concurrently with SpeechRecognition on Windows
+  // because exclusive audio-device locks cause immediate 'audio-capture' / 'aborted' failures.
+  let useLocalPack = false;
+  if (typeof SpeechRec.available === "function") {
+    try {
+      const avail = await SpeechRec.available({ langs: ["en-US"], processLocally: true });
+      if (avail === "available") useLocalPack = true;
+      else if (avail === "downloadable" && typeof SpeechRec.install === "function") {
+        SpeechRec.install({ langs: ["en-US"], processLocally: true }).catch(() => {});
+      }
+    } catch {}
+  }
+
+  if (activeVoice !== ses || ses.phase !== "listening") return;
+
+  const rec = new SpeechRec();
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.maxAlternatives = 1;
+  rec.lang = "en-US";
+  if (useLocalPack) {
+    try { rec.processLocally = true; } catch {}
+  }
+  ses.recognition = rec;
+
+  let restarts = 0;
+
+  rec.onstart = () => {
+    if (activeVoice !== ses) return;
+    ses.speechPulseUntil = Date.now() + 700;
+    restarts = 0;
+  };
+
+  rec.onaudiostart = () => {
+    if (activeVoice === ses) ses.speechPulseUntil = Date.now() + 900;
+  };
+
+  rec.onspeechstart = () => {
+    if (activeVoice === ses) ses.speechPulseUntil = Date.now() + 1400;
+  };
+
+  rec.onresult = (ev) => {
+    if (activeVoice !== ses) return;
+    let finalChunk = "";
+    let interimChunk = "";
+    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+      const res = ev.results[i];
+      const txt = (res[0]?.transcript || "").trim();
+      if (!txt) continue;
+      if (res.isFinal) finalChunk = (finalChunk ? finalChunk + " " : "") + txt;
+      else interimChunk = (interimChunk ? interimChunk + " " : "") + txt;
+    }
+    if (finalChunk) {
+      ses.committedText = [ses.committedText, finalChunk].filter(Boolean).join(" ").trim();
+    }
+    ses.lastInterim = interimChunk;
+    syncVoiceTextarea(ses);
+    if (interimChunk) {
+      setVoiceStreamHint(ses.targetId, `<span class="voice-interim-chip">${escHtml(interimChunk)}</span>`);
+    } else if (finalChunk) {
+      setVoiceStreamHint(ses.targetId, `<span style="color:var(--accent);font-weight:600;">Listening… keep speaking</span>`);
+    }
+  };
+
+  rec.onerror = (ev) => {
+    if (activeVoice !== ses || ses.handingOff) return;
+    const code = String(ev?.error || "");
+    if (code === "no-speech") {
+      return; // allow onend to seamlessly keep listening
+    }
+    if (code === "not-allowed") {
+      stopVoiceDictation(true);
+      setVoiceStreamHint(ses.targetId, `<span style="color:var(--hl-ink);font-weight:600;">Mic blocked — allow Microphone in your browser address bar.</span>`);
+      return;
+    }
+    if (code === "network" || code === "service-not-allowed") {
+      voiceWebSpeechBlocked = true;
+    }
+    fallbackVoiceEngine(ses, code || "error");
+  };
+
+  rec.onend = () => {
+    if (activeVoice !== ses || ses.handingOff) return;
+    if (ses.phase === "listening") {
+      if (ses.lastInterim) {
+        ses.committedText = [ses.committedText, ses.lastInterim].filter(Boolean).join(" ").trim();
+        ses.lastInterim = "";
+        syncVoiceTextarea(ses);
+      }
+      if (restarts < 12) {
+        restarts++;
+        ses.restartTimer = setTimeout(() => {
+          if (activeVoice === ses && ses.phase === "listening" && !ses.handingOff) {
+            try { rec.start(); } catch { fallbackVoiceEngine(ses, "restart-failed"); }
+          }
+        }, 120);
+      } else {
+        stopVoiceDictation(false);
+      }
+    }
+  };
+
+  try {
+    rec.start();
+  } catch (err) {
+    fallbackVoiceEngine(ses, "start-threw");
+  }
 }
 
 async function toggleVoiceDictation(targetId) {
@@ -5387,100 +5783,61 @@ async function toggleVoiceDictation(targetId) {
   }
   if (activeVoice) stopVoiceDictation(true);
 
-  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const stEl = document.getElementById(`voice-stream-${targetId}`);
-  if (!SpeechRec) {
-    if (stEl) stEl.innerHTML = `<span style="color:var(--hl-ink);font-weight:600;">Voice dictation requires Chrome, Edge, or Safari.</span>`;
-    return;
-  }
-
+  const ta = document.getElementById(textareaId);
   const ses = {
     targetId,
     textareaId,
+    engine: "",
+    baseValue: (ta ? ta.value : "").trimEnd(),
+    committedText: "",
+    lastInterim: "",
+    lastLiveJoined: "",
+    phase: "listening",
+    startedAt: Date.now(),
+    lastSliceAt: Date.now(),
+    handingOff: false,
     recognition: null,
+    sse: null,
     stream: null,
     audioCtx: null,
     analyser: null,
     freqBuf: null,
-    phase: "listening",
-    startedAt: Date.now(),
-    lastInterim: "",
+    recorder: null,
+    sliceTimer: null,
+    restartTimer: null,
+    speechPulseUntil: 0,
+    osLevel: 0,
+    chunkMaxRms: 0,
   };
   activeVoice = ses;
   updateVoiceHudUI(targetId);
-  if (stEl) stEl.innerHTML = `<span class="voice-interim-chip">Listening… speak naturally</span>`;
 
-  // Attach Web Audio microphone level analyzer for genuine reactive waveform
-  if (navigator.mediaDevices?.getUserMedia) {
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
-      if (activeVoice !== ses) { stream.getTracks().forEach(t => t.stop()); return; }
-      ses.stream = stream;
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) {
-        ses.audioCtx = new AC();
-        const src = ses.audioCtx.createMediaStreamSource(stream);
-        ses.analyser = ses.audioCtx.createAnalyser();
-        ses.analyser.fftSize = 64;
-        src.connect(ses.analyser);
-        ses.freqBuf = new Uint8Array(ses.analyser.frequencyBinCount);
+  if (navigator.brave && typeof navigator.brave.isBrave === "function") {
+    try {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const localOk = SR && typeof SR.available === "function" &&
+        (await SR.available({ langs: ["en-US"], processLocally: true })) === "available";
+      if ((await navigator.brave.isBrave()) && !localOk) {
+        voiceWebSpeechBlocked = true;
       }
-    }).catch(() => {});
+    } catch {}
   }
 
-  const rec = new SpeechRec();
-  rec.continuous = true;
-  rec.interimResults = true;
-  rec.lang = "en-IN";
-  ses.recognition = rec;
+  await startWebSpeechVoice(ses);
+}
 
-  rec.onresult = (ev) => {
-    if (activeVoice !== ses) return;
-    let interim = "";
-    for (let i = ev.resultIndex; i < ev.results.length; i++) {
-      const res = ev.results[i];
-      const txt = res[0]?.transcript || "";
-      if (res.isFinal) {
-        insertDictatedChunk(targetId, textareaId, txt);
-        ses.lastInterim = "";
-      } else {
-        interim += txt;
-      }
-    }
-    ses.lastInterim = interim.trim();
-    const sEl = document.getElementById(`voice-stream-${targetId}`);
-    if (sEl) {
-      if (ses.lastInterim) {
-        sEl.innerHTML = `<span class="voice-interim-chip">${escHtml(ses.lastInterim)}</span>`;
-        emitSparklesToCaret(targetId, Math.min(8, ses.lastInterim.length));
-      } else {
-        sEl.innerHTML = `<span style="color:var(--accent);font-weight:600;">Listening…</span>`;
-      }
-    }
-  };
-
-  rec.onerror = (ev) => {
-    if (activeVoice !== ses) return;
-    const msg = ev.error === "not-allowed"
-      ? "Microphone access blocked — allow mic permission in address bar."
-      : ev.error === "no-speech"
-        ? "No speech detected — tap mic and try again."
-        : "Voice input stopped.";
-    stopVoiceDictation(true);
-    const sEl = document.getElementById(`voice-stream-${targetId}`);
-    if (sEl) sEl.innerHTML = `<span style="color:var(--hl-ink);font-weight:600;">${escHtml(msg)}</span>`;
-  };
-
-  rec.onend = () => {
-    if (activeVoice === ses && ses.phase === "listening") {
-      stopVoiceDictation(false);
-    }
-  };
-
-  try {
-    rec.start();
-  } catch (err) {
-    stopVoiceDictation(true);
-    if (stEl) stEl.innerHTML = `<span style="color:var(--hl-ink);font-weight:600;">Could not start voice dictation on this device.</span>`;
+function switchVoiceEngineNow(targetId) {
+  if (!activeVoice || activeVoice.targetId !== targetId || activeVoice.phase !== "listening") return;
+  const ses = activeVoice;
+  if (ses.engine === "web-speech" && voiceLocalOsAvailable) {
+    ses.handingOff = true;
+    startLocalSapiVoice(ses);
+  } else if (ses.engine === "os-sapi") {
+    voiceWebSpeechBlocked = false;
+    ses.handingOff = true;
+    stopVoiceResources(ses);
+    ses.handingOff = false;
+    startWebSpeechVoice(ses);
   }
 }
 
@@ -6118,6 +6475,7 @@ function initApp() {
   renderCurrentView();
   initAuthBackend();
   fetchAiCapabilities();
+  probeLocalOsVoice();
 }
 if (document.readyState === "loading") {
   window.addEventListener("DOMContentLoaded", initApp);
