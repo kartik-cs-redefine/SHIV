@@ -4,35 +4,31 @@
 
 const RATE_WINDOW_MS = 60 * 60 * 1000; // 1 hour
 const MAX_REQ_PER_CLIENT = 45; // per browser/user per hour
-const MAX_REQ_PER_IP_NAT = 300; // campus Wi-Fi NAT-safe ceiling per IP per hour
+// Per-instance budgets. Tune shared network caps to the provider plan.
+const limits = {
+  chat: [MAX_REQ_PER_CLIENT, Number(process.env.CHAT_NETWORK_HOURLY) || 300],
+  voice: [120, Number(process.env.VOICE_NETWORK_HOURLY) || 300],
+};
 const rateBuckets = new Map();
-
-function checkBucket(key, limit) {
+function checkRateLimit(ip, clientId, kind) {
   const now = Date.now();
   if (rateBuckets.size > 5000) {
-    for (const [k, v] of rateBuckets) {
-      if (now - v.start > RATE_WINDOW_MS) rateBuckets.delete(k);
-    }
+    for (const [key, entry] of rateBuckets) if (entry.end <= now) rateBuckets.delete(key);
   }
-  const entry = rateBuckets.get(key);
-  if (!entry || now - entry.start > RATE_WINDOW_MS) {
-    rateBuckets.set(key, { start: now, count: 1 });
-    return { ok: true, remaining: limit - 1 };
+  const buckets = [clientId && 'client:' + clientId, 'network:' + ip].map((id, i) => {
+    if (!id) return null;
+    const key = kind + ':' + id;
+    const old = rateBuckets.get(key);
+    return { key, limit: limits[kind][i], entry: old?.end > now ? old : {end:now + RATE_WINDOW_MS, count:0} };
+  }).filter(Boolean);
+  for (const {key, limit, entry} of buckets) {
+    if (entry.count >= limit) return {ok:false, scope:key.includes(':network:') ? 'Shared network' : 'Personal',
+      retryAfterSec:Math.ceil((entry.end - now) / 1000)};
   }
-  if (entry.count >= limit) {
-    return { ok: false, remaining: 0, retryAfterSec: Math.ceil((RATE_WINDOW_MS - (now - entry.start)) / 1000) };
-  }
-  entry.count += 1;
-  return { ok: true, remaining: limit - entry.count };
-}
-
-function checkRateLimit(ip, clientId) {
-  const ipCheck = checkBucket(`ip:${ip}`, MAX_REQ_PER_IP_NAT);
-  if (!ipCheck.ok) return ipCheck;
-  if (clientId) {
-    return checkBucket(`c:${clientId}`, MAX_REQ_PER_CLIENT);
-  }
-  return ipCheck;
+  return {ok:true, remaining:Math.min(...buckets.map(({key, limit, entry}) => {
+    rateBuckets.set(key, entry);
+    return limit - ++entry.count;
+  }))};
 }
 
 function buildSystemInstruction(langMode, context, hasImage) {
@@ -103,7 +99,7 @@ function getConfiguredProviders() {
   };
 }
 
-async function callGemini({ apiKey, systemText, history, prompt, imageData, maxTokens }) {
+async function callGemini({ apiKey, systemText, history, prompt, imageData, maxTokens, deadline }) {
   const envModel = (process.env.GEMINI_MODEL || "").trim();
   const modelsToTry = Array.from(new Set([
     ...(envModel ? [envModel] : []),
@@ -134,12 +130,13 @@ async function callGemini({ apiKey, systemText, history, prompt, imageData, maxT
 
   let lastErr = "Gemini request failed.";
   for (const model of modelsToTry) {
+    deadline.throwIfAborted();
     try {
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const apiResp = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        signal: AbortSignal.timeout(12000),
+        signal: AbortSignal.any([deadline, AbortSignal.timeout(10000)]),
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemText }] },
           contents,
@@ -151,6 +148,7 @@ async function callGemini({ apiKey, systemText, history, prompt, imageData, maxT
       });
       const data = await apiResp.json();
       if (!apiResp.ok) {
+        if ([401,403,429].includes(apiResp.status)) break;
         lastErr = data?.error?.message || `Gemini HTTP ${apiResp.status}`;
         continue;
       }
@@ -161,13 +159,14 @@ async function callGemini({ apiKey, systemText, history, prompt, imageData, maxT
       }
       return { reply, model };
     } catch (err) {
+      if (err?.name === "TimeoutError" || deadline.aborted) throw err;
       lastErr = err?.message || "Network error calling Gemini.";
     }
   }
   throw new Error(lastErr);
 }
 
-async function callOpenAICompat({ endpoint, apiKey, extraHeaders, modelsToTry, systemText, history, prompt, imageData, maxTokens }) {
+async function callOpenAICompat({ endpoint, apiKey, extraHeaders, modelsToTry, systemText, history, prompt, imageData, maxTokens, deadline }) {
   const baseHistory = [];
   for (const h of history) {
     if (!h || !h.text) continue;
@@ -179,6 +178,7 @@ async function callOpenAICompat({ endpoint, apiKey, extraHeaders, modelsToTry, s
 
   let lastErr = "AI provider request failed.";
   for (const entry of modelsToTry) {
+    deadline.throwIfAborted();
     const model = typeof entry === "string" ? entry : entry.id;
     const canVision = Boolean(imageData && imageData.base64 && (typeof entry === "object" ? entry.vision : false));
     const messages = [{ role: "system", content: systemText }, ...baseHistory];
@@ -205,7 +205,7 @@ async function callOpenAICompat({ endpoint, apiKey, extraHeaders, modelsToTry, s
           "Authorization": `Bearer ${apiKey}`,
           ...(extraHeaders || {}),
         },
-        signal: AbortSignal.timeout(14000),
+        signal: AbortSignal.any([deadline, AbortSignal.timeout(10000)]),
         body: JSON.stringify({
           model,
           messages,
@@ -215,6 +215,7 @@ async function callOpenAICompat({ endpoint, apiKey, extraHeaders, modelsToTry, s
       });
       const data = await apiResp.json();
       if (!apiResp.ok) {
+        if ([401,403,429].includes(apiResp.status)) break;
         lastErr = data?.error?.message || `Provider HTTP ${apiResp.status}`;
         continue;
       }
@@ -225,6 +226,7 @@ async function callOpenAICompat({ endpoint, apiKey, extraHeaders, modelsToTry, s
       }
       return { reply, model, usedVision: canVision };
     } catch (err) {
+      if (err?.name === "TimeoutError" || deadline.aborted) throw err;
       lastErr = err?.message || "Network error calling AI provider.";
     }
   }
@@ -242,6 +244,7 @@ module.exports = async (req, res) => {
       configured: providers.gemini || providers.groq,
       providers,
       hourlyLimit: MAX_REQ_PER_CLIENT,
+      voiceHourlyLimit: limits.voice[0],
     });
   }
 
@@ -253,11 +256,12 @@ module.exports = async (req, res) => {
 
   const ip = (req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "anon").toString().split(",")[0].trim();
   const clientId = String(req.headers["x-shiv-client"] || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 48);
-  const rl = checkRateLimit(ip, clientId);
-  if (!rl.ok) {
-    return res.status(429).json({
-      error: `Hourly limit reached (${MAX_REQ_PER_CLIENT} asks/hr). Please retry in ${rl.retryAfterSec}s.`,
-    });
+  function reserve(kind) {
+    const result = checkRateLimit(ip, clientId, kind);
+    if (result.ok) return result;
+    res.setHeader("Retry-After", String(result.retryAfterSec));
+    res.status(429).json({error: result.scope + " " + kind + " limit reached. Retry in " + result.retryAfterSec + "s.", remaining:0});
+    return null;
   }
 
   let body = req.body;
@@ -265,6 +269,21 @@ module.exports = async (req, res) => {
     try { body = JSON.parse(body); } catch { body = {}; }
   }
   const bodyObj = body || {};
+  const started = Date.now();
+  const operation = bodyObj.action === "transcribe" ? "voice" : "chat";
+  // Fixed fields only. Never log a request, response body or provider error.
+  res.once?.("finish", () => {
+    const durationMs = Date.now() - started;
+    if (res.statusCode >= 400 || durationMs >= 10000) {
+      console.warn(JSON.stringify({
+        event: "ai_request", operation, status: res.statusCode, durationMs
+      }));
+    }
+  });
+  const disconnected = new AbortController();
+  res.once?.("close", () => { if (!res.writableEnded) disconnected.abort(); });
+  const deadline = AbortSignal.any([disconnected.signal,
+    AbortSignal.timeout(bodyObj.action === "transcribe" ? 16000 : 24000)]);
 
   if (bodyObj.action === "transcribe") {
     const audio = bodyObj.audioData && bodyObj.audioData.base64 ? {
@@ -274,9 +293,11 @@ module.exports = async (req, res) => {
     if (!audio || !audio.base64) {
       return res.status(400).json({ error: "Audio clip required for transcription." });
     }
+    const rl = reserve("voice");
+    if (!rl) return;
     const buf = Buffer.from(audio.base64, "base64");
     const ext = audio.mimeType.includes("mp4") ? "mp4" : audio.mimeType.includes("ogg") ? "ogg" : audio.mimeType.includes("wav") ? "wav" : "webm";
-    let tErr = "Transcription unavailable.";
+
 
     const groqKey = (process.env.GROQ_API_KEY || "").trim();
     if (groqKey) {
@@ -289,7 +310,7 @@ module.exports = async (req, res) => {
         const gr = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
           method: "POST",
           headers: { "Authorization": `Bearer ${groqKey}` },
-          signal: AbortSignal.timeout(12000),
+          signal: AbortSignal.any([deadline, AbortSignal.timeout(10000)]),
           body: form,
         });
         const gData = await gr.json();
@@ -315,16 +336,15 @@ module.exports = async (req, res) => {
           if (phantomSet.has(lower)) cleanTxt = "";
           return res.status(200).json({ text: cleanTxt, provider: "groq-whisper", model: "whisper-large-v3-turbo", remaining: rl.remaining });
         }
-        tErr = gData?.error?.message || `Groq Whisper HTTP ${gr.status}`;
-      } catch (err) {
-        tErr = err?.message || tErr;
+      } catch {
+        // Try the backup within the same voice deadline.
       }
     }
 
     const geminiKey = (process.env.GEMINI_API_KEY || "").trim();
     if (geminiKey) {
       try {
-        const gemRes = await callGemini({
+        const gemRes = await callGemini({ deadline,
           apiKey: geminiKey,
           systemText: "You are a strict speech transcriber. Output ONLY clearly audible human speech verbatim as plain text. If there is only silence, breathing, fan/background noise, or unintelligible sound, output strictly an empty string.",
           history: [],
@@ -333,11 +353,11 @@ module.exports = async (req, res) => {
           maxTokens: 320,
         });
         return res.status(200).json({ text: String(gemRes.reply || "").trim(), provider: "gemini-audio", model: gemRes.model, remaining: rl.remaining });
-      } catch (err) {
-        tErr = err?.message || tErr;
+      } catch {
+        // Both providers unavailable.
       }
     }
-    return res.status(502).json({ error: tErr });
+    return res.status(deadline.aborted ? 504 : 502).json({error:"Voice service unavailable. Please try again."});
   }
 
   body = bodyObj;
@@ -373,7 +393,7 @@ module.exports = async (req, res) => {
         { id: "qwen/qwen3.8-27b", vision: false },
         { id: "openai/gpt-oss-20b", vision: false },
       ];
-      return callOpenAICompat({
+      return callOpenAICompat({ deadline,
         endpoint: "https://api.groq.com/openai/v1/chat/completions",
         apiKey: groqKey,
         modelsToTry: groqModels,
@@ -386,7 +406,7 @@ module.exports = async (req, res) => {
     }
     const geminiKey = (process.env.GEMINI_API_KEY || "").trim();
     if (!geminiKey) throw new Error("GEMINI_API_KEY missing");
-    const r = await callGemini({
+    const r = await callGemini({ deadline,
       apiKey: geminiKey,
       systemText,
       history,
@@ -409,8 +429,11 @@ module.exports = async (req, res) => {
     });
   }
 
-  let lastErr = "AI agent error.";
+
+  const rl = reserve("chat");
+  if (!rl) return;
   for (const activeProv of tryOrder) {
+    if (deadline.aborted) break;
     try {
       const result = await invokeProvider(activeProv);
       return res.status(200).json({
@@ -422,10 +445,10 @@ module.exports = async (req, res) => {
         usedVision: Boolean(result.usedVision),
         remaining: rl.remaining,
       });
-    } catch (err) {
-      lastErr = err?.message || lastErr;
+    } catch {
+      // Continue with the next configured provider.
     }
   }
 
-  return res.status(502).json({ error: lastErr });
+  return res.status(deadline.aborted ? 504 : 502).json({error:deadline.aborted ? "AI timed out. Please retry." : "AI service temporarily unavailable. Please retry."});
 };

@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+<script src="progress-sync.js"></script>
 <script src="sem4-data.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <style>
@@ -1262,6 +1263,15 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
+@media (max-width: 768px) {
+  .q-card {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 300px;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
 .q-card:hover {
   border-color: var(--ink-2);
 }
@@ -1384,6 +1394,9 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
 
 .q-paper-meta {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
   justify-content: space-between;
   font-size: 11px;
   font-weight: 700;
@@ -1413,7 +1426,16 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
 }
 
 /* Lightbox Zoom & Download Progress Modals */
+body:has(dialog[open]) { overflow: hidden; }
+dialog.modal-backdrop::backdrop { background: transparent; }
 .modal-backdrop {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  color: inherit;
   position: fixed;
   inset: 0;
   background: rgba(8, 10, 14, 0.66);
@@ -3035,6 +3057,21 @@ body.ai-resizing .shiv-ai-resizer {
 }
 
 /* ================= GLASS FOOTER ================= */
+#recovery-banner:not([hidden]), .recovery-actions {
+  display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;
+}
+#recovery-banner {
+  padding:12px; border:1px solid var(--border-strong); background:var(--surface-solid);
+  font-size:14px; justify-content:space-between;
+}
+#status-modal .account-box { background:var(--surface-solid); }
+#status-modal h2 { font-size:20px; margin:0; }
+#status-modal h3 { font-size:15px; margin-top:20px; }
+#status-modal p, #issue-list { font-size:14px; line-height:1.55; margin:10px 0 16px; }
+#issue-list { list-style:none; padding:0; }
+#issue-list li { padding:10px 0; border-top:1px solid var(--border); }
+#issue-list time { display:block; font-size:12px; color:var(--muted); }
+#status-modal [hidden] { display:none; }
 .site-footer {
   background: var(--surface);
   backdrop-filter: blur(16px);
@@ -3156,6 +3193,10 @@ body.ai-resizing .shiv-ai-resizer {
 </header>
 
 <main class="container">
+  <div id="recovery-banner" role="status" hidden>
+    <span id="recovery-message"></span>
+    <button type="button" class="mini-btn" onclick="openStatus()">View status</button>
+  </div>
   <!-- VIEW 0: OPTIONAL LOGIN / ACCOUNT SYNC -->
   <section id="auth-view" style="display:none;"></section>
 
@@ -3169,6 +3210,7 @@ body.ai-resizing .shiv-ai-resizer {
 <footer class="site-footer">
   <div class="footer-inner">
     <div class="footer-meta">SHIV · B.Tech Semester 4 Study Workspace &amp; PYQ Prep</div>
+    <button type="button" class="mini-btn" id="status-button" onclick="openStatus()">App status</button>
     <div class="footer-credit">
       <span>Built by</span>
       <a class="footer-git-link" id="footer-github-link" href="https://github.com/kartik-cs-redefine" target="_blank" rel="noopener noreferrer" aria-label="Visit kartik-cs-redefine on GitHub">
@@ -3205,8 +3247,27 @@ body.ai-resizing .shiv-ai-resizer {
   </button>
 </nav>
 
+<dialog id="status-modal" aria-labelledby="status-title" class="modal-backdrop" onclick="if(event.target===this) hideDialog(this.id)">
+  <section class="account-box">
+    <div class="account-hdr">
+      <h2 id="status-title">App status</h2>
+      <button class="btn-box" onclick="hideDialog('status-modal')">Close</button>
+    </div>
+    <p id="device-status" role="status"></p>
+    <div class="recovery-actions">
+      <button class="btn-box" id="retry-device" onclick="retryDevice()">Retry local save</button>
+      <button class="btn-box" id="retry-cloud" onclick="forceCloudSync()">Sync now</button>
+      <button class="btn-box" id="retry-auth" onclick="retryConnection()">Retry connection</button>
+    </div>
+    <h3>Recent issues</h3>
+    <p>Only this tab keeps this list. Reloading clears it.</p>
+    <ol id="issue-list"></ol>
+    <button class="mini-btn" onclick="issues.length = 0; updateStatus()">Clear history</button>
+  </section>
+</dialog>
+
 <!-- LIGHTBOX MODAL -->
-<div class="modal-backdrop" id="lightbox-modal" onclick="if(event.target===this) closeLightbox()">
+<dialog aria-label="Question preview" class="modal-backdrop" id="lightbox-modal" onclick="if(event.target===this) closeLightbox()">
   <div class="lightbox-box">
     <div class="lightbox-hdr">
       <div class="mono" style="font-size:12.5px; font-weight:700;" id="lightbox-caption">Question Preview</div>
@@ -3216,7 +3277,7 @@ body.ai-resizing .shiv-ai-resizer {
       <img id="lightbox-img" src="" alt="Full resolution question preview" />
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- SHIV AI FLOATING ASSISTANT -->
 <button type="button" class="shiv-ai-fab" id="shiv-ai-fab" onclick="toggleShivAi()" aria-label="Open Shiv AI Tutor">
@@ -3233,29 +3294,33 @@ body.ai-resizing .shiv-ai-resizer {
 <aside class="shiv-ai-drawer" id="shiv-ai-drawer" aria-label="Shiv AI Exam Tutor"></aside>
 
 <!-- INTERACTIVE NOTE STUDIO MODAL -->
-<div class="modal-backdrop" id="note-modal" onclick="if(event.target===this) closeNoteModal()">
+<dialog aria-label="Edit study note" class="modal-backdrop" id="note-modal" onclick="if(event.target===this) closeNoteModal()">
   <div class="note-studio-box" id="note-modal-body"></div>
-</div>
+</dialog>
 
 <!-- SUBJECT REVISION NOTEBOOK MODAL -->
-<div class="modal-backdrop" id="notebook-modal" onclick="if(event.target===this) closeNotebookModal()">
+<dialog aria-label="My notes" class="modal-backdrop" id="notebook-modal" onclick="if(event.target===this) closeNotebookModal()">
   <div class="notebook-box" id="notebook-modal-body"></div>
-</div>
+</dialog>
 
 <!-- ACCOUNT & PROGRESS REPORT MODAL -->
-<div class="modal-backdrop" id="account-modal" onclick="if(event.target===this) closeAccountModal()">
+<dialog aria-label="Account and sync" class="modal-backdrop" id="account-modal" onclick="if(event.target===this) closeAccountModal()">
   <div class="account-box" id="account-modal-body"></div>
-</div>
+</dialog>
 
 <!-- STREAMING PDF DOWNLOAD MODAL -->
-<div class="modal-backdrop" id="dl-modal">
+<dialog aria-label="PDF download" class="modal-backdrop" id="dl-modal">
   <div class="dl-box">
     <div class="dl-title" id="dl-title">Preparing PDF Download...</div>
-    <div class="dl-sub" id="dl-sub">Connecting to archive server</div>
+    <div class="dl-sub" id="dl-sub" role="status">Connecting to archive server</div>
     <div class="dl-bar-outer"><div class="dl-bar-fill" id="dl-fill"></div></div>
     <div class="dl-pct" id="dl-pct">0%</div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
+      <button class="btn-box" id="dl-close" onclick="cancelDownload()">Cancel</button>
+      <button class="btn-box btn-accent" id="dl-retry" hidden>Retry</button>
+    </div>
   </div>
-</div>
+</dialog>
 
 <script>
 const DATA = window.SEM4_DATA || {};
@@ -3272,11 +3337,132 @@ const KEY_AI_WIDTH = "sem4_ai_width_v1";
 const KEY_CLIENT_ID = "sem4_client_id_v1";
 const KEY_AUTH_SKIPPED = "sem4_auth_skipped_v1";
 
+// Only fixed issue categories, timestamps and counts enter the in-memory log.
+const issueLabels = {
+  offline: "Network connection lost",
+  storage: "Browser storage unavailable or full",
+  damaged: "Saved data could not be read",
+  config: "Account connection unavailable",
+  sync: "Cloud save or refresh delayed",
+  pdf: "PDF download interrupted",
+  image: "Question image failed to load",
+  ai: "AI request failed",
+  voice: "Dictation interrupted",
+  startup: "Study files failed to load",
+  runtime: "Unexpected application error"
+};
+const issues = [];
+const pendingDevice = new Map();
+const damaged = new Map();
+let storageUnavailable = false;
+let startupFailed = false;
+let runtimeFailed = false;
+let connectionFailed = false;
+let statusReady = false;
+
+function reportIssue(kind) {
+  const now = Date.now();
+  const last = issues[0];
+  if (last?.kind === kind && now - last.time < 60000) {
+    last.time = now;
+    last.count++;
+  } else {
+    issues.unshift({kind, time:now, count:1});
+    if (issues.length > 20) issues.pop();
+  }
+  if (statusReady) updateStatus();
+}
+
+function readDevice(key) {
+  if (pendingDevice.has(key)) return pendingDevice.get(key);
+  try { return localStorage.getItem(key); }
+  catch {
+    const first = !storageUnavailable;
+    storageUnavailable = true;
+    if (first) reportIssue("storage");
+    return null;
+  }
+}
+
+function writeDevice(key, value) {
+  const retrying = pendingDevice.has(key) || storageUnavailable;
+  try {
+    if (damaged.has(key)) {
+      localStorage.setItem(key + "_unreadable_" + Date.now(), damaged.get(key));
+      damaged.delete(key);
+    }
+    localStorage.setItem(key, value);
+    pendingDevice.delete(key);
+    storageUnavailable = false;
+    if (statusReady && (retrying || key === KEY_NOTES)) updateStatus();
+    return true;
+  } catch {
+    pendingDevice.set(key, value);
+    if (!retrying) reportIssue("storage");
+    else if (statusReady) updateStatus();
+    return false;
+  }
+}
+
+function retryDevice() {
+  if (storageUnavailable && !pendingDevice.size) writeDevice(KEY_THEME, state.theme);
+  for (const [key,value] of [...pendingDevice]) writeDevice(key,value);
+  updateStatus();
+}
+
+function updateStatus() {
+  const localIssue = pendingDevice.size || storageUnavailable;
+  const warning = startupFailed ? "Study files unavailable. Reload to retry."
+    : localIssue ? "Local save unavailable. Keep this tab open until your changes are saved."
+    : runtimeFailed ? "Something went wrong. Save your work before reloading."
+    : !navigator.onLine ? "Offline. Cloud changes will retry when you reconnect."
+    : state.syncStatus === "error" ? "Cloud sync pending. Retrying automatically."
+    : connectionFailed ? "Cloud connection unavailable. Guest mode is available."
+    : "";
+  document.getElementById("recovery-banner").hidden = !warning;
+  document.getElementById("recovery-message").textContent = warning;
+  document.getElementById("status-button").textContent = issues.length ? "App status (" + issues.length + ")" : "App status";
+  if (!document.getElementById("status-modal").open) return;
+  document.getElementById("device-status").textContent = [
+    navigator.onLine ? "Online" : "Offline",
+    localIssue ? "Local save pending" : "Local storage available",
+    state.user ? "Cloud sync · " + state.syncStatus : "Guest mode"
+  ].join("  /  ");
+  document.getElementById("retry-device").hidden = !localIssue;
+  document.getElementById("retry-cloud").hidden = !state.user;
+  document.getElementById("retry-cloud").disabled = state.syncStatus === "syncing";
+  document.getElementById("retry-auth").hidden = !connectionFailed;
+  const list = document.getElementById("issue-list");
+  list.replaceChildren();
+  if (!issues.length) list.textContent = "No issues recorded.";
+  for (const {kind,time,count} of issues) {
+    const row = document.createElement("li");
+    const stamp = document.createElement("time");
+    stamp.textContent = new Date(time).toLocaleTimeString();
+    row.append(stamp, issueLabels[kind] + (count > 1 ? " × " + count : ""));
+    list.append(row);
+  }
+}
+
+function openStatus() {
+  showDialog("status-modal");
+  updateStatus();
+}
+
+window.addEventListener("offline", () => reportIssue("offline"));
+window.addEventListener("online", () => { retryDevice(); updateStatus(); });
+function unexpectedFailure() {
+  runtimeFailed = true;
+  reportIssue("runtime");
+}
+window.addEventListener("error", unexpectedFailure);
+window.addEventListener("unhandledrejection", unexpectedFailure);
+
 function getShivClientId() {
-  let cid = localStorage.getItem(KEY_CLIENT_ID);
+  let cid = readDevice(KEY_CLIENT_ID);
   if (!cid) {
     cid = (crypto && crypto.randomUUID ? crypto.randomUUID() : ("c_" + Math.random().toString(36).slice(2) + Date.now().toString(36))).slice(0, 36);
-    localStorage.setItem(KEY_CLIENT_ID, cid);
+    writeDevice(KEY_CLIENT_ID, cid);
   }
   return cid;
 }
@@ -3286,13 +3472,13 @@ let syncTimer = null;
 let viewTransitionTimer = null;
 
 let state = {
-  theme: localStorage.getItem(KEY_THEME) || "light",
+  theme: readDevice(KEY_THEME) || "light",
   viewMode: "hub", // "auth" | "hub" | "subject"
   currentSubj: null,
   activeTab: "syllabus", // "syllabus" | "unit1".."unit5" | "bonus"
   animateRoute: "view", // "view" | "forward" | "back" | "tab" | null
   searchQuery: "",
-  marksFilter: "all", // "all" | "2" | "long" | "rep"
+  marksFilter: "all", // "all", "rep" or exact marks
   statusFilter: "all", // "all" | "todo" | "learnt"
   activeInstanceIdx: {}, // cardId -> idx or "all"
   tracker: loadJson(KEY_TRACKER, {}), // subjId -> { cut: {topicId: true}, hl: {topicId: true} }
@@ -3302,15 +3488,15 @@ let state = {
   notebookFilter: "all",              // "all" | "Note" | "Formula" | "Imp" | "Trick" | "Doubt"
   // Shiv AI
   aiOpen: false,
-  aiWidth: Number(localStorage.getItem(KEY_AI_WIDTH) || 420) || 420,
+  aiWidth: Number(readDevice(KEY_AI_WIDTH) || 420) || 420,
   aiProvider: (() => {
-    const p = localStorage.getItem(KEY_AI_PROVIDER);
+    const p = readDevice(KEY_AI_PROVIDER);
     return p === "groq" ? "groq" : "gemini";
   })(), // "gemini" | "groq"
   aiProvidersReady: { gemini: true, groq: false },
   aiImageCache: {}, // imgUrl -> { base64, mimeType }
   aiLangMode: (() => {
-    const saved = localStorage.getItem(KEY_AI_LANG);
+    const saved = readDevice(KEY_AI_LANG);
     if (saved === "learning" || saved === "hinglish") return "learning";
     if (saved === "both") return "both";
     return "english";
@@ -3341,10 +3527,21 @@ function getUserCacheKey(uid) {
 }
 
 function loadJson(k, fb) {
-  try { return JSON.parse(localStorage.getItem(k) || "") || fb; } catch { return fb; }
+  const raw = readDevice(k);
+  if (raw === null) return fb;
+  try {
+    const value = JSON.parse(raw);
+    if (!value || typeof value !== "object" || Array.isArray(value)) throw Error();
+    return value;
+  } catch {
+    // Preserve the unreadable copy before allowing a replacement.
+    damaged.set(k, raw);
+    reportIssue("damaged");
+    return fb;
+  }
 }
 function saveJson(k, v) {
-  localStorage.setItem(k, JSON.stringify(v));
+  return writeDevice(k, JSON.stringify(v));
 }
 
 function escHtml(s) {
@@ -3359,7 +3556,7 @@ function escHtml(s) {
 function applyTheme(t, skipSync) {
   state.theme = t;
   document.documentElement.setAttribute("data-theme", t);
-  localStorage.setItem(KEY_THEME, t);
+  writeDevice(KEY_THEME, t);
   const btn = document.getElementById("theme-toggle");
   if (btn) btn.textContent = t === "dark" ? "☀️ Light" : "🌙 Dark";
   const dockTip = document.getElementById("dock-theme-tip");
@@ -3414,10 +3611,21 @@ function openDockNotes() {
 }
 
 /* ================= SUPABASE AUTH & CLOUD STORAGE ================= */
+let connecting = false;
+async function retryConnection() {
+  if (connecting || state.user) return;
+  await initAuthBackend();
+}
+
 async function initAuthBackend() {
+  if (connecting) return;
+  connecting = true;
+  document.getElementById("retry-auth").disabled = true;
   try {
-    const resp = await fetch("/api/config", { cache: "no-store" });
-    if (resp.ok) {
+    const resp = await fetch("/api/config", { cache: "no-store", signal:AbortSignal.timeout(8000) });
+    if (!resp.ok) throw Error();
+    connectionFailed = false;
+    if (!supabaseClient) {
       const cfg = await resp.json();
       if (cfg && cfg.configured && cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase) {
         supabaseClient = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
@@ -3428,27 +3636,33 @@ async function initAuthBackend() {
           },
         });
         state.backendConfigured = true;
+      } else if (cfg?.configured) {
+        throw Error();
       }
     }
   } catch {
     state.backendConfigured = false;
+    connectionFailed = true;
+    reportIssue("config");
   }
   state.backendChecked = true;
 
-  if (supabaseClient) {
+  if (!connectionFailed && supabaseClient) {
     try {
       const hasOAuthParams = window.location.search.includes("code=") || window.location.hash.includes("access_token=");
-      const { data } = await supabaseClient.auth.getSession();
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (error) throw error;
+      state.backendConfigured = true;
       if (data && data.session && data.session.user) {
         await applyAuthenticatedUser(data.session.user, { navigateAfter: state.viewMode === "auth" });
         if (hasOAuthParams && window.history && window.history.replaceState) {
           window.history.replaceState({}, "", window.location.pathname);
         }
       }
-      supabaseClient.auth.onAuthStateChange(async (event, session) => {
+      supabaseClient.auth.onAuthStateChange((event, session) => {
         if (event === "SIGNED_IN" && session && session.user) {
           if (!state.user || state.user.id !== session.user.id) {
-            await applyAuthenticatedUser(session.user, { navigateAfter: true });
+            setTimeout(() => { if (!state.user) applyAuthenticatedUser(session.user, { navigateAfter: true }); }, 0);
           }
           if ((window.location.search.includes("code=") || window.location.hash.includes("access_token=")) && window.history && window.history.replaceState) {
             window.history.replaceState({}, "", window.location.pathname);
@@ -3458,9 +3672,14 @@ async function initAuthBackend() {
         }
       });
     } catch (err) {
-      console.warn("Auth session check error:", err);
+      connectionFailed = true;
+      state.backendConfigured = false;
+      reportIssue("config");
     }
   }
+  connecting = false;
+  document.getElementById("retry-auth").disabled = false;
+  updateStatus();
   updateAuthHeaderUI();
   if (state.viewMode === "auth") renderAuthView();
 }
@@ -3471,142 +3690,118 @@ function getUserDisplayName(user) {
   return (meta.full_name || meta.name || (user.email ? user.email.split("@")[0] : "Student")).trim();
 }
 
-function saveUserLocalCache() {
-  if (!state.user) return;
-  saveJson(getUserCacheKey(state.user.id), {
-    tracker: state.tracker,
-    learnt: state.learnt,
-    notes: state.notes,
-    theme: state.theme,
-    updatedAt: new Date().toISOString(),
-  });
+let syncSession = null;
+function snapshot() {
+  const {tracker, learnt, notes, theme} = state;
+  const copy = structuredClone({tracker, learnt, notes, theme});
+  // Reading syllabus statistics also creates empty subject objects.
+  for (const [id, subject] of Object.entries(copy.tracker)) {
+    if (!Object.keys(subject.cut || {}).length && !Object.keys(subject.hl || {}).length)
+      delete copy.tracker[id];
+  }
+  return copy;
 }
 
-function hasAnyProgress(trackerObj, learntObj, notesObj) {
-  const hasLearnt = learntObj && Object.keys(learntObj).length > 0;
-  if (hasLearnt) return true;
-  if (notesObj && Object.keys(notesObj).length > 0) return true;
-  if (!trackerObj) return false;
-  if (trackerObj._notes && Object.keys(trackerObj._notes).length > 0) return true;
-  return Object.values(trackerObj).some(
-    v => (v && v.cut && Object.keys(v.cut).length > 0) || (v && v.hl && Object.keys(v.hl).length > 0)
-  );
+function saveUserLocalCache() {
+  const s = syncSession;
+  if (!s?.canCache) return;
+  saveJson(getUserCacheKey(s.user.id), {base:s.base, local:snapshot(), guest:s.guest});
+}
+
+function showSyncStatus(status) {
+  state.syncStatus = status;
+  updateStatus();
+  updateAuthHeaderUI();
+  if (document.getElementById("account-modal")?.classList.contains("open")) renderAccountModalBody();
 }
 
 async function applyAuthenticatedUser(rawUser, opts = {}) {
-  const displayName = getUserDisplayName(rawUser);
-  state.user = {
-    id: rawUser.id,
-    email: rawUser.email || "",
-    displayName,
-  };
+  if (syncSession?.user.id === rawUser.id) return syncSession.running;
+  clearTimeout(syncTimer);
+  syncTimer = null;
+  state.user = {id:rawUser.id, email:rawUser.email || "", displayName:getUserDisplayName(rawUser)};
   state.undoStacks = {};
   state.redoStacks = {};
-  state.syncStatus = "syncing";
-  updateAuthHeaderUI();
-
-  // Load local per-user cache immediately for snappy UI
-  const cached = loadJson(getUserCacheKey(rawUser.id), null);
-  if (cached) {
-    state.tracker = cached.tracker || {};
-    state.learnt = cached.learnt || {};
-    state.notes = cached.notes || {};
-  }
-
-  try {
-    const { data: row, error } = await supabaseClient
-      .from("user_progress")
-      .select("tracker, learnt, theme, display_name, updated_at")
-      .eq("user_id", rawUser.id)
-      .maybeSingle();
-
-    if (error) throw error;
-
-    if (row) {
-      const rawTracker = row.tracker && typeof row.tracker === "object" ? { ...row.tracker } : {};
-      const cloudNotes = rawTracker._notes && typeof rawTracker._notes === "object" ? rawTracker._notes : {};
-      delete rawTracker._notes;
-      state.tracker = rawTracker;
-      state.notes = cloudNotes;
-      state.learnt = row.learnt && typeof row.learnt === "object" ? row.learnt : {};
-      if (row.theme === "dark" || row.theme === "light") {
-        applyTheme(row.theme, true);
-      }
-      state.lastSyncedAt = row.updated_at || new Date().toISOString();
-      state.syncStatus = "synced";
-      saveUserLocalCache();
-    } else {
-      // Brand new cloud account: migrate guest local progress if present, else start fresh
-      const guestTracker = loadJson(KEY_TRACKER, {});
-      const guestLearnt = loadJson(KEY_LEARNT, {});
-      const guestNotes = loadJson(KEY_NOTES, {});
-      if (hasAnyProgress(guestTracker, guestLearnt, guestNotes)) {
-        state.tracker = guestTracker;
-        state.learnt = guestLearnt;
-        state.notes = guestNotes;
-      } else {
-        state.tracker = {};
-        state.learnt = {};
-        state.notes = {};
-      }
-      saveUserLocalCache();
-      await upsertCloudProgressNow();
-    }
-  } catch (err) {
-    console.warn("Cloud load error:", err);
-    state.syncStatus = "error";
-  }
-
-  updateGlobalNavProgress();
-  updateAuthHeaderUI();
-
+  state.lastSyncedAt = null;
+  const key = getUserCacheKey(rawUser.id);
+  const cached = loadJson(key, null);
+  const empty = {tracker:{}, notes:{}, learnt:{}, theme:state.theme};
+  const guest = {tracker:loadJson(KEY_TRACKER, {}), learnt:loadJson(KEY_LEARNT, {}),
+    notes:loadJson(KEY_NOTES, {}), theme:state.theme};
+  // Keep old snapshots separately since their pending edits were never tracked.
+  const legacy = cached && !cached.base;
+  const canCache = !legacy || saveJson(key + "_pre_phase1", cached);
+  const base = cached?.base || empty;
+  Object.assign(state, structuredClone(cached?.local || empty));
+  applyTheme(state.theme, true);
+  const session = syncSession = {user:state.user, base, canCache, failures:0,
+    guest:cached?.guest || (legacy ? {...empty,...cached} : guest)};
+  await upsertCloudProgressNow();
+  if (session !== syncSession) return;
   if (opts.navigateAfter && state.viewMode === "auth") {
+    setRoute("subjects", true);
     navigateToView("hub", "forward");
-  } else {
-    renderCurrentView();
   }
+  else renderCurrentView();
 }
 
-async function upsertCloudProgressNow() {
-  if (!supabaseClient || !state.user) return;
-  state.syncStatus = "syncing";
-  updateAuthHeaderUI();
-  try {
-    const nowIso = new Date().toISOString();
-    const { error } = await supabaseClient.from("user_progress").upsert(
-      {
-        user_id: state.user.id,
-        display_name: state.user.displayName,
-        tracker: { ...state.tracker, _notes: state.notes },
-        learnt: state.learnt,
-        theme: state.theme,
-        updated_at: nowIso,
-      },
-      { onConflict: "user_id" }
-    );
-    if (error) throw error;
-    state.syncStatus = "synced";
-    state.lastSyncedAt = nowIso;
-  } catch (err) {
-    console.warn("Cloud save error:", err);
-    state.syncStatus = "error";
-  }
-  updateAuthHeaderUI();
-  if (document.getElementById("account-modal")?.classList.contains("open")) {
-    renderAccountModalBody();
-  }
+function upsertCloudProgressNow() {
+  const s = syncSession;
+  if (!s || !supabaseClient) return;
+  if (s.running) return s.running;
+  clearTimeout(syncTimer);
+  syncTimer = null;
+  showSyncStatus("syncing");
+  s.running = (async () => {
+    try {
+      while (syncSession === s) {
+        const sent = snapshot();
+        const row = await ProgressSync.save(supabaseClient, s.user, s.base, sent, s.guest,
+          () => syncSession === s);
+        if (syncSession !== s) return;
+        const current = snapshot();
+        s.base = ProgressSync.unpack(row);
+        s.guest = null;
+        const next = ProgressSync.merge(sent, current, s.base);
+        const changed = !ProgressSync.same(current, next);
+        Object.assign(state, next);
+        if (current.theme !== next.theme) applyTheme(next.theme, true);
+        state.lastSyncedAt = row.updated_at;
+        clearTimeout(syncTimer);
+        syncTimer = null;
+        saveUserLocalCache();
+        if (changed) {
+          updateGlobalNavProgress();
+          if (state.viewMode !== "auth") renderCurrentView();
+        }
+        if (ProgressSync.same(sent, current)) break;
+      }
+      s.failures = 0;
+      showSyncStatus("synced");
+    } catch (err) {
+      if (syncSession !== s) return;
+      reportIssue("sync");
+      saveUserLocalCache();
+      showSyncStatus("error");
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(upsertCloudProgressNow, Math.min(60000, 2000 * 2 ** s.failures++));
+    } finally {
+      s.running = null;
+    }
+  })();
+  return s.running;
 }
 
 function scheduleCloudSync() {
-  if (!supabaseClient || !state.user) return;
-  state.syncStatus = "syncing";
-  updateAuthHeaderUI();
-  if (syncTimer) clearTimeout(syncTimer);
-  syncTimer = setTimeout(() => {
-    syncTimer = null;
-    upsertCloudProgressNow();
-  }, 1400);
+  if (!syncSession) return;
+  showSyncStatus("syncing");
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(upsertCloudProgressNow, 1400);
 }
+
+window.addEventListener("online", () => {
+  if (syncSession) upsertCloudProgressNow();
+});
 
 function updateAuthHeaderUI() {
   const pill = document.getElementById("sync-pill");
@@ -3619,7 +3814,7 @@ function updateAuthHeaderUI() {
       pill.textContent = "↻ Syncing...";
       pill.classList.add("is-syncing");
     } else if (state.syncStatus === "error") {
-      pill.textContent = "⚠ Sync Retry";
+      pill.textContent = "⚠ Retry pending";
       pill.classList.add("is-error");
     } else {
       pill.textContent = "☁ Cloud Synced";
@@ -3647,13 +3842,15 @@ function handleAuthHeaderClick() {
 function openAuthView() {
   state.authError = "";
   state.authMsg = "";
+  setRoute("auth");
   navigateToView("auth", state.viewMode === "hub" ? "back" : "view");
 }
 
 function skipAuth() {
-  localStorage.setItem(KEY_AUTH_SKIPPED, "1");
+  writeDevice(KEY_AUTH_SKIPPED, "1");
   state.authError = "";
   state.authMsg = "";
+  setRoute("subjects");
   navigateToView("hub", "forward");
 }
 
@@ -3662,6 +3859,7 @@ function setAuthMode(mode) {
   state.authError = "";
   state.authMsg = "";
   renderAuthView();
+  document.querySelector(".auth-tab.active")?.focus({preventScroll:true});
 }
 
 function toggleAuthPassVisibility() {
@@ -3768,24 +3966,27 @@ async function handleAuthSubmit(e) {
 }
 
 function handleLocalSignOutReset() {
+  syncSession = null;
   if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
   state.user = null;
   state.syncStatus = "local";
+  updateStatus();
   state.lastSyncedAt = null;
   state.undoStacks = {};
   state.redoStacks = {};
   state.tracker = loadJson(KEY_TRACKER, {});
   state.learnt = loadJson(KEY_LEARNT, {});
   state.notes = loadJson(KEY_NOTES, {});
-  localStorage.setItem(KEY_AUTH_SKIPPED, "1");
+  writeDevice(KEY_AUTH_SKIPPED, "1");
   updateGlobalNavProgress();
   updateAuthHeaderUI();
   closeAccountModal();
+  setRoute("auth", true);
   navigateToView("auth", "back");
 }
 
 async function signOutUser() {
-  if (syncTimer) {
+  if (syncTimer || syncSession?.running) {
     clearTimeout(syncTimer);
     syncTimer = null;
     await upsertCloudProgressNow();
@@ -3798,12 +3999,12 @@ async function signOutUser() {
 
 function openAccountModal() {
   renderAccountModalBody();
-  document.getElementById("account-modal").classList.add("open");
+  showDialog("account-modal");
   updateDockState();
 }
 
 function closeAccountModal() {
-  document.getElementById("account-modal").classList.remove("open");
+  hideDialog("account-modal");
   updateDockState();
 }
 
@@ -3815,6 +4016,7 @@ function forceCloudSync() {
 function renderAccountModalBody() {
   const box = document.getElementById("account-modal-body");
   if (!box || !state.user) return;
+  const focusedAction = box.contains(document.activeElement) ? document.activeElement.getAttribute("onclick") : null;
 
   let totalTopics = 0, totalCut = 0, totalQs = 0, totalLearnt = 0;
   const rowsHtml = SUBJECT_ORDER.map(k => {
@@ -3823,7 +4025,7 @@ function renderAccountModalBody() {
     const st = getSyllabusStats(k);
     totalTopics += st.total;
     totalCut += st.cut;
-    totalQs += s.totalQuestions;
+    totalQs += s.totalCards;
     let subjLearnt = 0;
     Object.values(s.unitMap || {}).forEach(arr => {
       arr.forEach(c => { if (state.learnt[c.id]) subjLearnt++; });
@@ -3838,7 +4040,7 @@ function renderAccountModalBody() {
         </div>
         <div class="mono">
           <span>${st.cut}/${st.total} Done (${st.pct}%)</span>
-          <span style="color:var(--muted); margin-left:10px;">${subjLearnt}/${s.totalQuestions} Practised</span>
+          <span style="color:var(--muted); margin-left:10px;">${subjLearnt}/${s.totalCards} Cards practised</span>
           <span style="color:var(--accent); margin-left:10px;">${subjNotes} Notes</span>
         </div>
       </div>
@@ -3849,7 +4051,7 @@ function renderAccountModalBody() {
   const syncLabel = state.syncStatus === "syncing"
     ? "Syncing to cloud..."
     : state.syncStatus === "error"
-      ? "Sync issue — click Sync Now to retry"
+      ? "Sync pending - retrying automatically"
       : `Synced to Cloud${state.lastSyncedAt ? " · " + new Date(state.lastSyncedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}`;
 
   box.innerHTML = `
@@ -3874,7 +4076,7 @@ function renderAccountModalBody() {
       </div>
       <div class="account-stat-cell">
         <div class="account-stat-val">${totalLearnt}/${totalQs}</div>
-        <div class="account-stat-lbl">PYQs Practised</div>
+        <div class="account-stat-lbl">Question cards practised</div>
       </div>
     </div>
 
@@ -3888,6 +4090,9 @@ function renderAccountModalBody() {
       <button class="btn-box btn-dark" onclick="signOutUser()">Sign Out</button>
     </div>
   `;
+  if (focusedAction) {
+    [...box.querySelectorAll("button")].find(btn => btn.getAttribute("onclick") === focusedAction)?.focus({preventScroll:true});
+  }
 }
 
 /* ================= SYLLABUS TRACKER STATE + UNDO/REDO ================= */
@@ -4065,26 +4270,30 @@ function openSubject(subjId, tab) {
   state.marksFilter = "all";
   state.statusFilter = "all";
   setSubjectBodyTheme(DATA[subjId].themeClass);
-  window.location.hash = `${subjId}/${state.activeTab}`;
+  setRoute(`${subjId}/${state.activeTab}`);
   navigateToView("subject", "forward");
 }
 
 function goHome() {
-  window.location.hash = "";
+  setRoute("subjects");
   navigateToView("hub", "back");
 }
 
 function switchTab(tabId) {
+  const restoreFocus = document.activeElement?.classList.contains("unit-tab");
   state.activeTab = tabId;
   state.animateRoute = "tab";
   state.searchQuery = "";
   state.marksFilter = "all";
   state.statusFilter = "all";
-  if (state.currentSubj) window.location.hash = `${state.currentSubj}/${tabId}`;
+  if (state.currentSubj) setRoute(`${state.currentSubj}/${tabId}`);
   renderCurrentView();
+  if (restoreFocus) document.querySelector(".unit-tab.active")?.focus({preventScroll:true});
 }
 
 function renderCurrentView() {
+  clearTimeout(searchTimer);
+  searchTimer = null;
   const authView = document.getElementById("auth-view");
   const hub = document.getElementById("hub-view");
   const subView = document.getElementById("subject-view");
@@ -4156,7 +4365,7 @@ function renderAuthView() {
 
   const backendNotice = state.backendChecked && !state.backendConfigured
     ? `<div class="auth-feedback is-warn">
-         <strong>Offline Mode Active:</strong> Cloud sync is currently unavailable—click <strong>Continue as Guest</strong> below and all progress &amp; notes stay saved on this device.
+         Cloud sync is unavailable. Continue as Guest to study on this device.
        </div>`
     : "";
 
@@ -4201,10 +4410,10 @@ function renderAuthView() {
       </div>
 
       <div class="auth-card">
-        <div class="auth-tabs" role="tablist">
-          <button type="button" class="auth-tab ${state.authMode === 'signin' ? 'active' : ''}" onclick="setAuthMode('signin')">Sign In</button>
-          <button type="button" class="auth-tab ${state.authMode === 'signup' ? 'active' : ''}" onclick="setAuthMode('signup')">Sign Up</button>
-          <button type="button" class="auth-tab ${state.authMode === 'reset' ? 'active' : ''}" onclick="setAuthMode('reset')">Reset</button>
+        <div class="auth-tabs" role="group" aria-label="Account options">
+          <button type="button" class="auth-tab ${state.authMode === 'signin' ? 'active' : ''}" aria-pressed="${state.authMode === 'signin'}" onclick="setAuthMode('signin')">Sign In</button>
+          <button type="button" class="auth-tab ${state.authMode === 'signup' ? 'active' : ''}" aria-pressed="${state.authMode === 'signup'}" onclick="setAuthMode('signup')">Sign Up</button>
+          <button type="button" class="auth-tab ${state.authMode === 'reset' ? 'active' : ''}" aria-pressed="${state.authMode === 'reset'}" onclick="setAuthMode('reset')">Reset</button>
         </div>
 
         ${backendNotice}
@@ -4340,7 +4549,7 @@ function renderSubjectWorkspace(s) {
   const subjNote = state.notes[`subj:${s.id}`];
   const subjNoteCount = getSubjectNoteCount(s.id);
   const subjNotePreview = subjNote ? `
-    <div class="note-preview-strip" style="margin:12px 0 0 0;" onclick="openNoteModal('subj:${s.id}', 'Subject Note', '${escHtml(s.name)}', '${s.id}')" title="Click to edit subject note">
+    <div role="button" tabindex="0" class="note-preview-strip" style="margin:12px 0 0 0;" ${noteAttributes('subj:' + s.id, 'Subject Note', s.name, s.id)} title="Click to edit subject note">
       <span class="note-tag-pill">${escHtml(subjNote.tag || 'Note')}</span>
       <span class="note-preview-text">${escHtml(subjNote.text)}</span>
       <span class="mono" style="font-size:11px; color:var(--accent); font-weight:700;">Edit</span>
@@ -4348,12 +4557,12 @@ function renderSubjectWorkspace(s) {
   ` : "";
 
   const tabsHtml = [
-    `<button class="unit-tab ${state.activeTab === 'syllabus' ? 'active' : ''}" onclick="switchTab('syllabus')">📋 Official Syllabus <span class="tab-cnt">${st.cut}/${st.total}</span></button>`,
+    `<button aria-current="${state.activeTab === 'syllabus' ? 'page' : 'false'}" class="unit-tab ${state.activeTab === 'syllabus' ? 'active' : ''}" onclick="switchTab('syllabus')">📋 Official Syllabus <span class="tab-cnt">${st.cut}/${st.total}</span></button>`,
     ...s.units.map(u => {
       if (u.id === "bonus" && u.count === 0) return "";
       const cls = `unit-tab ${u.id === 'bonus' ? 'bonus-tab' : ''} ${state.activeTab === u.id ? 'active' : ''}`;
       const label = u.id === "bonus" ? "Extra Topics" : u.short;
-      return `<button class="${cls}" onclick="switchTab('${u.id}')">${escHtml(label)} <span class="tab-cnt">${u.count}</span></button>`;
+      return `<button aria-current="${state.activeTab === u.id ? 'page' : 'false'}" class="${cls}" onclick="switchTab('${u.id}')">${escHtml(label)} <span class="tab-cnt">${u.count}</span></button>`;
     })
   ].join("");
 
@@ -4374,14 +4583,14 @@ function renderSubjectWorkspace(s) {
         ${subjNotePreview}
       </div>
       <div class="pdf-actions-group">
-        <button class="btn-box ${subjNote ? 'btn-accent' : ''}" onclick="openNoteModal('subj:${s.id}', 'Subject Note', '${escHtml(s.name)}', '${s.id}')">${subjNote ? "📝 Edit Note" : "+ Subject Note"}</button>
+        <button class="btn-box ${subjNote ? 'btn-accent' : ''}" ${noteAttributes('subj:' + s.id, 'Subject Note', s.name, s.id)}>${subjNote ? "📝 Edit Note" : "+ Subject Note"}</button>
         <button class="btn-box" onclick="openNotebookModal('${s.id}')">📓 My Notes (${subjNoteCount})</button>
         <button class="btn-box btn-dark" onclick="downloadPdf('${s.combinedPdf}', '${escHtml(s.shortName)} Question Papers PDF')">📥 Papers PDF</button>
         <button class="btn-box btn-accent" onclick="downloadPdf('${s.bankPdf}', '${escHtml(s.shortName)} Unit-Wise PYQs')">📄 Unit-Wise PDF</button>
       </div>
     </div>
 
-    <nav class="tab-strip" role="tablist">${tabsHtml}</nav>
+    <nav class="tab-strip" aria-label="Syllabus and question units">${tabsHtml}</nav>
     <div id="tab-content">${bodyHtml}</div>
   `;
 }
@@ -4411,7 +4620,7 @@ function renderSyllabusTrackerHtml(s, st) {
         const tNote = state.notes[tNoteKey];
         const rowCls = `topic-row ${isCut ? 'is-cut' : ''} ${isHl ? 'is-hl' : ''}`;
         const notePreview = tNote ? `
-          <div class="topic-note-preview" onclick="openNoteModal('${tNoteKey}', 'Topic Note · ${escHtml(u.short)}', '${escHtml(p.text)}', '${s.id}')" title="Click to edit note">
+          <div role="button" tabindex="0" class="topic-note-preview" ${noteAttributes(tNoteKey, 'Topic Note · ' + u.short, p.text, s.id)} title="Click to edit note">
             <span class="note-tag-pill">${escHtml(tNote.tag || 'Note')}</span>
             <span class="note-preview-text">${escHtml(tNote.text)}</span>
           </div>
@@ -4423,7 +4632,7 @@ function renderSyllabusTrackerHtml(s, st) {
               <span class="topic-text">${escHtml(p.text)}</span>
             </button>
             <div class="topic-row-btns">
-              <button type="button" class="mini-btn ${tNote ? 'active-note' : ''}" onclick="openNoteModal('${tNoteKey}', 'Topic Note · ${escHtml(u.short)}', '${escHtml(p.text)}', '${s.id}')" title="${tNote ? 'Edit topic note' : 'Add topic note'}">${tNote ? "📝" : "+📝"}</button>
+              <button type="button" class="mini-btn ${tNote ? 'active-note' : ''}" ${noteAttributes(tNoteKey, 'Topic Note · ' + u.short, p.text, s.id)} title="${tNote ? 'Edit topic note' : 'Add topic note'}">${tNote ? "📝" : "+📝"}</button>
               <button type="button" class="mini-btn ${isHl ? 'active-hl' : ''}" onclick="toggleTopicHighlight('${s.id}', '${p.id}')" title="Highlight priority topic">★</button>
               <button type="button" class="mini-btn ${isCut ? 'active-cut' : ''}" onclick="toggleTopicCut('${s.id}', '${p.id}')" title="${isCut ? 'Restore topic' : 'Strike through as done'}">${isCut ? "Done" : "Strike"}</button>
             </div>
@@ -4483,7 +4692,20 @@ function renderSyllabusTrackerHtml(s, st) {
   `;
 }
 
-function renderUnitQuestionsHtml(s, unitKey) {
+function noteAttributes(...args) {
+  return `data-note-args="${escHtml(JSON.stringify(args))}" onclick="openNoteModal(...JSON.parse(this.dataset.noteArgs))"`;
+}
+
+function matchingPapers(card) {
+  const query = state.searchQuery.trim().toLowerCase();
+  const byYear = /^\d{4}(?:-\d{1,2})?$/.test(query) && card.instances.some(p => p.yr.includes(query));
+  return card.instances.filter(p =>
+    (!byYear || p.yr.toLowerCase().includes(query)) &&
+    (["all", "rep"].includes(state.marksFilter) || String(p.marks) === state.marksFilter)
+  );
+}
+
+function renderUnitQuestionsHtml(s, unitKey, resultsOnly = false) {
   const unitMeta = s.units.find(u => u.id === unitKey);
   const allCards = s.unitMap[unitKey] || [];
   const qLower = state.searchQuery.trim().toLowerCase();
@@ -4493,40 +4715,13 @@ function renderUnitQuestionsHtml(s, unitKey) {
       const hay = `${card.title} ${card.searchText} ${card.years.join(" ")}`.toLowerCase();
       if (!hay.includes(qLower)) return false;
     }
-    if (state.marksFilter === "2" && Number(card.marks) > 3) return false;
-    if (state.marksFilter === "long" && Number(card.marks) < 4) return false;
+    if (!matchingPapers(card).length) return false;
     if (state.marksFilter === "rep" && card.repeatCount < 2) return false;
     const isL = !!state.learnt[card.id];
     if (state.statusFilter === "learnt" && !isL) return false;
     if (state.statusFilter === "todo" && isL) return false;
     return true;
   });
-
-  const papersBar = `
-    <div class="paper-index-strip">
-      <strong style="font-size:12px;">Papers:</strong>
-      ${s.papers.map(p => `<span class="paper-chip">${escHtml(p.yr)} · ${escHtml(p.subCode)}</span>`).join("")}
-    </div>
-  `;
-
-  const filterBar = `
-    <div class="filter-bar">
-      <div class="search-wrap">
-        <input type="text" id="q-search-input" value="${escHtml(state.searchQuery)}" placeholder="Search keyword, formula, or year (e.g. 2024-25)..." oninput="onSearchInput(this.value)" />
-      </div>
-      <div class="filter-pills">
-        <button class="f-pill ${state.marksFilter==='all'?'active':''}" onclick="setMarksFilter('all')">All Marks</button>
-        <button class="f-pill ${state.marksFilter==='2'?'active':''}" onclick="setMarksFilter('2')">2 Marks</button>
-        <button class="f-pill ${state.marksFilter==='long'?'active':''}" onclick="setMarksFilter('long')">7/10 Marks</button>
-        <button class="f-pill ${state.marksFilter==='rep'?'active':''}" onclick="setMarksFilter('rep')">Repeated 2×+</button>
-      </div>
-      <div class="filter-pills">
-        <button class="f-pill ${state.statusFilter==='all'?'active':''}" onclick="setStatusFilter('all')">All (${allCards.length})</button>
-        <button class="f-pill ${state.statusFilter==='todo'?'active':''}" onclick="setStatusFilter('todo')">Pending</button>
-        <button class="f-pill ${state.statusFilter==='learnt'?'active':''}" onclick="setStatusFilter('learnt')">Learnt</button>
-      </div>
-    </div>
-  `;
 
   let cardsBody = "";
   if (allCards.length === 0) {
@@ -4542,47 +4737,73 @@ function renderUnitQuestionsHtml(s, unitKey) {
     cardsBody = `<div class="q-grid">${filtered.map((card, idx) => renderQuestionCard(card, idx + 1)).join("")}</div>`;
   }
 
-  return `
-    ${papersBar}
-    ${filterBar}
+  const results = `
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
       <strong style="font-size:15px;">${escHtml(unitMeta.id === 'bonus' ? 'Extra Topics' : unitMeta.short)}: ${escHtml(unitMeta.title)}</strong>
       <span class="mono" style="font-size:12px; color:var(--muted);">Showing ${filtered.length} of ${allCards.length} questions</span>
     </div>
     ${cardsBody}
   `;
+  if (resultsOnly) return results;
+
+  const papersBar = `
+    <div class="paper-index-strip">
+      <strong style="font-size:12px;">Papers:</strong>
+      ${s.papers.map(p => `<span class="paper-chip">${escHtml(p.yr)} · ${escHtml(p.subCode)}</span>`).join("")}
+    </div>
+  `;
+
+  const marks = [...new Set(allCards.flatMap(c => c.instances.map(p => p.marks)))].sort((a,b) => a-b);
+  const filterBar = `
+    <div class="filter-bar">
+      <div class="search-wrap">
+        <input type="text" id="q-search-input" aria-label="Search questions or year" value="${escHtml(state.searchQuery)}" placeholder="Search keyword, formula, or year (e.g. 2024-25)..." oninput="onSearchInput(this.value)" />
+      </div>
+      <div class="filter-pills">
+        <button class="f-pill ${state.marksFilter==='all'?'active':''}" data-filter="marksFilter" value="all" onclick="setMarksFilter(this.value)">All Marks</button>
+        ${marks.map(m => `<button class="f-pill ${state.marksFilter === String(m) ? 'active' : ''}" data-filter="marksFilter" value="${m}" onclick="setMarksFilter(this.value)">${m} Marks</button>`).join("")}
+        <button class="f-pill ${state.marksFilter==='rep'?'active':''}" data-filter="marksFilter" value="rep" onclick="setMarksFilter(this.value)">Repeated 2×+</button>
+      </div>
+      <div class="filter-pills">
+        <button class="f-pill ${state.statusFilter==='all'?'active':''}" data-filter="statusFilter" value="all" onclick="setStatusFilter(this.value)">All (${allCards.length})</button>
+        <button class="f-pill ${state.statusFilter==='todo'?'active':''}" data-filter="statusFilter" value="todo" onclick="setStatusFilter(this.value)">Pending</button>
+        <button class="f-pill ${state.statusFilter==='learnt'?'active':''}" data-filter="statusFilter" value="learnt" onclick="setStatusFilter(this.value)">Learnt</button>
+      </div>
+    </div>
+  `;
+
+  return `${papersBar}${filterBar}<div id="question-results">${results}</div>`;
 }
 
 function renderQuestionCard(card, num) {
   const isL = !!state.learnt[card.id];
   const qNoteKey = `q:${card.id}`;
   const qNote = state.notes[qNoteKey];
-  const insts = card.instances || [];
-  const selMode = state.activeInstanceIdx[card.id] !== undefined ? state.activeInstanceIdx[card.id] : 0;
+  const insts = matchingPapers(card);
+  const selected = state.activeInstanceIdx[card.id];
+  const showAll = selected === "all" && insts.length > 1;
+  const active = insts.find(p => p === card.instances[selected]) || insts[0];
+  const visibleInsts = showAll ? insts : [active];
+  const marksLabel = [...new Set(visibleInsts.map(p => p.marks + "M"))].join(" / ");
+  const instTabs = insts.length > 1 ? `
+    <div class="inst-tabs">
+      ${insts.map(ins => `<button class="inst-tab ${!showAll && active === ins ? 'active' : ''}" onclick="setCardInstance('${card.id}', ${card.instances.indexOf(ins)})">${escHtml(ins.yr)} · ${escHtml(ins.qNum)} · ${ins.marks}M</button>`).join("")}
+      <button class="inst-tab ${showAll ? 'active' : ''}" onclick="setCardInstance('${card.id}', 'all')">Show All ${insts.length}</button>
+    </div>` : "";
 
-  let instTabs = "";
-  if (insts.length > 1) {
-    instTabs = `
-      <div class="inst-tabs">
-        ${insts.map((ins, idx) => `<button class="inst-tab ${selMode === idx ? 'active' : ''}" onclick="setCardInstance('${card.id}', ${idx})">${escHtml(ins.yr)} · ${escHtml(ins.qNum)}</button>`).join("")}
-        <button class="inst-tab ${selMode === 'all' ? 'active' : ''}" onclick="setCardInstance('${card.id}', 'all')">Show All ${insts.length}</button>
-      </div>
-    `;
-  }
-
-  const visibleInsts = selMode === "all" ? insts : [insts[Math.min(Number(selMode) || 0, insts.length - 1)]];
   const framesHtml = visibleInsts.map(ins => `
     <div class="q-paper-frame" style="margin-top:8px;">
       <div class="q-paper-meta">
         <span>${escHtml(ins.yr)} · ${escHtml(ins.qNum)}</span>
         <span>${escHtml(ins.marks)} Marks · Click to zoom</span>
+        ${showAll ? `<button type="button" class="btn-ai" onclick="openShivAiForQuestion('${card.id}', ${num}, ${card.instances.indexOf(ins)})">Ask Shiv AI</button>` : ""}
       </div>
-      <img src="${escHtml(ins.img)}" loading="lazy" decoding="async" alt="${escHtml(card.title)}" onclick="openLightbox('${escHtml(ins.img)}', '${escHtml(ins.yr + ' · ' + ins.qNum + ' — ' + card.title)}')" />
+      <img src="${escHtml(ins.img)}" loading="lazy" decoding="async" alt="${escHtml(card.title)}" width="${ins.w}" height="${ins.h}" role="button" tabindex="0" aria-label="Zoom · ${escHtml(card.title)}" data-caption="${escHtml(ins.yr + ' · ' + ins.qNum + ' — ' + card.title)}" onclick="openLightbox(this.src, this.dataset.caption)" />
     </div>
   `).join("");
 
   const qNoteHtml = qNote ? `
-    <div class="note-preview-strip" onclick="openNoteModal('${qNoteKey}', 'Question Note · #${num}', '${escHtml(card.title)}', '${escHtml(state.currentSubj || '')}')" title="Click to edit note">
+    <div role="button" tabindex="0" class="note-preview-strip" ${noteAttributes(qNoteKey, 'Question Note · #' + num, card.title, state.currentSubj)} title="Click to edit note">
       <span class="note-tag-pill">${escHtml(qNote.tag || 'Note')}</span>
       <span class="note-preview-text">${escHtml(qNote.text)}</span>
       <span class="mono" style="font-size:11px; color:var(--accent); font-weight:700;">Edit</span>
@@ -4590,7 +4811,7 @@ function renderQuestionCard(card, num) {
   ` : "";
 
   return `
-    <article class="q-card ${isL ? 'is-learnt' : ''}" id="card-${escHtml(card.id)}">
+    <article class="q-card ${isL ? 'is-learnt' : ''}" id="card-${escHtml(card.id)}" data-number="${num}">
       <div class="q-card-hdr">
         <div class="q-title-wrap">
           <span class="q-idx">#${num}</span>
@@ -4598,9 +4819,9 @@ function renderQuestionCard(card, num) {
         </div>
         <div class="q-badges">
           ${card.repeatCount > 1 ? `<span class="badge-rep">🔥 Repeated ${card.repeatCount}×</span>` : ""}
-          <span class="badge-marks">${escHtml(card.marks)}M</span>
-          <button type="button" class="btn-ai" onclick="openShivAiForQuestion('${escHtml(card.id)}', ${num})" title="Ask Shiv AI for an exam-ready answer">${TRISHUL_SVG} Ask Shiv AI</button>
-          <button type="button" class="btn-note ${qNote ? 'has-note' : ''}" onclick="openNoteModal('${qNoteKey}', 'Question Note · #${num}', '${escHtml(card.title)}', '${escHtml(state.currentSubj || '')}')" title="${qNote ? 'Edit question note' : 'Add note to this question'}">${qNote ? "📝 Note" : "+ Note"}</button>
+          <span class="badge-marks">${marksLabel}</span>
+          ${showAll ? "" : `<button type="button" class="btn-ai" onclick="openShivAiForQuestion('${escHtml(card.id)}', ${num}, ${card.instances.indexOf(active)})" title="Ask Shiv AI for an exam-ready answer">${TRISHUL_SVG} Ask Shiv AI</button>`}
+          <button type="button" class="btn-note ${qNote ? 'has-note' : ''}" ${noteAttributes(qNoteKey, 'Question Note · #' + num, card.title, state.currentSubj)} title="${qNote ? 'Edit question note' : 'Add note to this question'}">${qNote ? "📝 Note" : "+ Note"}</button>
           <button type="button" class="btn-learnt ${isL ? 'active' : ''}" onclick="toggleQuestionLearnt('${card.id}')">${isL ? "✓ Done" : "Mark Done"}</button>
         </div>
       </div>
@@ -4615,7 +4836,13 @@ function renderQuestionCard(card, num) {
 
 function setCardInstance(cardId, mode) {
   state.activeInstanceIdx[cardId] = mode;
-  renderCurrentView();
+  const node = document.getElementById("card-" + cardId);
+  const card = DATA[state.currentSubj]?.unitMap[state.activeTab]?.find(c => c.id === cardId);
+  if (!node || !card || !matchingPapers(card).length || searchTimer) {
+    refreshQuestionResults();
+    return;
+  }
+  node.outerHTML = renderQuestionCard(card, Number(node.dataset.number));
 }
 
 function toggleQuestionLearnt(cardId) {
@@ -4627,33 +4854,81 @@ function toggleQuestionLearnt(cardId) {
   } else {
     saveJson(KEY_LEARNT, state.learnt);
   }
-  renderCurrentView();
+  if (state.statusFilter !== "all") {
+    refreshQuestionResults();
+    return;
+  }
+  const node = document.getElementById("card-" + cardId);
+  if (!node) return;
+  const done = !!state.learnt[cardId];
+  node.classList.toggle("is-learnt", done);
+  const button = node.querySelector(".btn-learnt");
+  button.classList.toggle("active", done);
+  button.textContent = done ? "✓ Done" : "Mark Done";
+}
+
+let searchTimer = null;
+function refreshQuestionResults() {
+  clearTimeout(searchTimer);
+  searchTimer = null;
+  const target = document.getElementById("question-results");
+  const subject = DATA[state.currentSubj];
+  if (!target || state.viewMode !== "subject" || !subject?.unitMap[state.activeTab]) return;
+  target.innerHTML = renderUnitQuestionsHtml(subject, state.activeTab, true);
+  for (const btn of document.querySelectorAll("#tab-content [data-filter]")) {
+    btn.classList.toggle("active", btn.value === state[btn.dataset.filter]);
+  }
 }
 
 function onSearchInput(val) {
   state.searchQuery = val;
-  const cursor = document.getElementById("q-search-input")?.selectionStart || val.length;
-  renderCurrentView();
-  const el = document.getElementById("q-search-input");
-  if (el) { el.focus(); el.setSelectionRange(cursor, cursor); }
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(refreshQuestionResults, 140);
 }
 
-function setMarksFilter(val) { state.marksFilter = val; renderCurrentView(); }
-function setStatusFilter(val) { state.statusFilter = val; renderCurrentView(); }
+function setMarksFilter(val) { state.marksFilter = val; refreshQuestionResults(); }
+function setStatusFilter(val) { state.statusFilter = val; refreshQuestionResults(); }
 
 /* ================= MODALS ================= */
+function showDialog(id) {
+  const modal = document.getElementById(id);
+  modal.classList.add("open");
+  if (!modal.open) modal.showModal();
+}
+
+function hideDialog(id) {
+  const modal = document.getElementById(id);
+  modal.close();
+  modal.classList.remove("open");
+}
+
 function openLightbox(src, caption) {
+  document.querySelector("#lightbox-modal .image-retry")?.remove();
+  document.getElementById("lightbox-img").style.display = "";
   document.getElementById("lightbox-img").src = src;
   document.getElementById("lightbox-caption").textContent = caption;
-  document.getElementById("lightbox-modal").classList.add("open");
+  showDialog("lightbox-modal");
 }
 
 function closeLightbox() {
-  document.getElementById("lightbox-modal").classList.remove("open");
+  hideDialog("lightbox-modal");
+}
+
+let currentDownload = null;
+function cancelDownload() {
+  currentDownload?.abort();
+  currentDownload = null;
+  hideDialog("dl-modal");
 }
 
 async function downloadPdf(url, label) {
-  const modal = document.getElementById("dl-modal");
+  currentDownload?.abort();
+  const task = currentDownload = new AbortController();
+  const close = document.getElementById("dl-close");
+  const retry = document.getElementById("dl-retry");
+  close.textContent = "Cancel";
+  retry.style.display = "none";
+  retry.onclick = () => downloadPdf(url, label);
   const titleEl = document.getElementById("dl-title");
   const subEl = document.getElementById("dl-sub");
   const fillEl = document.getElementById("dl-fill");
@@ -4663,10 +4938,10 @@ async function downloadPdf(url, label) {
   subEl.textContent = "Downloading PDF from study library";
   fillEl.style.width = "10%";
   pctEl.textContent = "Starting...";
-  modal.classList.add("open");
+  showDialog("dl-modal");
 
   try {
-    const resp = await fetch(url);
+    const resp = await fetch(url, {signal:AbortSignal.any([task.signal, AbortSignal.timeout(120000)])});
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const total = Number(resp.headers.get("Content-Length") || 0);
     const reader = resp.body.getReader();
@@ -4675,6 +4950,7 @@ async function downloadPdf(url, label) {
 
     while (true) {
       const { done, value } = await reader.read();
+      if (task !== currentDownload) return;
       if (done) break;
       chunks.push(value);
       received += value.length;
@@ -4689,6 +4965,8 @@ async function downloadPdf(url, label) {
       }
     }
 
+    if (!received) throw new Error("Empty file");
+    close.textContent = "Close";
     fillEl.style.width = "100%";
     pctEl.textContent = "100% Complete!";
     const blob = new Blob(chunks, { type: "application/pdf" });
@@ -4700,16 +4978,18 @@ async function downloadPdf(url, label) {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
-    setTimeout(() => modal.classList.remove("open"), 500);
+    setTimeout(() => { if (task === currentDownload) cancelDownload(); }, 500);
   } catch (err) {
-    pctEl.textContent = "Fallback save...";
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = url;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => modal.classList.remove("open"), 700);
+    if (task !== currentDownload) return;
+    reportIssue("pdf");
+    titleEl.textContent = "Download interrupted";
+    subEl.textContent = "Could not download " + label + ". Check your connection and retry.";
+    pctEl.textContent = "";
+    fillEl.style.width = "0%";
+    close.textContent = "Close";
+    retry.hidden = false;
+    retry.style.display = "";
+    retry.focus();
   }
 }
 
@@ -4738,27 +5018,33 @@ function openNoteModal(noteKey, scopeLabel, targetTitle, subjId) {
     subjId: subjId || state.currentSubj || "",
     tag: existing ? (existing.tag || "Note") : "Note",
     text: existing ? (existing.text || "") : "",
+    originalText: existing?.text || "",
+    originalTag: existing?.tag || "Note",
     hasExisting: !!existing,
   };
   renderNoteModalBody();
-  document.getElementById("note-modal").classList.add("open");
-  if (typeof warmLocalSpeechWorker === "function") warmLocalSpeechWorker();
-  setTimeout(() => {
-    const ta = document.getElementById("note-editor-textarea");
-    if (ta) {
-      ta.focus();
-      ta.setSelectionRange(ta.value.length, ta.value.length);
-    }
-  }, 40);
+  showDialog("note-modal");
+  const ta = document.getElementById("note-editor-textarea");
+  ta.focus();
+  ta.setSelectionRange(ta.value.length, ta.value.length);
 }
 
-function closeNoteModal() {
+function noteHasChanges() {
+  const ed = state.noteEditor;
+  if (!ed) return false;
+  const text = document.getElementById("note-editor-textarea")?.value ?? ed.text;
+  return text !== ed.originalText || ed.tag !== ed.originalTag;
+}
+
+function closeNoteModal(saved = false) {
+  if (!saved && noteHasChanges() && !confirm("Discard unsaved note changes?")) return false;
   if (typeof stopVoiceDictation === "function" && activeVoice?.targetId === "note") {
     stopVoiceDictation(true);
   }
   unmountVoiceCanvas("note");
-  document.getElementById("note-modal").classList.remove("open");
+  hideDialog("note-modal");
   state.noteEditor = null;
+  return true;
 }
 
 function setNoteEditorTag(tag) {
@@ -4766,7 +5052,11 @@ function setNoteEditorTag(tag) {
   const ta = document.getElementById("note-editor-textarea");
   if (ta) state.noteEditor.text = ta.value;
   state.noteEditor.tag = tag;
-  renderNoteModalBody();
+  for (const btn of document.querySelectorAll("#note-modal .note-tag-btn")) {
+    const selected = btn.textContent === tag;
+    btn.classList.toggle("active", selected);
+    btn.setAttribute("aria-pressed", String(selected));
+  }
 }
 
 function insertNoteSnippet(snippet) {
@@ -4793,19 +5083,20 @@ function updateNoteCharCount() {
   }
 }
 
-function saveCurrentNote() {
+async function saveCurrentNote() {
+  if (!state.noteEditor) return;
+  if (activeVoice?.targetId === "note" && activeVoice.engine === "media-ai" && !await finishCloudDictation("note")) return;
   if (!state.noteEditor) return;
   const ta = document.getElementById("note-editor-textarea");
   const text = (ta ? ta.value : state.noteEditor.text || "").trim();
   if (!text) {
-    if (state.noteEditor.hasExisting) {
-      deleteCurrentNote();
-      return;
-    }
-    closeNoteModal();
+    ta?.setCustomValidity("Enter text to save a note. Use Delete to remove an existing note.");
+    ta?.reportValidity();
+    ta?.addEventListener("input", () => ta.setCustomValidity(""), {once:true});
     return;
   }
-  state.notes[state.noteEditor.key] = {
+  const next = {...state.notes};
+  next[state.noteEditor.key] = {
     text,
     tag: state.noteEditor.tag || "Note",
     scope: state.noteEditor.scope,
@@ -4813,22 +5104,39 @@ function saveCurrentNote() {
     subjId: state.noteEditor.subjId,
     updatedAt: new Date().toISOString(),
   };
-  persistNotes();
-  closeNoteModal();
-  renderCurrentView();
-  if (document.getElementById("notebook-modal")?.classList.contains("open")) {
-    renderNotebookModalBody(state.notebookSubj || state.currentSubj || "all");
-  }
+  finishNoteChange(next);
 }
 
 function deleteCurrentNote() {
   if (!state.noteEditor) return;
-  delete state.notes[state.noteEditor.key];
-  persistNotes();
-  closeNoteModal();
+  if (!confirm("Delete this note?")) return;
+  const next = {...state.notes};
+  delete next[state.noteEditor.key];
+  finishNoteChange(next);
+}
+
+function finishNoteChange(next) {
+  // An unsuccessful guest edit is still a draft. It must not be retried after Cancel.
+  if (!state.user && !saveJson(KEY_NOTES, next)) {
+    pendingDevice.delete(KEY_NOTES);
+    storageUnavailable = true;
+    updateStatus();
+    document.getElementById("note-save-error").textContent =
+      "Could not save on this device. Keep this editor open, free browser storage and try again.";
+    return;
+  }
+  state.notes = next;
+  if (state.user) persistNotes();
+  closeNoteModal(true);
+  const opener = document.activeElement;
+  const noteArgs = opener?.dataset.noteArgs;
   renderCurrentView();
-  if (document.getElementById("notebook-modal")?.classList.contains("open")) {
-    renderNotebookModalBody(state.notebookSubj || state.currentSubj || "all");
+  const notebook = document.getElementById("notebook-modal");
+  if (notebook.open) renderNotebookModalBody(state.notebookSubj || "all");
+  if (!opener?.isConnected) {
+    const root = notebook.open ? notebook : document.getElementById("subject-view");
+    const target = [...root.querySelectorAll("button[data-note-args]")].find(el => el.dataset.noteArgs === noteArgs);
+    (target || root.querySelector("button"))?.focus({preventScroll:true});
   }
 }
 
@@ -4836,16 +5144,17 @@ function openNotebookModal(subjId) {
   state.notebookSubj = subjId || "all";
   state.notebookFilter = "all";
   renderNotebookModalBody(state.notebookSubj);
-  document.getElementById("notebook-modal").classList.add("open");
+  showDialog("notebook-modal");
 }
 
 function closeNotebookModal() {
-  document.getElementById("notebook-modal").classList.remove("open");
+  hideDialog("notebook-modal");
 }
 
 function setNotebookFilter(subjId, tag) {
   state.notebookFilter = tag;
   renderNotebookModalBody(subjId);
+  document.querySelector("#notebook-modal .f-pill.active")?.focus({preventScroll:true});
 }
 
 function renderNoteModalBody() {
@@ -4854,7 +5163,7 @@ function renderNoteModalBody() {
   if (!box || !ed) return;
 
   const tagsHtml = NOTE_TAGS.map(t =>
-    `<button type="button" class="note-tag-btn ${ed.tag === t ? 'active' : ''}" onclick="setNoteEditorTag('${t}')">${escHtml(t)}</button>`
+    `<button type="button" aria-pressed="${ed.tag === t}" class="note-tag-btn ${ed.tag === t ? 'active' : ''}" onclick="setNoteEditorTag('${t}')">${escHtml(t)}</button>`
   ).join("");
 
   box.innerHTML = `
@@ -4868,6 +5177,7 @@ function renderNoteModalBody() {
 
     <div style="font-size:11.5px; font-weight:800; text-transform:uppercase; color:var(--muted); margin-bottom:6px;">Tag</div>
     <div class="note-tag-row">${tagsHtml}</div>
+    <div role="alert" id="note-save-error"></div>
 
     <div style="font-size:11.5px; font-weight:800; text-transform:uppercase; color:var(--muted); margin-bottom:6px;">Quick Insert</div>
     <div class="note-snippet-row">
@@ -4929,7 +5239,7 @@ function renderNotebookModalBody(subjId) {
             <span class="note-tag-pill">${escHtml(n.tag || "Note")}</span>
             <span class="mono" style="font-size:11px; color:var(--muted);">${escHtml(n.scope || "Note")}</span>
           </div>
-          <button type="button" class="mini-btn" onclick="openNoteModal('${escHtml(k)}', '${escHtml(n.scope || 'Note')}', '${escHtml(n.title || (s ? s.name : 'Study Note'))}', '${escHtml(n.subjId || '')}')">✎ Edit</button>
+          <button type="button" class="mini-btn" ${noteAttributes(k, n.scope, n.title || subjMeta?.name, n.subjId)}>✎ Edit</button>
         </div>
         <div style="font-size:13px; font-weight:700;">${escHtml(n.title || (subjMeta ? subjMeta.name : "Study Note"))}</div>
         <div class="note-preview-text">${escHtml(n.text)}</div>
@@ -5096,10 +5406,8 @@ function updateVoiceHudUI(id) {
       const tStr = `0:${String(Math.min(59, s)).padStart(2, "0")}`;
       const engTag = activeVoice.engine === "moonshine"
         ? "On-Device"
-        : activeVoice.engine === "os-sapi"
-          ? "OS Mic"
           : activeVoice.engine === "media-ai"
-            ? "Smart Mic"
+            ? "Cloud Mic"
             : "Live";
       timer.textContent = `${tStr} · ${engTag}`;
     }
@@ -5342,18 +5650,7 @@ function mountVoiceCanvas(id, textareaId) {
   m.raf = requestAnimationFrame(tick);
 }
 
-let voiceLocalOsAvailable = false;
 let voiceWebSpeechBlocked = false;
-
-async function probeLocalOsVoice() {
-  try {
-    const r = await fetch("/api/local-voice/check", { cache: "no-store" });
-    if (r.ok) {
-      const d = await r.json();
-      voiceLocalOsAvailable = Boolean(d && d.available);
-    }
-  } catch {}
-}
 
 function setVoiceStreamHint(id, html) {
   const stEl = document.getElementById(`voice-stream-${id}`);
@@ -5520,7 +5817,13 @@ function warmLocalSpeechWorker() {
   }
 
   return new Promise(resolve => {
-    moonshineInitWaiters.push(resolve);
+    const startup = setTimeout(() => {
+      if (moonshineState !== "loading") return;
+      moonshineWorker.terminate();
+      moonshineState = "failed";
+      moonshineInitWaiters.splice(0).forEach(fn => fn(false));
+    }, 45000);
+    moonshineInitWaiters.push(ok => { clearTimeout(startup); resolve(ok); });
     moonshineWorker.onmessage = (ev) => {
       const m = ev.data || {};
       if (m.type === "progress") {
@@ -5552,6 +5855,12 @@ function warmLocalSpeechWorker() {
       }
     };
     moonshineWorker.onerror = () => {
+      for (const pending of moonshinePending.values()) pending.reject(new Error("Voice worker stopped"));
+      moonshinePending.clear();
+      if (moonshineState === "ready") {
+        moonshineState = "failed";
+        if (activeVoice?.engine === "moonshine") voiceFailure(activeVoice, "Speech engine stopped. Restart dictation.");
+      }
       if (moonshineState === "loading") {
         moonshineState = "failed";
         moonshineInitWaiters.splice(0).forEach(fn => fn(false));
@@ -5566,7 +5875,14 @@ function runMoonshineWorkerDecode(float16k) {
   const reqId = moonshineReqSeq++;
   const copy = new Float32Array(float16k);
   return new Promise((resolve, reject) => {
-    moonshinePending.set(reqId, { resolve, reject });
+    const timer = setTimeout(() => {
+      moonshinePending.delete(reqId);
+      reject(new Error("Speech decoding timed out"));
+    }, 15000);
+    moonshinePending.set(reqId, {
+      resolve(value) { clearTimeout(timer); resolve(value); },
+      reject(error) { clearTimeout(timer); reject(error); }
+    });
     moonshineWorker.postMessage({ type: "transcribe", reqId, audioBuffer: copy.buffer }, [copy.buffer]);
   });
 }
@@ -5600,6 +5916,7 @@ function concatFloatChunks(chunks, totalLen) {
 function stopVoiceResources(ses) {
   if (!ses) return;
   ses.handingOff = true;
+  ses.cloudController?.abort();
   if (ses.restartTimer) { clearTimeout(ses.restartTimer); ses.restartTimer = null; }
   if (ses.sliceTimer) { clearInterval(ses.sliceTimer); ses.sliceTimer = null; }
   if (ses.recognition) {
@@ -5654,6 +5971,14 @@ function pcmHasSpeechEnergy(pcm) {
   return rms >= 0.011;
 }
 
+async function finishCloudDictation(targetId) {
+  const ses = activeVoice;
+  if (ses?.targetId !== targetId || ses.engine !== "media-ai") return true;
+  if (ses.phase !== "listening") return !!ses.flushed;
+  await stopVoiceDictation(false);
+  return activeVoice === ses && ses.flushed;
+}
+
 async function stopVoiceDictation(immediate = false) {
   const ses = activeVoice;
   if (!ses) return;
@@ -5697,21 +6022,19 @@ async function stopVoiceDictation(immediate = false) {
     ses.lastInterim = "";
     syncVoiceTextarea(ses);
   }
-  if (!immediate && ses.engine === "media-ai" && ses.recorder && ses.recorder.state === "recording") {
-    if (ses.sliceTimer) { clearInterval(ses.sliceTimer); ses.sliceTimer = null; }
-    try { ses.recorder.stop(); } catch {}
+  if (!immediate && ses.engine === "media-ai") {
+    clearInterval(ses.sliceTimer);
     updateVoiceHudUI(targetId);
-    setTimeout(() => {
-      stopVoiceResources(ses);
-      if (activeVoice === ses) {
-        activeVoice = null;
-        updateVoiceHudUI(targetId);
-        setVoiceStreamHint(targetId, `<span>${getDefaultVoiceHint(targetId)}</span>`);
-      }
-    }, 950);
-    return;
+    const recorder = ses.recorder;
+    if (recorder?.state === "recording") recorder.stop();
+    ses.stream?.getTracks().forEach(track => track.stop());
+    // onstop delivers the final audio blob. Keep the editor alive until it is processed.
+    await Promise.race([ses.recorded, new Promise(resolve => setTimeout(resolve, 3000))]);
+    await ses.transcripts;
+    if (activeVoice !== ses) return;
   }
 
+  if (!immediate && ses.engine === "media-ai") ses.flushed = true;
   stopVoiceResources(ses);
   if (immediate) {
     activeVoice = null;
@@ -5803,7 +6126,9 @@ async function startOnDeviceMoonshineVoice(ses) {
             ? `<span style="color:var(--accent);font-weight:600;">Listening… keep speaking</span>`
             : `<span class="voice-interim-chip">${escHtml(clean)}</span>`);
         }
-      } catch {} finally {
+      } catch {
+        voiceFailure(ses, "Speech decoding failed. Please restart dictation.");
+      } finally {
         ses.workerBusy = false;
       }
     };
@@ -5878,8 +6203,7 @@ async function startOnDeviceMoonshineVoice(ses) {
     // If model was still loading when user spoke, decode queued/buffered speech as soon as ready
     readyPromise.then(async (ok) => {
       if (!ok && activeVoice === ses && ses.phase === "listening") {
-        if (voiceLocalOsAvailable) startLocalSapiVoice(ses);
-        else startMediaRecorderVoice(ses);
+        startMediaRecorderVoice(ses);
         return;
       }
       if (!ok || activeVoice !== ses || ses.phase !== "listening") return;
@@ -5910,49 +6234,11 @@ async function startOnDeviceMoonshineVoice(ses) {
   }
 }
 
-function startLocalSapiVoice(ses) {
-  if (activeVoice !== ses || ses.phase !== "listening") return;
-  stopVoiceResources(ses);
-  ses.handingOff = false;
-  ses.engine = "os-sapi";
-  ses.osLevel = 0;
-  updateVoiceHudUI(ses.targetId);
-  setVoiceStreamHint(ses.targetId, `<span class="voice-interim-chip">Windows built-in mic active — speak clearly…</span>`);
-
-  const sse = new EventSource("/api/local-voice");
-  ses.sse = sse;
-
-  sse.onmessage = (ev) => {
-    if (activeVoice !== ses || ses.phase !== "listening") return;
-    let msg;
-    try { msg = JSON.parse(ev.data); } catch { return; }
-    if (msg.type === "ready") {
-      setVoiceStreamHint(ses.targetId, `<span class="voice-interim-chip">Listening via Windows Mic — speak now</span>`);
-    } else if (msg.type === "level") {
-      ses.osLevel = Math.min(1, Number(msg.v || 0) / 50);
-    } else if (msg.type === "interim" && msg.text) {
-      ses.lastInterim = String(msg.text).trim();
-      syncVoiceTextarea(ses);
-      setVoiceStreamHint(ses.targetId, `<span class="voice-interim-chip">${escHtml(ses.lastInterim)}</span>`);
-    } else if (msg.type === "final" && msg.text) {
-      ses.committedText = [ses.committedText, String(msg.text).trim()].filter(Boolean).join(" ").trim();
-      ses.lastInterim = "";
-      syncVoiceTextarea(ses);
-      setVoiceStreamHint(ses.targetId, `<span style="color:var(--accent);font-weight:600;">Listening via Windows Mic…</span>`);
-    } else if (msg.type === "error") {
-      stopVoiceDictation(true);
-      setVoiceStreamHint(ses.targetId, `<span style="color:var(--hl-ink);font-weight:600;">Windows Mic: ${escHtml(msg.message || "Audio device busy")}</span>`);
-    } else if (msg.type === "stopped") {
-      if (activeVoice === ses && ses.phase === "listening") stopVoiceDictation(false);
-    }
-  };
-
-  sse.onerror = () => {
-    if (activeVoice !== ses || ses.phase !== "listening") return;
-    sse.close();
-    ses.sse = null;
-    startMediaRecorderVoice(ses);
-  };
+function voiceFailure(ses, message) {
+  if (activeVoice !== ses) return;
+  reportIssue("voice");
+  stopVoiceDictation(true);
+  setVoiceStreamHint(ses.targetId, '<span role="alert">' + escHtml(message) + '</span>');
 }
 
 async function sendAudioBlobToTranscribe(ses, blob, mimeType, reqEpoch) {
@@ -5969,6 +6255,7 @@ async function sendAudioBlobToTranscribe(ses, blob, mimeType, reqEpoch) {
     if (!activeVoice || activeVoice !== ses || (ses.editEpoch || 0) !== reqEpoch) return;
     const resp = await fetch("/api/ai", {
       method: "POST",
+      signal: AbortSignal.any([ses.cloudController.signal, AbortSignal.timeout(20000)]),
       headers: {
         "Content-Type": "application/json",
         "x-shiv-client": getShivClientId(),
@@ -5978,23 +6265,36 @@ async function sendAudioBlobToTranscribe(ses, blob, mimeType, reqEpoch) {
         audioData: { base64: b64, mimeType },
       }),
     });
-    if (!resp.ok) return;
     const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || "Voice service unavailable.");
     if (!activeVoice || activeVoice !== ses || (ses.editEpoch || 0) !== reqEpoch) return;
     const txt = String(data?.text || "").trim();
-    if (!txt || txt === "." || txt === "...") return;
+    if (!txt || txt === "." || txt === "...") {
+      setVoiceStreamHint(ses.targetId, "<span>No clear speech detected. Repeat the last phrase.</span>");
+      return;
+    }
     ses.committedText = [ses.committedText, txt].filter(Boolean).join(" ").trim();
     ses.lastInterim = "";
     syncVoiceTextarea(ses);
     setVoiceStreamHint(ses.targetId, `<span class="voice-interim-chip">${escHtml(txt)}</span>`);
-  } catch {}
+  } catch (err) {
+    if (!ses.cloudController.signal.aborted)
+      voiceFailure(ses, "Dictation stopped. " + (err.message || "Please retry the last phrase."));
+  }
 }
 
 async function startMediaRecorderVoice(ses) {
   if (activeVoice !== ses || ses.phase !== "listening") return;
   stopVoiceResources(ses);
   ses.handingOff = false;
+  if (!confirm("Local speech recognition is unavailable. Send microphone audio to the cloud transcription service for this session?")) {
+    stopVoiceDictation(true);
+    return;
+  }
   ses.engine = "media-ai";
+  ses.cloudController = new AbortController();
+  ses.transcripts = Promise.resolve();
+  ses.queued = 0;
   updateVoiceHudUI(ses.targetId);
 
   if (!navigator.mediaDevices?.getUserMedia || typeof window.MediaRecorder !== "function") {
@@ -6005,7 +6305,7 @@ async function startMediaRecorderVoice(ses) {
 
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    if (activeVoice !== ses) { stream.getTracks().forEach(t => t.stop()); return; }
+    if (activeVoice !== ses || ses.phase !== "listening") { stream.getTracks().forEach(t => t.stop()); return; }
     ses.stream = stream;
     const AC = window.AudioContext || window.webkitAudioContext;
     let timeBuf = null;
@@ -6031,25 +6331,36 @@ async function startMediaRecorderVoice(ses) {
       const chunks = [];
       const rec = mimePref ? new MediaRecorder(ses.stream, { mimeType: mimePref }) : new MediaRecorder(ses.stream);
       ses.recorder = rec;
+      ses.lastSliceAt = Date.now();
+      let recorded;
+      ses.recorded = new Promise(resolve => { recorded = resolve; });
+      rec.onerror = () => { recorded(); voiceFailure(ses, "Recording interrupted. Restart dictation."); };
       const sliceStartEpoch = ses.editEpoch || 0;
       rec.ondataavailable = (ev) => {
         if (ev.data && ev.data.size > 0) chunks.push(ev.data);
       };
       rec.onstop = () => {
-        const hadSpeech = (ses.voicedFrames >= 2 || (ses.chunkMaxRms || 0) >= 0.032);
+        recorded();
+        if (activeVoice !== ses || ses.cloudController.signal.aborted) return;
+        const hadSpeech = !timeBuf || ses.voicedFrames >= 2 || (ses.chunkMaxRms || 0) >= 0.032;
         const mime = rec.mimeType || mimePref || "audio/webm";
         const blob = chunks.length ? new Blob(chunks, { type: mime }) : null;
         if (activeVoice === ses && ses.phase === "listening") {
           spawnRecorder();
         }
         if (hadSpeech && blob && blob.size > 1600 && (ses.editEpoch || 0) === sliceStartEpoch) {
-          sendAudioBlobToTranscribe(ses, blob, mime, sliceStartEpoch);
+          if (ses.queued >= 4) return voiceFailure(ses, "Transcription is falling behind. Check the last few phrases and restart.");
+          ses.queued++;
+          ses.transcripts = ses.transcripts
+            .then(() => sendAudioBlobToTranscribe(ses, blob, mime, sliceStartEpoch))
+            .finally(() => { ses.queued--; });
         }
       };
-      try { rec.start(); } catch {}
+      try { rec.start(); } catch { rec.onerror(); }
     };
 
     spawnRecorder();
+    if (activeVoice !== ses) return;
     ses.sliceTimer = setInterval(() => {
       if (ses.analyser && timeBuf) {
         ses.analyser.getByteTimeDomainData(timeBuf);
@@ -6063,15 +6374,9 @@ async function startMediaRecorderVoice(ses) {
         if (rms >= 0.022) ses.voicedFrames = (ses.voicedFrames || 0) + 1;
       }
       const elapsedChunk = Date.now() - (ses.lastSliceAt || ses.startedAt);
-      if (activeVoice === ses && ses.phase === "listening" && ses.recorder && ses.recorder.state === "recording" && elapsedChunk >= 2400) {
-        ses.lastSliceAt = Date.now();
-        if (ses.voicedFrames >= 2) {
-          try { ses.recorder.stop(); } catch {}
-        } else {
-          // Silent window: discard silent buffer silently without resetting onstop transcription
-          ses.chunkMaxRms = 0;
-          ses.voicedFrames = 0;
-        }
+      if (activeVoice === ses && ses.phase === "listening" && ses.recorder && ses.recorder.state === "recording" && elapsedChunk >= 5000) {
+        // Rotate silent clips too, so long pauses never accumulate in memory.
+        try { ses.recorder.stop(); } catch { ses.recorder.onerror(); }
       }
     }, 160);
   } catch (err) {
@@ -6085,10 +6390,6 @@ async function fallbackVoiceEngine(ses, reason) {
   ses.handingOff = true;
   if (moonshineState !== "failed") {
     await startOnDeviceMoonshineVoice(ses);
-    return;
-  }
-  if (voiceLocalOsAvailable) {
-    startLocalSapiVoice(ses);
     return;
   }
   await startMediaRecorderVoice(ses);
@@ -6274,21 +6575,6 @@ async function toggleVoiceDictation(targetId) {
   await startWebSpeechVoice(ses);
 }
 
-function switchVoiceEngineNow(targetId) {
-  if (!activeVoice || activeVoice.targetId !== targetId || activeVoice.phase !== "listening") return;
-  const ses = activeVoice;
-  if (ses.engine === "web-speech" && voiceLocalOsAvailable) {
-    ses.handingOff = true;
-    startLocalSapiVoice(ses);
-  } else if (ses.engine === "os-sapi") {
-    voiceWebSpeechBlocked = false;
-    ses.handingOff = true;
-    stopVoiceResources(ses);
-    ses.handingOff = false;
-    startWebSpeechVoice(ses);
-  }
-}
-
 // Programmatic verification hook for automated visual & sparkle testing
 window.__shivVoicePreview = function (targetId, wordsToType) {
   const textareaId = targetId === "note" ? "note-editor-textarea" : "shiv-ai-input";
@@ -6308,7 +6594,7 @@ function applyAiDrawerWidth(w) {
   const clamped = Math.max(350, Math.min(maxW, Math.round(w)));
   state.aiWidth = clamped;
   document.documentElement.style.setProperty("--ai-drawer-w", `${clamped}px`);
-  localStorage.setItem(KEY_AI_WIDTH, String(clamped));
+  writeDevice(KEY_AI_WIDTH, String(clamped));
 }
 
 function toggleAiExpand() {
@@ -6388,7 +6674,7 @@ function toggleShivAi(forceOpen) {
     }
     renderShivAiDrawer();
     drawer.classList.add("open");
-    if (typeof warmLocalSpeechWorker === "function") warmLocalSpeechWorker();
+    fetchAiCapabilities();
     setTimeout(() => document.getElementById("shiv-ai-input")?.focus(), 60);
   } else {
     if (activeVoice?.targetId === "ai") stopVoiceDictation(true);
@@ -6416,25 +6702,36 @@ function findQuestionCardById(cardId) {
   return null;
 }
 
+let capabilitiesPending = false;
+let capabilitiesExpiry = 0;
 async function fetchAiCapabilities() {
+  if (capabilitiesPending || Date.now() < capabilitiesExpiry) return;
+  capabilitiesPending = true;
   try {
-    const r = await fetch("/api/ai", { cache: "no-store" });
-    if (r.ok) {
-      const d = await r.json();
-      if (d && d.providers) {
-        state.aiProvidersReady = d.providers;
-        if (state.aiOpen) renderShivAiDrawer();
-      }
+    const r = await fetch("/api/ai", { signal: AbortSignal.timeout(6000) });
+    if (!r.ok) throw Error();
+    const d = await r.json();
+    if (!d?.providers) throw Error();
+    capabilitiesExpiry = Date.now() + 120000;
+    state.aiProvidersReady = d.providers;
+    // Keep the composer and any in-progress dictation intact.
+    for (const option of document.querySelectorAll("#shiv-ai-agent-select option")) {
+      option.textContent = (d.providers[option.value] ? "● " : "○ ") + option.textContent.slice(2);
     }
-  } catch {}
+  } catch {
+    reportIssue("ai");
+  } finally {
+    capabilitiesPending = false;
+  }
 }
 
-async function captureQuestionImageBase64(imgUrl) {
+async function captureQuestionImageBase64(imgUrl, signal) {
   if (!imgUrl) return null;
   if (state.aiImageCache[imgUrl]) return state.aiImageCache[imgUrl];
   try {
     const img = await new Promise((resolve, reject) => {
       const el = new Image();
+      signal.addEventListener("abort", () => { el.removeAttribute("src"); reject(signal.reason); }, {once:true});
       el.crossOrigin = "anonymous";
       el.onload = () => resolve(el);
       el.onerror = reject;
@@ -6453,6 +6750,8 @@ async function captureQuestionImageBase64(imgUrl) {
     const base64 = dataUrl.split(",")[1] || "";
     if (!base64) return null;
     const res = { base64, mimeType: "image/jpeg" };
+    const keys = Object.keys(state.aiImageCache);
+    if (keys.length >= 12) delete state.aiImageCache[keys[0]];
     state.aiImageCache[imgUrl] = res;
     return res;
   } catch {
@@ -6463,7 +6762,7 @@ async function captureQuestionImageBase64(imgUrl) {
 function setAiProvider(provider) {
   const prev = state.aiProvider;
   state.aiProvider = provider;
-  localStorage.setItem(KEY_AI_PROVIDER, provider);
+  writeDevice(KEY_AI_PROVIDER, provider);
   renderShivAiDrawer();
   if (provider !== prev && state.aiOpen && !state.aiBusy && state.aiMessages.length > 0 && state.aiProvidersReady[provider]) {
     let lastUserPrompt = "";
@@ -6480,15 +6779,15 @@ function setAiProvider(provider) {
   }
 }
 
-function openShivAiForQuestion(cardId, num) {
+function openShivAiForQuestion(cardId, num, paperIndex = state.activeInstanceIdx[cardId]) {
+  if (state.aiBusy) { toggleShivAi(true); return; }
   const found = findQuestionCardById(cardId);
   if (!found) { toggleShivAi(true); return; }
   const { card, subj, unitKey } = found;
   const unitMeta = (subj.units || []).find(u => u.id === unitKey);
-  const insts = card.instances || [];
-  const selMode = state.activeInstanceIdx[card.id] !== undefined ? state.activeInstanceIdx[card.id] : 0;
-  const activeInst = selMode === "all" ? insts[0] : insts[Math.min(Number(selMode) || 0, Math.max(0, insts.length - 1))];
-  const imgUrl = activeInst ? activeInst.img : "";
+  const activeInst = card.instances[paperIndex] || matchingPapers(card)[0];
+  if (!activeInst) return;
+  const {img: imgUrl, marks} = activeInst;
 
   const cleanTitle = cleanQuestionText(card.title);
   const cleanSearch = cleanQuestionText(card.searchText);
@@ -6496,35 +6795,49 @@ function openShivAiForQuestion(cardId, num) {
     cardId: card.id,
     num,
     title: cleanTitle || card.title,
-    marks: card.marks,
+    marks,
     subjectName: subj.name,
     subjectCode: subj.code,
     subjId: subj.id,
     unit: unitMeta ? `${unitMeta.short} — ${unitMeta.title}` : unitKey,
     imgUrl,
   };
-  const useSearch = cleanSearch && cleanSearch.length > cleanTitle.length + 12 && !cleanSearch.toLowerCase().startsWith(cleanTitle.toLowerCase().slice(0, 20));
+  const useSearch = card.instances.length === 1 && cleanSearch && cleanSearch.length > cleanTitle.length + 12 && !cleanSearch.toLowerCase().startsWith(cleanTitle.toLowerCase().slice(0, 20));
   const qText = useSearch ? `${cleanTitle}\n(${cleanSearch})` : cleanTitle;
-  const autoPrompt = `Write an AKTU ${card.marks}-Mark exam answer for:\n${qText}${imgUrl ? "\n(Read the exact question & code/diagram from the attached exam paper image.)" : ""}`;
-  state.aiLangMode = "english";
-  localStorage.setItem(KEY_AI_LANG, "english");
+  const autoPrompt = `Write an AKTU ${marks}-Mark exam answer for:\n${qText}${imgUrl ? "\n(Read the exact question & code/diagram from the attached exam paper image.)" : ""}`;
+
   state.aiDraft = "";
   toggleShivAi(true);
   sendShivAiMessage(autoPrompt);
 }
 
 function retryLastAiPrompt() {
-  if (state.aiBusy) return;
-  for (let i = state.aiMessages.length - 1; i >= 0; i--) {
-    if (state.aiMessages[i].role === "user") {
-      const lastPrompt = state.aiMessages[i].text;
-      if (state.aiMessages[state.aiMessages.length - 1]?.isError) {
-        state.aiMessages.pop();
-      }
-      sendShivAiMessage(lastPrompt);
-      return;
-    }
+  if (state.aiBusy || !state.aiMessages.at(-1)?.isError) return;
+  const previous = state.aiMessages.at(-2);
+  if (previous?.role !== "user") return;
+  state.aiMessages.splice(-2);
+  sendShivAiMessage(previous.rawPrompt || previous.text, {context:previous.ctxSnapshot});
+}
+
+function completedAiHistory() {
+  const history = [];
+  for (let i = 1; i < state.aiMessages.length; i++) {
+    const reply = state.aiMessages[i], question = state.aiMessages[i-1];
+    if (reply.role !== "model" || reply.isError || question.role !== "user") continue;
+    history.push({role:"user", text:question.rawPrompt || question.text}, {role:"model", text:reply.text});
   }
+  return history.slice(-6);
+}
+
+let aiRequest = null;
+function cancelAiRequest() {
+  if (!aiRequest) return;
+  aiRequest.abort();
+  aiRequest = null;
+  state.aiBusy = false;
+  const pending = state.aiMessages.pop();
+  if (!state.aiDraft) state.aiDraft = pending?.rawPrompt || "";
+  renderShivAiDrawer();
 }
 
 function clearAiContext() {
@@ -6535,7 +6848,7 @@ function clearAiContext() {
 function setAiLangMode(mode) {
   const prevMode = state.aiLangMode;
   state.aiLangMode = mode;
-  localStorage.setItem(KEY_AI_LANG, mode);
+  writeDevice(KEY_AI_LANG, mode);
   renderShivAiDrawer();
   if (mode !== prevMode && state.aiOpen && !state.aiBusy && state.aiMessages.length > 0) {
     let lastUserPrompt = "";
@@ -6557,6 +6870,8 @@ function setAiLangMode(mode) {
 }
 
 function clearShivAiChat() {
+  cancelAiRequest();
+  state.aiDraft = "";
   state.aiMessages = [];
   renderShivAiDrawer();
 }
@@ -6673,13 +6988,14 @@ function saveAiReplyToNote(idx) {
 
 async function sendShivAiMessage(customText, opts = {}) {
   if (state.aiBusy) return;
+  if (activeVoice?.targetId === "ai" && activeVoice.engine === "media-ai" && !await finishCloudDictation("ai")) return;
   if (activeVoice && activeVoice.targetId === "ai") stopVoiceDictation(true);
   const inp = document.getElementById("shiv-ai-input");
   const prompt = (customText !== undefined ? customText : (inp ? inp.value : state.aiDraft)).trim();
   if (!prompt) return;
 
   const activeSubj = state.currentSubj && DATA[state.currentSubj] ? DATA[state.currentSubj] : null;
-  const ctx = state.aiContext || (activeSubj ? {
+  const ctx = opts.context || state.aiContext || (activeSubj ? {
     subjectName: activeSubj.name,
     subjectCode: activeSubj.code,
     subjId: activeSubj.id,
@@ -6694,48 +7010,48 @@ async function sendShivAiMessage(customText, opts = {}) {
     ctxSnapshot: ctx,
   });
   state.aiDraft = "";
+  const request = aiRequest = new AbortController();
+  const {signal} = request;
+  const {aiLangMode, aiProvider} = state;
+  const timer = setTimeout(() => request.abort(), 30000);
   state.aiBusy = true;
   state.aiScrollTarget = "bottom";
   renderShivAiDrawer();
 
   try {
-    const imageData = ctx && ctx.imgUrl ? await captureQuestionImageBase64(ctx.imgUrl) : null;
+    const imageData = ctx.imgUrl ? await captureQuestionImageBase64(ctx.imgUrl, signal) : null;
+    signal.throwIfAborted();
     const resp = await fetch("/api/ai", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-shiv-client": getShivClientId(),
-      },
-      body: JSON.stringify({
-        provider: state.aiProvider,
-        prompt,
-        langMode: state.aiLangMode,
-        context: ctx,
-        imageData,
-        history: state.aiMessages.slice(0, -1).map(m => ({ role: m.role, text: m.text })),
-      }),
+      method: "POST", signal,
+      headers: {"Content-Type":"application/json", "x-shiv-client":getShivClientId()},
+      body: JSON.stringify({provider:aiProvider, prompt, langMode:aiLangMode,
+        context:ctx, imageData, history:completedAiHistory()}),
     });
     const data = await resp.json();
-    if (!resp.ok) {
-      throw new Error(data?.error || `HTTP ${resp.status}`);
-    }
+    if (request !== aiRequest) return;
     if (typeof data.remaining === "number") state.aiRemaining = data.remaining;
+    if (!resp.ok || !data.reply?.trim()) throw new Error(data.error || "No answer received. Please retry.");
     state.aiMessages.push({
       role: "model",
-      text: data.reply,
-      langMode: state.aiLangMode,
-      provider: data.provider || state.aiProvider,
+      text: ctx.imgUrl && !data.usedVision ? "Text-only answer. The paper image was not read.\n\n" + data.reply : data.reply,
+      langMode: aiLangMode,
+      provider: data.provider || aiProvider,
       modelUsed: data.model || "",
       usedVision: !!data.usedVision,
       ctxSnapshot: ctx,
     });
   } catch (err) {
+    if (request !== aiRequest) return;
+    reportIssue("ai");
     state.aiMessages.push({
       role: "model",
-      text: `⚠ **Shiv AI Notice:** ${err?.message || "Could not reach AI service."}`,
+      text: `⚠ **Shiv AI Notice:** ${signal.aborted ? "Request timed out. Please retry." : err?.message || "Could not reach AI service."}`,
       isError: true,
     });
   } finally {
+    clearTimeout(timer);
+    if (request !== aiRequest) return;
+    aiRequest = null;
     state.aiBusy = false;
     state.aiScrollTarget = "last-bot";
     renderShivAiDrawer();
@@ -6773,7 +7089,7 @@ function renderShivAiDrawer() {
           </div>
         ` : `
           <div class="ai-msg-actions">
-            <button type="button" class="mini-btn" onclick="retryLastAiPrompt()">↻ Retry</button>
+            <button type="button" class="mini-btn" ${isLatestBot ? "" : "hidden"} onclick="retryLastAiPrompt()">↻ Retry</button>
           </div>
         `}
       </div>
@@ -6804,8 +7120,8 @@ function renderShivAiDrawer() {
 
   const isExpanded = state.aiWidth > 480;
   const sendBtn = `
-    <button type="button" class="btn-box btn-accent shiv-ai-send-btn" id="shiv-ai-send-btn" onclick="sendShivAiMessage()" ${state.aiBusy ? "disabled" : ""}>
-      ${state.aiBusy ? "…" : "Ask →"}
+    <button type="button" class="btn-box btn-accent shiv-ai-send-btn" id="shiv-ai-send-btn" onclick="${state.aiBusy ? 'cancelAiRequest()' : 'sendShivAiMessage()'}">
+      ${state.aiBusy ? "Cancel" : "Ask →"}
     </button>
   `;
 
@@ -6866,13 +7182,26 @@ function renderShivAiDrawer() {
   applyAiScroll(prevTop);
 }
 
+const dismissDialog = {
+  "note-modal": closeNoteModal, "notebook-modal": closeNotebookModal,
+  "account-modal": closeAccountModal, "lightbox-modal": closeLightbox,
+  "status-modal": () => hideDialog("status-modal"),
+  "dl-modal": cancelDownload
+};
+for (const modal of document.querySelectorAll("dialog.modal-backdrop")) {
+  modal.addEventListener("cancel", event => {
+    event.preventDefault();
+    dismissDialog[modal.id]();
+  });
+}
+
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") {
-    closeLightbox();
-    closeAccountModal();
-    closeNoteModal();
-    closeNotebookModal();
-    if (state.aiOpen) toggleShivAi(false);
+  if (e.key === "Escape" && !document.querySelector("dialog[open]") && state.aiOpen) {
+    toggleShivAi(false);
+  }
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches('[role="button"][tabindex="0"]')) {
+    e.preventDefault();
+    e.target.click();
   }
 });
 
@@ -6894,7 +7223,8 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
-window.addEventListener("beforeunload", () => {
+window.addEventListener("beforeunload", event => {
+  if (noteHasChanges() || pendingDevice.size) { event.preventDefault(); event.returnValue = ""; }
   if (syncTimer && state.user && supabaseClient) {
     clearTimeout(syncTimer);
     syncTimer = null;
@@ -6902,29 +7232,82 @@ window.addEventListener("beforeunload", () => {
   }
 });
 
+function setRoute(route, replace = false) {
+  if (location.hash === "#" + route) return;
+  history[replace ? "replaceState" : "pushState"]({}, "", "#" + route);
+}
+
+function readRoute() {
+  const hash = location.hash.slice(1);
+  const [id, tab, ...extra] = hash.split("/");
+  const subject = SUBJECT_ORDER.includes(id) ? DATA[id] : null;
+  state.searchQuery = "";
+  state.marksFilter = state.statusFilter = "all";
+  state.currentSubj = subject ? id : null;
+  state.activeTab = "syllabus";
+  setSubjectBodyTheme(subject?.themeClass || null);
+  if (subject) {
+    state.viewMode = "subject";
+    if (!extra.length && subject.units.some(u => u.id === tab && (tab !== "bonus" || u.count))) {
+      state.activeTab = tab;
+    }
+    setRoute(id + "/" + state.activeTab, true);
+  } else if (!state.user && (hash === "auth" || (!hash && !readDevice(KEY_AUTH_SKIPPED)))) {
+    state.viewMode = "auth";
+  } else {
+    state.viewMode = "hub";
+    // Leave OAuth callback fragments for Supabase to consume.
+    if (hash && !hash.includes("=")) setRoute("subjects", true);
+  }
+}
+
+window.addEventListener("hashchange", () => {
+  clearTimeout(viewTransitionTimer);
+  if (!noteHasChanges()) {
+    for (const modal of [...document.querySelectorAll("dialog[open]")].reverse()) dismissDialog[modal.id]();
+  }
+  document.querySelectorAll(".view-leave").forEach(el => el.classList.remove("view-leave"));
+  readRoute();
+  renderCurrentView();
+});
+
+document.addEventListener("error", event => {
+  const img = event.target;
+  if (!(img instanceof HTMLImageElement) || !img.matches(".q-paper-frame img, #lightbox-img") || !img.getAttribute("src")) return;
+  reportIssue("image");
+  if (img.nextElementSibling?.classList.contains("image-retry")) return;
+  const retry = document.createElement("button");
+  retry.className = "btn-box image-retry";
+  retry.textContent = "Image unavailable · Retry";
+  retry.onclick = () => {
+    retry.remove();
+    img.hidden = false;
+    img.style.display = "";
+    img.src = img.src;
+  };
+  img.style.display = "none";
+  img.after(retry);
+}, true);
+
 function initApp() {
+  statusReady = true;
+  if (!navigator.onLine) reportIssue("offline");
+  if (typeof ProgressSync === "undefined" || !SUBJECT_ORDER.every(id => DATA[id]?.unitMap && DATA[id]?.units)) {
+    startupFailed = true;
+    reportIssue("startup");
+    document.getElementById("recovery-banner").insertAdjacentHTML("beforeend",
+      '<button class="btn-box" onclick="location.reload()">Reload study files</button>');
+    return;
+  }
+  updateStatus();
   applyTheme(state.theme, true);
   updateGlobalNavProgress();
   updateAuthHeaderUI();
   state.animateRoute = "view";
-  const h = (window.location.hash || "").replace(/^#/, "");
-  if (h) {
-    const [sub, tab] = h.split("/");
-    if (DATA[sub]) {
-      state.viewMode = "subject";
-      state.currentSubj = sub;
-      state.activeTab = tab || "syllabus";
-      setSubjectBodyTheme(DATA[sub].themeClass);
-    }
-  } else if (!localStorage.getItem(KEY_AUTH_SKIPPED)) {
-    state.viewMode = "auth";
-  } else {
-    state.viewMode = "hub";
-  }
+  readRoute();
   renderCurrentView();
   initAuthBackend();
-  fetchAiCapabilities();
-  probeLocalOsVoice();
+
 }
 if (document.readyState === "loading") {
   window.addEventListener("DOMContentLoaded", initApp);
