@@ -284,8 +284,8 @@ module.exports = async (req, res) => {
         const form = new FormData();
         form.append("file", new Blob([buf], { type: audio.mimeType }), `clip.${ext}`);
         form.append("model", "whisper-large-v3-turbo");
-        form.append("response_format", "json");
-        form.append("prompt", "B.Tech CS study notes: COA pipelining DBMS normalization SQL algorithms Python statistics AKTU.");
+        form.append("response_format", "verbose_json");
+        form.append("temperature", "0");
         const gr = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
           method: "POST",
           headers: { "Authorization": `Bearer ${groqKey}` },
@@ -293,8 +293,27 @@ module.exports = async (req, res) => {
           body: form,
         });
         const gData = await gr.json();
-        if (gr.ok && typeof gData?.text === "string") {
-          return res.status(200).json({ text: gData.text.trim(), provider: "groq-whisper", model: "whisper-large-v3-turbo", remaining: rl.remaining });
+        if (gr.ok) {
+          const segs = Array.isArray(gData?.segments) ? gData.segments : [];
+          let cleanTxt = "";
+          if (segs.length > 0) {
+            cleanTxt = segs
+              .filter(seg =>
+                (typeof seg.no_speech_prob !== "number" || seg.no_speech_prob <= 0.55) &&
+                (typeof seg.avg_logprob !== "number" || seg.avg_logprob >= -1.15) &&
+                (typeof seg.compression_ratio !== "number" || seg.compression_ratio <= 2.4)
+              )
+              .map(seg => String(seg.text || "").trim())
+              .filter(Boolean)
+              .join(" ")
+              .trim();
+          } else {
+            cleanTxt = String(gData?.text || "").trim();
+          }
+          const lower = cleanTxt.toLowerCase().replace(/[^a-z0-9\s]/g, "").trim();
+          const phantomSet = new Set(["thank you", "thanks for watching", "thank you for watching", "bye", "you", "subtitles by", "amaraorg", "btech cs study notes", "b tech cs study notes"]);
+          if (phantomSet.has(lower)) cleanTxt = "";
+          return res.status(200).json({ text: cleanTxt, provider: "groq-whisper", model: "whisper-large-v3-turbo", remaining: rl.remaining });
         }
         tErr = gData?.error?.message || `Groq Whisper HTTP ${gr.status}`;
       } catch (err) {
@@ -307,9 +326,9 @@ module.exports = async (req, res) => {
       try {
         const gemRes = await callGemini({
           apiKey: geminiKey,
-          systemText: "You are an exact speech transcriber. Output only the spoken words accurately in plain text (English/Hinglish as spoken). Do not answer questions, summarize, or add extra quotes. If silent or unintelligible, return an empty string.",
+          systemText: "You are a strict speech transcriber. Output ONLY clearly audible human speech verbatim as plain text. If there is only silence, breathing, fan/background noise, or unintelligible sound, output strictly an empty string.",
           history: [],
-          prompt: "Transcribe this student's spoken study note or question verbatim:",
+          prompt: "Transcribe clearly spoken words only (empty string if silent):",
           imageData: { base64: audio.base64, mimeType: audio.mimeType },
           maxTokens: 320,
         });

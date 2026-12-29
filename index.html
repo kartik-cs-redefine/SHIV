@@ -4883,7 +4883,7 @@ function renderNoteModalBody() {
       placeholder: "Type or click the mic to dictate formulas, key points, or exam tricks...",
       value: ed.text,
       hint: "Click mic to dictate directly into your note",
-      onInput: "if(state.noteEditor)state.noteEditor.text=this.value;updateNoteCharCount();",
+      onInput: "handleVoiceManualInput('note', this);",
       onKeyDown: "if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();saveCurrentNote();}if(event.altKey&&event.key.toLowerCase()==='m'){event.preventDefault();toggleVoiceDictation('note');}"
     })}
 
@@ -5226,16 +5226,8 @@ function mountVoiceCanvas(id, textareaId) {
     if (isLive && activeVoice.analyser && activeVoice.freqBuf) {
       activeVoice.analyser.getByteFrequencyData(activeVoice.freqBuf);
       let sum = 0;
-      let peak = 0;
-      for (let i = 0; i < activeVoice.freqBuf.length; i++) {
-        sum += activeVoice.freqBuf[i];
-        if (activeVoice.freqBuf[i] > peak) peak = activeVoice.freqBuf[i];
-      }
-      const norm = sum / (activeVoice.freqBuf.length * 95);
-      audioBoost = Math.min(1, norm);
-      if (peak / 255 > (activeVoice.chunkMaxRms || 0)) {
-        activeVoice.chunkMaxRms = peak / 255;
-      }
+      for (let i = 0; i < activeVoice.freqBuf.length; i++) sum += activeVoice.freqBuf[i];
+      audioBoost = Math.min(1, sum / (activeVoice.freqBuf.length * 95));
     } else if (isLive && typeof activeVoice.osLevel === "number" && activeVoice.osLevel > 0) {
       audioBoost = Math.min(1, activeVoice.osLevel);
     } else if (isLive && activeVoice.speechPulseUntil && Date.now() < activeVoice.speechPulseUntil) {
@@ -5365,6 +5357,27 @@ function setVoiceStreamHint(id, html) {
   if (stEl) stEl.innerHTML = html;
 }
 
+function handleVoiceManualInput(id, ta) {
+  const val = ta ? ta.value : "";
+  if (id === "note") {
+    if (state.noteEditor) state.noteEditor.text = val;
+    updateNoteCharCount();
+  } else if (id === "ai") {
+    state.aiDraft = val;
+  }
+  if (activeVoice && activeVoice.targetId === id && !activeVoice.writing) {
+    activeVoice.baseValue = val;
+    activeVoice.committedText = "";
+    activeVoice.lastInterim = "";
+    activeVoice.lastLiveJoined = "";
+    activeVoice.editEpoch = (activeVoice.editEpoch || 0) + 1;
+    activeVoice.minResultIdx = activeVoice.lastResultsLen || 0;
+    setVoiceStreamHint(id, val.trim()
+      ? `<span style="color:var(--accent);font-weight:600;">Updated — continue speaking…</span>`
+      : `<span style="color:var(--accent);font-weight:600;">Cleared — ready for new voice input…</span>`);
+  }
+}
+
 function syncVoiceTextarea(ses) {
   const ta = document.getElementById(ses.textareaId);
   if (!ta) return;
@@ -5373,20 +5386,29 @@ function syncVoiceTextarea(ses) {
     .join(" ")
     .replace(/\s+/g, " ")
     .trim();
-  const nextVal = ses.baseValue
-    ? (liveJoined ? `${ses.baseValue}${/\n$/.test(ses.baseValue) ? "" : " "}${liveJoined}` : ses.baseValue)
+  const baseTrimmed = (ses.baseValue || "").replace(/[ \t]+$/, "");
+  const sep = baseTrimmed
+    ? (/\n$/.test(ses.baseValue || "") ? "" : " ")
+    : "";
+  const nextVal = baseTrimmed
+    ? (liveJoined ? `${baseTrimmed}${sep}${liveJoined}` : ses.baseValue)
     : liveJoined;
 
   const prevLen = ta.value.length;
   if (nextVal !== ta.value) {
-    ta.value = nextVal;
-    ta.scrollTop = ta.scrollHeight;
-    try { ta.setSelectionRange(nextVal.length, nextVal.length); } catch {}
-    if (ses.targetId === "note" && state.noteEditor) {
-      state.noteEditor.text = nextVal;
-      updateNoteCharCount();
-    } else if (ses.targetId === "ai") {
-      state.aiDraft = nextVal;
+    ses.writing = true;
+    try {
+      ta.value = nextVal;
+      ta.scrollTop = ta.scrollHeight;
+      try { ta.setSelectionRange(nextVal.length, nextVal.length); } catch {}
+      if (ses.targetId === "note" && state.noteEditor) {
+        state.noteEditor.text = nextVal;
+        updateNoteCharCount();
+      } else if (ses.targetId === "ai") {
+        state.aiDraft = nextVal;
+      }
+    } finally {
+      ses.writing = false;
     }
     const delta = nextVal.length - prevLen;
     if (delta > 0 || (liveJoined && liveJoined !== ses.lastLiveJoined)) {
@@ -5535,8 +5557,9 @@ function startLocalSapiVoice(ses) {
   };
 }
 
-async function sendAudioBlobToTranscribe(ses, blob, mimeType) {
-  if (!blob || blob.size < 600) return;
+async function sendAudioBlobToTranscribe(ses, blob, mimeType, reqEpoch) {
+  if (!blob || blob.size < 1600) return;
+  if (!activeVoice || activeVoice !== ses || (ses.editEpoch || 0) !== reqEpoch) return;
   try {
     const reader = new FileReader();
     const b64 = await new Promise((resolve, reject) => {
@@ -5545,6 +5568,7 @@ async function sendAudioBlobToTranscribe(ses, blob, mimeType) {
       reader.readAsDataURL(blob);
     });
     if (!b64) return;
+    if (!activeVoice || activeVoice !== ses || (ses.editEpoch || 0) !== reqEpoch) return;
     const resp = await fetch("/api/ai", {
       method: "POST",
       headers: {
@@ -5558,6 +5582,7 @@ async function sendAudioBlobToTranscribe(ses, blob, mimeType) {
     });
     if (!resp.ok) return;
     const data = await resp.json();
+    if (!activeVoice || activeVoice !== ses || (ses.editEpoch || 0) !== reqEpoch) return;
     const txt = String(data?.text || "").trim();
     if (!txt || txt === "." || txt === "...") return;
     ses.committedText = [ses.committedText, txt].filter(Boolean).join(" ").trim();
@@ -5585,39 +5610,42 @@ async function startMediaRecorderVoice(ses) {
     if (activeVoice !== ses) { stream.getTracks().forEach(t => t.stop()); return; }
     ses.stream = stream;
     const AC = window.AudioContext || window.webkitAudioContext;
+    let timeBuf = null;
     if (AC) {
       ses.audioCtx = new AC();
       const src = ses.audioCtx.createMediaStreamSource(stream);
       ses.analyser = ses.audioCtx.createAnalyser();
-      ses.analyser.fftSize = 64;
+      ses.analyser.fftSize = 256;
       src.connect(ses.analyser);
       ses.freqBuf = new Uint8Array(ses.analyser.frequencyBinCount);
+      timeBuf = new Uint8Array(ses.analyser.fftSize);
     }
 
     const mimePref = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"]
       .find(m => MediaRecorder.isTypeSupported(m)) || "";
 
-    setVoiceStreamHint(ses.targetId, `<span class="voice-interim-chip">Listening… streaming voice live</span>`);
+    setVoiceStreamHint(ses.targetId, `<span class="voice-interim-chip">Mic ready — start speaking…</span>`);
 
     const spawnRecorder = () => {
       if (activeVoice !== ses || !ses.stream) return;
       ses.chunkMaxRms = 0;
+      ses.voicedFrames = 0;
       const chunks = [];
       const rec = mimePref ? new MediaRecorder(ses.stream, { mimeType: mimePref }) : new MediaRecorder(ses.stream);
       ses.recorder = rec;
+      const sliceStartEpoch = ses.editEpoch || 0;
       rec.ondataavailable = (ev) => {
         if (ev.data && ev.data.size > 0) chunks.push(ev.data);
       };
       rec.onstop = () => {
-        const isClosing = ses.phase !== "listening";
-        const hadSpeech = isClosing || (ses.chunkMaxRms || 0) > 0.008;
+        const hadSpeech = (ses.voicedFrames >= 2 || (ses.chunkMaxRms || 0) >= 0.032);
         const mime = rec.mimeType || mimePref || "audio/webm";
         const blob = chunks.length ? new Blob(chunks, { type: mime }) : null;
         if (activeVoice === ses && ses.phase === "listening") {
           spawnRecorder();
         }
-        if (hadSpeech && blob && blob.size > 800) {
-          sendAudioBlobToTranscribe(ses, blob, mime);
+        if (hadSpeech && blob && blob.size > 1600 && (ses.editEpoch || 0) === sliceStartEpoch) {
+          sendAudioBlobToTranscribe(ses, blob, mime, sliceStartEpoch);
         }
       };
       try { rec.start(); } catch {}
@@ -5625,20 +5653,29 @@ async function startMediaRecorderVoice(ses) {
 
     spawnRecorder();
     ses.sliceTimer = setInterval(() => {
-      if (ses.analyser && ses.freqBuf) {
-        ses.analyser.getByteFrequencyData(ses.freqBuf);
-        let peak = 0;
-        for (let i = 0; i < ses.freqBuf.length; i++) if (ses.freqBuf[i] > peak) peak = ses.freqBuf[i];
-        if (peak / 255 > (ses.chunkMaxRms || 0)) ses.chunkMaxRms = peak / 255;
+      if (ses.analyser && timeBuf) {
+        ses.analyser.getByteTimeDomainData(timeBuf);
+        let sq = 0;
+        for (let i = 0; i < timeBuf.length; i++) {
+          const v = (timeBuf[i] - 128) / 128;
+          sq += v * v;
+        }
+        const rms = Math.sqrt(sq / timeBuf.length);
+        if (rms > (ses.chunkMaxRms || 0)) ses.chunkMaxRms = rms;
+        if (rms >= 0.022) ses.voicedFrames = (ses.voicedFrames || 0) + 1;
       }
       const elapsedChunk = Date.now() - (ses.lastSliceAt || ses.startedAt);
-      if (activeVoice === ses && ses.phase === "listening" && ses.recorder && ses.recorder.state === "recording" && elapsedChunk >= 2300) {
+      if (activeVoice === ses && ses.phase === "listening" && ses.recorder && ses.recorder.state === "recording" && elapsedChunk >= 2400) {
         ses.lastSliceAt = Date.now();
-        if ((ses.chunkMaxRms || 0) > 0.008) {
+        if (ses.voicedFrames >= 2) {
           try { ses.recorder.stop(); } catch {}
+        } else {
+          // Silent window: discard silent buffer silently without resetting onstop transcription
+          ses.chunkMaxRms = 0;
+          ses.voicedFrames = 0;
         }
       }
-    }, 180);
+    }, 160);
   } catch (err) {
     stopVoiceDictation(true);
     setVoiceStreamHint(ses.targetId, `<span style="color:var(--hl-ink);font-weight:600;">Microphone permission denied — enable mic in browser settings.</span>`);
@@ -5709,9 +5746,12 @@ async function startWebSpeechVoice(ses) {
 
   rec.onresult = (ev) => {
     if (activeVoice !== ses) return;
+    ses.lastResultsLen = ev.results.length;
+    const minIdx = ses.minResultIdx || 0;
+    const startIdx = Math.max(ev.resultIndex, minIdx);
     let finalChunk = "";
     let interimChunk = "";
-    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+    for (let i = startIdx; i < ev.results.length; i++) {
       const res = ev.results[i];
       const txt = (res[0]?.transcript || "").trim();
       if (!txt) continue;
@@ -5720,6 +5760,7 @@ async function startWebSpeechVoice(ses) {
     }
     if (finalChunk) {
       ses.committedText = [ses.committedText, finalChunk].filter(Boolean).join(" ").trim();
+      ses.minResultIdx = Math.max(minIdx, ev.results.length);
     }
     ses.lastInterim = interimChunk;
     syncVoiceTextarea(ses);
@@ -5808,6 +5849,11 @@ async function toggleVoiceDictation(targetId) {
     speechPulseUntil: 0,
     osLevel: 0,
     chunkMaxRms: 0,
+    voicedFrames: 0,
+    editEpoch: 0,
+    minResultIdx: 0,
+    lastResultsLen: 0,
+    writing: false,
   };
   activeVoice = ses;
   updateVoiceHudUI(targetId);
@@ -6398,7 +6444,7 @@ function renderShivAiDrawer() {
           placeholder: "Ask any Sem 4 topic, formula, or question…",
           value: state.aiDraft,
           hint: "Tap mic to ask with voice",
-          onInput: "state.aiDraft=this.value",
+          onInput: "handleVoiceManualInput('ai', this);",
           onKeyDown: "if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendShivAiMessage();}if(event.altKey&&event.key.toLowerCase()==='m'){event.preventDefault();toggleVoiceDictation('ai');}",
           sendBtnHtml: sendBtn
         })}
