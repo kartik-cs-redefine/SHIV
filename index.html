@@ -4742,6 +4742,7 @@ function openNoteModal(noteKey, scopeLabel, targetTitle, subjId) {
   };
   renderNoteModalBody();
   document.getElementById("note-modal").classList.add("open");
+  if (typeof warmLocalSpeechWorker === "function") warmLocalSpeechWorker();
   setTimeout(() => {
     const ta = document.getElementById("note-editor-textarea");
     if (ta) {
@@ -4882,7 +4883,7 @@ function renderNoteModalBody() {
       cls: "note-textarea",
       placeholder: "Type or click the mic to dictate formulas, key points, or exam tricks...",
       value: ed.text,
-      hint: "Click mic to dictate directly into your note",
+      hint: "Tap mic to dictate",
       onInput: "handleVoiceManualInput('note', this);",
       onKeyDown: "if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();saveCurrentNote();}if(event.altKey&&event.key.toLowerCase()==='m'){event.preventDefault();toggleVoiceDictation('note');}"
     })}
@@ -5036,10 +5037,10 @@ function renderVoiceComposerHtml({ id, textareaId, cls, placeholder, value, hint
       <canvas class="voice-sparkle-canvas" id="voice-canvas-${id}" aria-hidden="true"></canvas>
       <div class="voice-mound-bar">
         <div class="voice-live-stream" id="voice-stream-${id}" aria-live="polite">
-          <span>${isThisLive && activeVoice.lastInterim ? `<span class="voice-interim-chip">${escHtml(activeVoice.lastInterim)}</span>` : escHtml(hint || "Click mic to speak")}</span>
+          <span>${isThisLive && activeVoice.lastInterim ? `<span class="voice-interim-chip">${escHtml(activeVoice.lastInterim)}</span>` : escHtml(hint || "Tap mic to dictate")}</span>
         </div>
         <div class="voice-hud-controls">
-          <div class="voice-status-pill ${isLive ? "is-visible" : ""}" id="voice-pill-${id}" onclick="switchVoiceEngineNow('${id}')" title="${voiceLocalOsAvailable ? 'Click to switch between Browser Mic and Windows OS Mic' : 'Live dictation status'}" style="${voiceLocalOsAvailable ? 'cursor:pointer;' : ''}">
+          <div class="voice-status-pill ${isLive ? "is-visible" : ""}" id="voice-pill-${id}" title="Dictation status">
             <span class="voice-status-dot"></span>
             <span id="voice-timer-${id}">${timerStr}</span>
           </div>
@@ -5093,11 +5094,13 @@ function updateVoiceHudUI(id) {
     else {
       const s = Math.floor((Date.now() - activeVoice.startedAt) / 1000);
       const tStr = `0:${String(Math.min(59, s)).padStart(2, "0")}`;
-      const engTag = activeVoice.engine === "os-sapi"
-        ? "OS Mic"
-        : activeVoice.engine === "media-ai"
-          ? "Smart Mic"
-          : "Live";
+      const engTag = activeVoice.engine === "moonshine"
+        ? "On-Device"
+        : activeVoice.engine === "os-sapi"
+          ? "OS Mic"
+          : activeVoice.engine === "media-ai"
+            ? "Smart Mic"
+            : "Live";
       timer.textContent = `${tStr} · ${engTag}`;
     }
   }
@@ -5370,6 +5373,13 @@ function handleVoiceManualInput(id, ta) {
     activeVoice.committedText = "";
     activeVoice.lastInterim = "";
     activeVoice.lastLiveJoined = "";
+    activeVoice.utteranceChunks = [];
+    activeVoice.utteranceLen = 0;
+    activeVoice.preRollChunks = [];
+    activeVoice.preRollLen = 0;
+    activeVoice.pendingWarmSnaps = [];
+    activeVoice.speechActive = false;
+    activeVoice.voicedFrames = 0;
     activeVoice.editEpoch = (activeVoice.editEpoch || 0) + 1;
     activeVoice.minResultIdx = activeVoice.lastResultsLen || 0;
     setVoiceStreamHint(id, val.trim()
@@ -5438,6 +5448,155 @@ function insertDictatedChunk(id, textareaId, chunk) {
   emitSparklesToCaret(id, clean.length);
 }
 
+let moonshineWorker = null;
+let moonshineState = "idle"; // "idle" | "loading" | "ready" | "failed"
+let moonshineProgress = 0;
+let moonshineReqSeq = 1;
+const moonshinePending = new Map();
+let moonshineInitWaiters = [];
+
+function getDefaultVoiceHint(id) {
+  return id === "ai" ? "Tap mic to speak" : "Tap mic to dictate";
+}
+
+function warmLocalSpeechWorker() {
+  if (moonshineState === "ready") return Promise.resolve(true);
+  if (moonshineState === "failed") return Promise.resolve(false);
+  if (moonshineWorker && moonshineState === "loading") {
+    return new Promise(res => moonshineInitWaiters.push(res));
+  }
+  moonshineState = "loading";
+  const workerSrc = `
+    import { pipeline, env } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0/+esm";
+    env.allowLocalModels = false;
+    let asrPromise = null;
+    const dlMap = new Map();
+    let dlDoneSent = false;
+    async function loadAsr() {
+      if (!asrPromise) {
+        asrPromise = pipeline("automatic-speech-recognition", "onnx-community/moonshine-tiny-ONNX", {
+          dtype: "q8",
+          progress_callback: (p) => {
+            if (!p) return;
+            if (p.status === "progress" && p.file && typeof p.loaded === "number" && typeof p.total === "number" && p.total > 0) {
+              dlMap.set(p.file, { loaded: p.loaded, total: p.total });
+              let loaded = 0, total = 0;
+              for (const v of dlMap.values()) { loaded += v.loaded; total += v.total; }
+              const pct = total > 0 ? Math.min(99, Math.round((loaded / total) * 100)) : Math.round(p.progress || 0);
+              self.postMessage({ type: "progress", progress: pct });
+              if (loaded >= total && !dlDoneSent && dlMap.size >= 2) {
+                dlDoneSent = true;
+                self.postMessage({ type: "status", stage: "compiling" });
+              }
+            }
+          }
+        });
+      }
+      return asrPromise;
+    }
+    self.onmessage = async (ev) => {
+      const { type, reqId, audioBuffer } = ev.data || {};
+      if (type === "init") {
+        try { await loadAsr(); self.postMessage({ type: "ready" }); }
+        catch (e) { self.postMessage({ type: "init-error", message: String(e) }); }
+      } else if (type === "transcribe") {
+        try {
+          const asr = await loadAsr();
+          const f32 = new Float32Array(audioBuffer);
+          const out = await asr(f32);
+          self.postMessage({ type: "result", reqId, text: (out && out.text ? out.text : "").trim() });
+        } catch (e) {
+          self.postMessage({ type: "error", reqId, message: String(e) });
+        }
+      }
+    };
+  `;
+  try {
+    const blobUrl = URL.createObjectURL(new Blob([workerSrc], { type: "text/javascript" }));
+    moonshineWorker = new Worker(blobUrl, { type: "module" });
+  } catch {
+    moonshineState = "failed";
+    return Promise.resolve(false);
+  }
+
+  return new Promise(resolve => {
+    moonshineInitWaiters.push(resolve);
+    moonshineWorker.onmessage = (ev) => {
+      const m = ev.data || {};
+      if (m.type === "progress") {
+        moonshineProgress = m.progress || 0;
+        if (activeVoice && activeVoice.engine === "moonshine" && activeVoice.phase === "listening" && !activeVoice.speechActive) {
+          setVoiceStreamHint(activeVoice.targetId, `<span class="voice-interim-chip">Preparing local voice model (${moonshineProgress}%, saved on device)…</span>`);
+        }
+      } else if (m.type === "status" && m.stage === "compiling") {
+        moonshineProgress = 99;
+        if (activeVoice && activeVoice.engine === "moonshine" && activeVoice.phase === "listening" && !activeVoice.speechActive) {
+          setVoiceStreamHint(activeVoice.targetId, `<span class="voice-interim-chip">Initializing on-device speech runtime…</span>`);
+        }
+      } else if (m.type === "ready") {
+        moonshineState = "ready";
+        moonshineProgress = 100;
+        if (activeVoice && activeVoice.engine === "moonshine" && activeVoice.phase === "listening") {
+          setVoiceStreamHint(activeVoice.targetId, `<span class="voice-interim-chip">On-device voice ready — speak naturally</span>`);
+        }
+        moonshineInitWaiters.splice(0).forEach(fn => fn(true));
+      } else if (m.type === "init-error") {
+        moonshineState = "failed";
+        moonshineInitWaiters.splice(0).forEach(fn => fn(false));
+      } else if (m.type === "result") {
+        const cb = moonshinePending.get(m.reqId);
+        if (cb) { moonshinePending.delete(m.reqId); cb.resolve(m.text || ""); }
+      } else if (m.type === "error") {
+        const cb = moonshinePending.get(m.reqId);
+        if (cb) { moonshinePending.delete(m.reqId); cb.reject(new Error(m.message || "Decode error")); }
+      }
+    };
+    moonshineWorker.onerror = () => {
+      if (moonshineState === "loading") {
+        moonshineState = "failed";
+        moonshineInitWaiters.splice(0).forEach(fn => fn(false));
+      }
+    };
+    moonshineWorker.postMessage({ type: "init" });
+  });
+}
+
+function runMoonshineWorkerDecode(float16k) {
+  if (!moonshineWorker || moonshineState !== "ready") return Promise.reject(new Error("Worker not ready"));
+  const reqId = moonshineReqSeq++;
+  const copy = new Float32Array(float16k);
+  return new Promise((resolve, reject) => {
+    moonshinePending.set(reqId, { resolve, reject });
+    moonshineWorker.postMessage({ type: "transcribe", reqId, audioBuffer: copy.buffer }, [copy.buffer]);
+  });
+}
+
+function resampleTo16k(input, srcRate) {
+  if (srcRate === 16000) return new Float32Array(input);
+  const ratio = srcRate / 16000;
+  const outLen = Math.max(1, Math.round(input.length / ratio));
+  const out = new Float32Array(outLen);
+  for (let i = 0; i < outLen; i++) {
+    const pos = i * ratio;
+    const idx = Math.floor(pos);
+    const frac = pos - idx;
+    const s0 = input[idx] || 0;
+    const s1 = input[Math.min(input.length - 1, idx + 1)] || s0;
+    out[i] = s0 + (s1 - s0) * frac;
+  }
+  return out;
+}
+
+function concatFloatChunks(chunks, totalLen) {
+  const out = new Float32Array(totalLen);
+  let off = 0;
+  for (const c of chunks) {
+    out.set(c, off);
+    off += c.length;
+  }
+  return out;
+}
+
 function stopVoiceResources(ses) {
   if (!ses) return;
   ses.handingOff = true;
@@ -5460,6 +5619,14 @@ function stopVoiceResources(ses) {
     try { ses.recorder.stop(); } catch {}
   }
   ses.recorder = null;
+  if (ses.proc) {
+    try { ses.proc.onaudioprocess = null; ses.proc.disconnect(); } catch {}
+    ses.proc = null;
+  }
+  if (ses.muteGain) {
+    try { ses.muteGain.disconnect(); } catch {}
+    ses.muteGain = null;
+  }
   if (ses.stream) {
     try { ses.stream.getTracks().forEach(tr => tr.stop()); } catch {}
     ses.stream = null;
@@ -5470,17 +5637,66 @@ function stopVoiceResources(ses) {
   }
 }
 
-function stopVoiceDictation(immediate = false) {
+function isNoisyAsrLoop(txt) {
+  const s = String(txt || "").replace(/\s+/g, " ").trim();
+  if (!s) return true;
+  if (/^([a-z0-9]{1,10}[,.;!?\s]+)\1{2,}$/i.test(s + " ")) return true;
+  const words = s.toLowerCase().replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(Boolean);
+  if (words.length >= 3 && new Set(words).size === 1) return true;
+  return false;
+}
+
+function pcmHasSpeechEnergy(pcm) {
+  if (!pcm || pcm.length < 6400) return false;
+  let sq = 0;
+  for (let i = 0; i < pcm.length; i += 4) sq += pcm[i] * pcm[i];
+  const rms = Math.sqrt(sq / Math.max(1, Math.ceil(pcm.length / 4)));
+  return rms >= 0.011;
+}
+
+async function stopVoiceDictation(immediate = false) {
   const ses = activeVoice;
   if (!ses) return;
   const targetId = ses.targetId;
   ses.phase = immediate ? "idle" : "thinking";
+
+  // Flush final unbroken Moonshine utterance cleanly before releasing
+  if (!immediate && ses.engine === "moonshine" && ses.utteranceLen >= 6400 && moonshineState === "ready") {
+    const reqEpoch = ses.editEpoch || 0;
+    const pcm = concatFloatChunks(ses.utteranceChunks || [], ses.utteranceLen);
+    ses.utteranceChunks = [];
+    ses.utteranceLen = 0;
+    stopVoiceResources(ses);
+    updateVoiceHudUI(targetId);
+    if (pcmHasSpeechEnergy(pcm)) {
+      try {
+        const rawTxt = await runMoonshineWorkerDecode(pcm);
+        const txt = isNoisyAsrLoop(rawTxt) ? "" : String(rawTxt || "").trim();
+        if (activeVoice === ses && (ses.editEpoch || 0) === reqEpoch && txt) {
+          ses.committedText = [ses.committedText, txt].filter(Boolean).join(" ").trim();
+          ses.lastInterim = "";
+          syncVoiceTextarea(ses);
+        }
+      } catch {}
+    }
+    if (activeVoice === ses) {
+      if (ses.lastInterim && (ses.editEpoch || 0) === reqEpoch) {
+        ses.committedText = [ses.committedText, ses.lastInterim].filter(Boolean).join(" ").trim();
+        ses.lastInterim = "";
+        syncVoiceTextarea(ses);
+      }
+      activeVoice = null;
+      updateVoiceHudUI(targetId);
+      setVoiceStreamHint(targetId, `<span>${getDefaultVoiceHint(targetId)}</span>`);
+    }
+    return;
+  }
+
   if (ses.lastInterim) {
     ses.committedText = [ses.committedText, ses.lastInterim].filter(Boolean).join(" ").trim();
     ses.lastInterim = "";
     syncVoiceTextarea(ses);
   }
-  // If Smart Audio capture is mid-slice, wait briefly for final clip before closing stream
   if (!immediate && ses.engine === "media-ai" && ses.recorder && ses.recorder.state === "recording") {
     if (ses.sliceTimer) { clearInterval(ses.sliceTimer); ses.sliceTimer = null; }
     try { ses.recorder.stop(); } catch {}
@@ -5490,7 +5706,7 @@ function stopVoiceDictation(immediate = false) {
       if (activeVoice === ses) {
         activeVoice = null;
         updateVoiceHudUI(targetId);
-        setVoiceStreamHint(targetId, `<span>Click mic to speak — sparkles stream straight into your text</span>`);
+        setVoiceStreamHint(targetId, `<span>${getDefaultVoiceHint(targetId)}</span>`);
       }
     }, 950);
     return;
@@ -5500,6 +5716,7 @@ function stopVoiceDictation(immediate = false) {
   if (immediate) {
     activeVoice = null;
     updateVoiceHudUI(targetId);
+    setVoiceStreamHint(targetId, `<span>${getDefaultVoiceHint(targetId)}</span>`);
     return;
   }
   updateVoiceHudUI(targetId);
@@ -5507,9 +5724,190 @@ function stopVoiceDictation(immediate = false) {
     if (activeVoice === ses) {
       activeVoice = null;
       updateVoiceHudUI(targetId);
-      setVoiceStreamHint(targetId, `<span>Click mic to speak — sparkles stream straight into your text</span>`);
+      setVoiceStreamHint(targetId, `<span>${getDefaultVoiceHint(targetId)}</span>`);
     }
-  }, 520);
+  }, 460);
+}
+
+async function startOnDeviceMoonshineVoice(ses) {
+  if (activeVoice !== ses || ses.phase !== "listening") return;
+  stopVoiceResources(ses);
+  ses.handingOff = false;
+  ses.engine = "moonshine";
+  ses.utteranceChunks = [];
+  ses.utteranceLen = 0;
+  ses.preRollChunks = [];
+  ses.preRollLen = 0;
+  ses.pendingWarmSnaps = [];
+  ses.speechActive = false;
+  ses.voicedFrames = 0;
+  ses.lastVoiceAt = 0;
+  ses.lastDecodeAt = 0;
+  ses.workerBusy = false;
+  updateVoiceHudUI(ses.targetId);
+
+  if (!navigator.mediaDevices?.getUserMedia) {
+    stopVoiceDictation(true);
+    setVoiceStreamHint(ses.targetId, `<span style="color:var(--hl-ink);font-weight:600;">Microphone unavailable in this browser.</span>`);
+    return;
+  }
+
+  const readyPromise = warmLocalSpeechWorker();
+  setVoiceStreamHint(ses.targetId, moonshineState === "ready"
+    ? `<span class="voice-interim-chip">On-device voice active — speak naturally</span>`
+    : `<span class="voice-interim-chip">Preparing local voice engine (${moonshineProgress || 0}%, cached once)…</span>`);
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (activeVoice !== ses || ses.phase !== "listening") {
+      stream.getTracks().forEach(t => t.stop());
+      return;
+    }
+    ses.stream = stream;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AC({ sampleRate: 16000 });
+    if (ctx.state === "suspended") {
+      try { await ctx.resume(); } catch {}
+    }
+    if (activeVoice !== ses || ses.phase !== "listening") {
+      try { await ctx.close(); } catch {}
+      stream.getTracks().forEach(t => t.stop());
+      return;
+    }
+    ses.audioCtx = ctx;
+    const src = ctx.createMediaStreamSource(stream);
+    const proc = ctx.createScriptProcessor(2048, 1, 1);
+    const muteGain = ctx.createGain();
+    muteGain.gain.value = 0;
+    ses.proc = proc;
+    ses.muteGain = muteGain;
+
+    const triggerUtteranceDecode = async (pcm, isFinal) => {
+      if (ses.workerBusy || moonshineState !== "ready" || !pcmHasSpeechEnergy(pcm)) return;
+      ses.workerBusy = true;
+      const reqEpoch = ses.editEpoch || 0;
+      try {
+        const text = await runMoonshineWorkerDecode(pcm);
+        if (!activeVoice || activeVoice !== ses || (ses.editEpoch || 0) !== reqEpoch) return;
+        const rawClean = String(text || "").trim();
+        const clean = isNoisyAsrLoop(rawClean) ? "" : rawClean;
+        if (clean) {
+          if (isFinal) {
+            ses.committedText = [ses.committedText, clean].filter(Boolean).join(" ").trim();
+            ses.lastInterim = "";
+          } else {
+            ses.lastInterim = clean;
+          }
+          syncVoiceTextarea(ses);
+          setVoiceStreamHint(ses.targetId, isFinal
+            ? `<span style="color:var(--accent);font-weight:600;">Listening… keep speaking</span>`
+            : `<span class="voice-interim-chip">${escHtml(clean)}</span>`);
+        }
+      } catch {} finally {
+        ses.workerBusy = false;
+      }
+    };
+
+    proc.onaudioprocess = (ev) => {
+      if (activeVoice !== ses || ses.phase !== "listening") return;
+      const raw = ev.inputBuffer.getChannelData(0);
+      let sq = 0;
+      for (let i = 0; i < raw.length; i++) sq += raw[i] * raw[i];
+      const rms = Math.sqrt(sq / raw.length);
+      ses.osLevel = Math.min(1, rms * 6.5);
+
+      const f16 = resampleTo16k(raw, ctx.sampleRate);
+      const now = Date.now();
+      const isVoiced = rms >= 0.016;
+
+      if (!ses.speechActive) {
+        ses.preRollChunks.push(f16);
+        ses.preRollLen += f16.length;
+        while (ses.preRollLen > 9600 && ses.preRollChunks.length > 1) {
+          const drop = ses.preRollChunks.shift();
+          ses.preRollLen -= drop.length;
+        }
+        if (isVoiced) {
+          ses.voicedFrames = (ses.voicedFrames || 0) + 1;
+          if (ses.voicedFrames >= 2 || rms >= 0.028) {
+            ses.speechActive = true;
+            ses.lastVoiceAt = now;
+            ses.lastDecodeAt = now;
+            ses.utteranceChunks = ses.preRollChunks.slice();
+            ses.utteranceLen = ses.preRollLen;
+            ses.preRollChunks = [];
+            ses.preRollLen = 0;
+          }
+        } else {
+          ses.voicedFrames = 0;
+        }
+        return;
+      }
+
+      ses.utteranceChunks.push(f16);
+      ses.utteranceLen += f16.length;
+      if (isVoiced) ses.lastVoiceAt = now;
+
+      const silenceMs = now - ses.lastVoiceAt;
+      const tooLong = ses.utteranceLen >= 192000; // 12s max unbroken window
+
+      if (silenceMs >= 720 || tooLong) {
+        const snap = concatFloatChunks(ses.utteranceChunks, ses.utteranceLen);
+        ses.utteranceChunks = [];
+        ses.utteranceLen = 0;
+        ses.speechActive = false;
+        ses.voicedFrames = 0;
+        if (moonshineState === "ready") {
+          triggerUtteranceDecode(snap, true);
+        } else if (pcmHasSpeechEnergy(snap)) {
+          ses.pendingWarmSnaps = ses.pendingWarmSnaps || [];
+          if (ses.pendingWarmSnaps.length >= 6) ses.pendingWarmSnaps.shift();
+          ses.pendingWarmSnaps.push({ pcm: snap, epoch: ses.editEpoch || 0 });
+        }
+      } else if (now - ses.lastDecodeAt >= 850 && !ses.workerBusy && moonshineState === "ready") {
+        ses.lastDecodeAt = now;
+        const snap = concatFloatChunks(ses.utteranceChunks, ses.utteranceLen);
+        triggerUtteranceDecode(snap, false);
+      }
+    };
+
+    src.connect(proc);
+    proc.connect(muteGain);
+    muteGain.connect(ctx.destination);
+
+    // If model was still loading when user spoke, decode queued/buffered speech as soon as ready
+    readyPromise.then(async (ok) => {
+      if (!ok && activeVoice === ses && ses.phase === "listening") {
+        if (voiceLocalOsAvailable) startLocalSapiVoice(ses);
+        else startMediaRecorderVoice(ses);
+        return;
+      }
+      if (!ok || activeVoice !== ses || ses.phase !== "listening") return;
+      const queued = (ses.pendingWarmSnaps || []).splice(0);
+      for (const item of queued) {
+        if (activeVoice !== ses || ses.phase !== "listening") break;
+        if ((ses.editEpoch || 0) !== item.epoch) continue;
+        try {
+          const txt = await runMoonshineWorkerDecode(item.pcm);
+          const rawClean = String(txt || "").trim();
+          const clean = isNoisyAsrLoop(rawClean) ? "" : rawClean;
+          if (clean && activeVoice === ses && (ses.editEpoch || 0) === item.epoch) {
+            ses.committedText = [ses.committedText, clean].filter(Boolean).join(" ").trim();
+            syncVoiceTextarea(ses);
+          }
+        } catch {}
+      }
+      if (activeVoice === ses && ses.phase === "listening" && ses.utteranceLen >= 6400 && !ses.speechActive) {
+        const snap = concatFloatChunks(ses.utteranceChunks, ses.utteranceLen);
+        ses.utteranceChunks = [];
+        ses.utteranceLen = 0;
+        triggerUtteranceDecode(snap, true);
+      }
+    });
+  } catch {
+    stopVoiceDictation(true);
+    setVoiceStreamHint(ses.targetId, `<span style="color:var(--hl-ink);font-weight:600;">Microphone permission denied — allow mic in browser settings.</span>`);
+  }
 }
 
 function startLocalSapiVoice(ses) {
@@ -5685,6 +6083,10 @@ async function startMediaRecorderVoice(ses) {
 async function fallbackVoiceEngine(ses, reason) {
   if (activeVoice !== ses || ses.phase !== "listening" || ses.handingOff) return;
   ses.handingOff = true;
+  if (moonshineState !== "failed") {
+    await startOnDeviceMoonshineVoice(ses);
+    return;
+  }
   if (voiceLocalOsAvailable) {
     startLocalSapiVoice(ses);
     return;
@@ -5986,6 +6388,7 @@ function toggleShivAi(forceOpen) {
     }
     renderShivAiDrawer();
     drawer.classList.add("open");
+    if (typeof warmLocalSpeechWorker === "function") warmLocalSpeechWorker();
     setTimeout(() => document.getElementById("shiv-ai-input")?.focus(), 60);
   } else {
     if (activeVoice?.targetId === "ai") stopVoiceDictation(true);
@@ -6443,7 +6846,7 @@ function renderShivAiDrawer() {
           cls: "shiv-ai-textarea",
           placeholder: "Ask any Sem 4 topic, formula, or question…",
           value: state.aiDraft,
-          hint: "Tap mic to ask with voice",
+          hint: "Tap mic to speak",
           onInput: "handleVoiceManualInput('ai', this);",
           onKeyDown: "if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendShivAiMessage();}if(event.altKey&&event.key.toLowerCase()==='m'){event.preventDefault();toggleVoiceDictation('ai');}",
           sendBtnHtml: sendBtn
