@@ -311,7 +311,26 @@ button {
   width: 100%;
   flex: 1 0 auto;
   margin: 0 auto;
-  padding: 24px 24px 52px 24px;
+  padding: 24px 24px 36px 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+body.is-auth-view .container {
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+
+#auth-view {
+  width: 100%;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+#hub-view, #subject-view {
+  width: 100%;
 }
 
 /* Landing / Hub View */
@@ -1288,9 +1307,25 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   }
 }
 
+@media (max-width: 1460px) {
+  body.ai-split-open .auth-shell {
+    grid-template-columns: 1fr;
+    max-width: 580px;
+  }
+}
+
 @media (max-width: 1060px) {
   body.ai-split-open .landing-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 960px) {
+  .container {
+    padding: 20px 18px 32px 18px;
+  }
+  .footer-inner {
+    padding: 16px 18px;
   }
 }
 
@@ -1316,7 +1351,10 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
     font-size: 11.5px;
   }
   .container {
-    padding: 14px 12px 48px 12px;
+    padding: 16px 12px 28px 12px;
+  }
+  body.is-auth-view .container {
+    padding: 16px 12px;
   }
   .hero-box {
     padding: 18px 16px;
@@ -1370,8 +1408,10 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   }
   .footer-inner {
     flex-direction: column;
-    align-items: flex-start;
-    padding: 16px 12px;
+    align-items: center;
+    text-align: center;
+    padding: 14px 12px;
+    gap: 8px;
   }
 }
 
@@ -1553,11 +1593,13 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
 }
 
 .auth-shell {
+  width: 100%;
+  max-width: 1040px;
+  margin: auto;
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
-  gap: 20px;
+  gap: 22px;
   align-items: stretch;
-  margin-top: 8px;
 }
 
 .auth-info-panel {
@@ -1567,11 +1609,11 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   border: 1px solid var(--border-strong);
   border-radius: var(--r-lg);
   box-shadow: var(--glass-shine), var(--shadow-strong);
-  padding: 30px 28px;
+  padding: 28px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 22px;
+  gap: 20px;
 }
 
 .auth-kicker {
@@ -1651,9 +1693,10 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   border: 1px solid var(--border-strong);
   border-radius: var(--r-lg);
   box-shadow: var(--glass-shine), var(--shadow-strong);
-  padding: 26px;
+  padding: 28px;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 14px;
 }
 
@@ -1884,9 +1927,14 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   font-size: 12.5px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .auth-shell {
     grid-template-columns: 1fr;
+    max-width: 600px;
+    gap: 16px;
+  }
+  .auth-info-panel, .auth-card {
+    padding: 22px;
   }
 }
 
@@ -1894,8 +1942,16 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   .account-stats-grid {
     grid-template-columns: 1fr;
   }
+  .auth-shell {
+    max-width: 100%;
+    gap: 14px;
+  }
   .auth-info-panel, .auth-card {
-    padding: 20px 16px;
+    padding: 18px 16px;
+    gap: 14px;
+  }
+  .auth-info-panel h1 {
+    font-size: 21px;
   }
 }
 
@@ -3367,6 +3423,13 @@ function getActiveViewElement() {
   return document.getElementById("hub-view");
 }
 
+function setSubjectBodyTheme(themeClass) {
+  ["theme-coa", "theme-da", "theme-dbms", "theme-hv", "theme-python", "theme-stats"].forEach(c => {
+    document.body.classList.remove(c);
+  });
+  if (themeClass) document.body.classList.add(themeClass);
+}
+
 function navigateToView(targetMode, dir) {
   const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const currentEl = getActiveViewElement();
@@ -3374,7 +3437,7 @@ function navigateToView(targetMode, dir) {
     state.viewMode = targetMode;
     if (targetMode !== "subject") {
       state.currentSubj = null;
-      document.body.className = "";
+      setSubjectBodyTheme(null);
     }
     state.animateRoute = dir || "view";
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -3405,7 +3468,7 @@ function openSubject(subjId, tab) {
   state.searchQuery = "";
   state.marksFilter = "all";
   state.statusFilter = "all";
-  document.body.className = DATA[subjId].themeClass;
+  setSubjectBodyTheme(DATA[subjId].themeClass);
   window.location.hash = `${subjId}/${state.activeTab}`;
   navigateToView("subject", "forward");
 }
@@ -3442,16 +3505,18 @@ function renderCurrentView() {
       : "view-enter";
 
   if (state.viewMode === "auth") {
+    document.body.classList.add("is-auth-view");
     backBtn.style.display = "inline-flex";
     backBtn.textContent = "← Subjects";
     hub.style.display = "none";
     subView.style.display = "none";
-    authView.style.display = "block";
+    authView.style.display = "flex";
     navTitle.textContent = "Account & Cloud Sync";
     navSub.textContent = "Sign in to sync across devices or skip to use Local Storage";
     renderAuthView();
     if (animMode) triggerAnim(authView, enterClass);
   } else if (state.viewMode === "subject" && state.currentSubj && DATA[state.currentSubj]) {
+    document.body.classList.remove("is-auth-view");
     const s = DATA[state.currentSubj];
     backBtn.style.display = "inline-flex";
     backBtn.textContent = "← Subjects";
@@ -3464,6 +3529,7 @@ function renderCurrentView() {
     if (animMode === "tab") triggerAnim(document.getElementById("tab-content"), "tab-enter");
     else if (animMode) triggerAnim(subView, enterClass);
   } else {
+    document.body.classList.remove("is-auth-view");
     state.viewMode = "hub";
     backBtn.style.display = "none";
     authView.style.display = "none";
