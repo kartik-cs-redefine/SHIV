@@ -2661,7 +2661,17 @@ const KEY_NOTES = "sem4_notes_v1";
 const KEY_AI_LANG = "sem4_ai_lang_v1";
 const KEY_AI_PROVIDER = "sem4_ai_provider_v1";
 const KEY_AI_WIDTH = "sem4_ai_width_v1";
+const KEY_CLIENT_ID = "sem4_client_id_v1";
 const KEY_AUTH_SKIPPED = "sem4_auth_skipped_v1";
+
+function getShivClientId() {
+  let cid = localStorage.getItem(KEY_CLIENT_ID);
+  if (!cid) {
+    cid = (crypto && crypto.randomUUID ? crypto.randomUUID() : ("c_" + Math.random().toString(36).slice(2) + Date.now().toString(36))).slice(0, 36);
+    localStorage.setItem(KEY_CLIENT_ID, cid);
+  }
+  return cid;
+}
 
 let supabaseClient = null;
 let syncTimer = null;
@@ -2685,8 +2695,11 @@ let state = {
   // Shiv AI
   aiOpen: false,
   aiWidth: Number(localStorage.getItem(KEY_AI_WIDTH) || 420) || 420,
-  aiProvider: localStorage.getItem(KEY_AI_PROVIDER) || "gemini", // "gemini" | "groq" | "openrouter"
-  aiProvidersReady: { gemini: true, groq: false, openrouter: false },
+  aiProvider: (() => {
+    const p = localStorage.getItem(KEY_AI_PROVIDER);
+    return p === "groq" ? "groq" : "gemini";
+  })(), // "gemini" | "groq"
+  aiProvidersReady: { gemini: true, groq: false },
   aiImageCache: {}, // imgUrl -> { base64, mimeType }
   aiLangMode: (() => {
     const saved = localStorage.getItem(KEY_AI_LANG);
@@ -2943,7 +2956,7 @@ function scheduleCloudSync() {
   syncTimer = setTimeout(() => {
     syncTimer = null;
     upsertCloudProgressNow();
-  }, 600);
+  }, 1400);
 }
 
 function updateAuthHeaderUI() {
@@ -3894,7 +3907,7 @@ function renderQuestionCard(card, num) {
         <span>${escHtml(ins.yr)} · ${escHtml(ins.qNum)}</span>
         <span>${escHtml(ins.marks)} Marks · Click image to zoom</span>
       </div>
-      <img src="${escHtml(ins.img)}" decoding="async" alt="${escHtml(card.title)}" onclick="openLightbox('${escHtml(ins.img)}', '${escHtml(ins.yr + ' · ' + ins.qNum + ' — ' + card.title)}')" />
+      <img src="${escHtml(ins.img)}" loading="lazy" decoding="async" alt="${escHtml(card.title)}" onclick="openLightbox('${escHtml(ins.img)}', '${escHtml(ins.yr + ' · ' + ins.qNum + ' — ' + card.title)}')" />
     </div>
   `).join("");
 
@@ -4419,7 +4432,7 @@ function setAiProvider(provider) {
       }
     }
     if (lastUserPrompt) {
-      const label = provider === "groq" ? "Re-answer with Groq Fast" : provider === "openrouter" ? "Re-answer with OpenRouter" : "Re-answer with Gemini Vision";
+      const label = provider === "groq" ? "Re-answer with Groq Fast" : "Re-answer with Gemini Vision";
       sendShivAiMessage(lastUserPrompt, { displayText: label });
     }
   }
@@ -4645,7 +4658,10 @@ async function sendShivAiMessage(customText, opts = {}) {
     const imageData = ctx && ctx.imgUrl ? await captureQuestionImageBase64(ctx.imgUrl) : null;
     const resp = await fetch("/api/ai", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-shiv-client": getShivClientId(),
+      },
       body: JSON.stringify({
         provider: state.aiProvider,
         prompt,
@@ -4731,7 +4747,6 @@ function renderShivAiDrawer() {
   const agents = [
     { id: "gemini", label: "Gemini 3.5 Vision" },
     { id: "groq", label: "Groq GPT-OSS / Qwen" },
-    { id: "openrouter", label: "OpenRouter Free" },
   ];
   const agentOptionsHtml = agents.map(a => {
     const ready = !!state.aiProvidersReady[a.id];
@@ -4812,6 +4827,14 @@ document.addEventListener("pointerdown", e => {
   void target.offsetWidth;
   target.classList.add("is-clicking");
   setTimeout(() => target.classList.remove("is-clicking"), 260);
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden" && syncTimer && state.user && supabaseClient) {
+    clearTimeout(syncTimer);
+    syncTimer = null;
+    upsertCloudProgressNow();
+  }
 });
 
 window.addEventListener("beforeunload", () => {

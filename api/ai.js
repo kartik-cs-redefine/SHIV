@@ -3,21 +3,36 @@
 // and applies exam-psychology tuning for AKTU B.Tech Semester 4.
 
 const RATE_WINDOW_MS = 60 * 60 * 1000; // 1 hour
-const MAX_REQ_PER_WINDOW = 45; // generous starter limit per IP per hour
+const MAX_REQ_PER_CLIENT = 45; // per browser/user per hour
+const MAX_REQ_PER_IP_NAT = 300; // campus Wi-Fi NAT-safe ceiling per IP per hour
 const rateBuckets = new Map();
 
-function checkRateLimit(ip) {
+function checkBucket(key, limit) {
   const now = Date.now();
-  const entry = rateBuckets.get(ip);
-  if (!entry || now - entry.start > RATE_WINDOW_MS) {
-    rateBuckets.set(ip, { start: now, count: 1 });
-    return { ok: true, remaining: MAX_REQ_PER_WINDOW - 1 };
+  if (rateBuckets.size > 5000) {
+    for (const [k, v] of rateBuckets) {
+      if (now - v.start > RATE_WINDOW_MS) rateBuckets.delete(k);
+    }
   }
-  if (entry.count >= MAX_REQ_PER_WINDOW) {
+  const entry = rateBuckets.get(key);
+  if (!entry || now - entry.start > RATE_WINDOW_MS) {
+    rateBuckets.set(key, { start: now, count: 1 });
+    return { ok: true, remaining: limit - 1 };
+  }
+  if (entry.count >= limit) {
     return { ok: false, remaining: 0, retryAfterSec: Math.ceil((RATE_WINDOW_MS - (now - entry.start)) / 1000) };
   }
   entry.count += 1;
-  return { ok: true, remaining: MAX_REQ_PER_WINDOW - entry.count };
+  return { ok: true, remaining: limit - entry.count };
+}
+
+function checkRateLimit(ip, clientId) {
+  const ipCheck = checkBucket(`ip:${ip}`, MAX_REQ_PER_IP_NAT);
+  if (!ipCheck.ok) return ipCheck;
+  if (clientId) {
+    return checkBucket(`c:${clientId}`, MAX_REQ_PER_CLIENT);
+  }
+  return ipCheck;
 }
 
 function buildSystemInstruction(langMode, context, hasImage) {
@@ -85,7 +100,6 @@ function getConfiguredProviders() {
   return {
     gemini: Boolean((process.env.GEMINI_API_KEY || "").trim()),
     groq: Boolean((process.env.GROQ_API_KEY || "").trim()),
-    openrouter: Boolean((process.env.OPENROUTER_API_KEY || "").trim()),
   };
 }
 
@@ -218,28 +232,31 @@ async function callOpenAICompat({ endpoint, apiKey, extraHeaders, modelsToTry, s
 }
 
 module.exports = async (req, res) => {
-  res.setHeader("Cache-Control", "no-store, max-age=0");
   res.setHeader("Content-Type", "application/json");
 
   const providers = getConfiguredProviders();
 
   if (req.method === "GET") {
+    res.setHeader("Cache-Control", "public, s-maxage=120, stale-while-revalidate=300");
     return res.status(200).json({
-      configured: providers.gemini || providers.groq || providers.openrouter,
+      configured: providers.gemini || providers.groq,
       providers,
-      hourlyLimit: MAX_REQ_PER_WINDOW,
+      hourlyLimit: MAX_REQ_PER_CLIENT,
     });
   }
+
+  res.setHeader("Cache-Control", "no-store, max-age=0");
 
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
   const ip = (req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "anon").toString().split(",")[0].trim();
-  const rl = checkRateLimit(ip);
+  const clientId = String(req.headers["x-shiv-client"] || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 48);
+  const rl = checkRateLimit(ip, clientId);
   if (!rl.ok) {
     return res.status(429).json({
-      error: `Hourly limit reached (${MAX_REQ_PER_WINDOW} asks/hr). Please retry in ${rl.retryAfterSec}s.`,
+      error: `Hourly limit reached (${MAX_REQ_PER_CLIENT} asks/hr). Please retry in ${rl.retryAfterSec}s.`,
     });
   }
 
@@ -249,7 +266,7 @@ module.exports = async (req, res) => {
   }
   body = body || {};
 
-  const provider = ["gemini", "groq", "openrouter"].includes(body.provider) ? body.provider : "gemini";
+  const provider = ["gemini", "groq"].includes(body.provider) ? body.provider : "gemini";
   const prompt = String(body.prompt || "").trim();
   const rawMode = String(body.langMode || "english").toLowerCase();
   const langMode = rawMode === "english" ? "english" : (rawMode === "learning" || rawMode === "hinglish") ? "learning" : "both";
@@ -271,23 +288,16 @@ module.exports = async (req, res) => {
   const maxTokens = (numMarks > 0 && numMarks <= 3) ? 450 : 1050;
   const systemText = buildSystemInstruction(langMode, context, Boolean(imageData));
 
-  try {
-    let result;
-    if (provider === "groq") {
+  async function invokeProvider(targetProv) {
+    if (targetProv === "groq") {
       const groqKey = (process.env.GROQ_API_KEY || "").trim();
-      if (!groqKey) {
-        return res.status(503).json({
-          configured: false,
-          missingKey: "GROQ_API_KEY",
-          error: "Groq agent is not activated yet. Add GROQ_API_KEY to Vercel / .env.local (or switch back to Gemini).",
-        });
-      }
+      if (!groqKey) throw new Error("GROQ_API_KEY missing");
       const groqModels = [
         { id: "openai/gpt-oss-120b", vision: false },
         { id: "qwen/qwen3.8-27b", vision: false },
         { id: "openai/gpt-oss-20b", vision: false },
       ];
-      result = await callOpenAICompat({
+      return callOpenAICompat({
         endpoint: "https://api.groq.com/openai/v1/chat/completions",
         apiKey: groqKey,
         modelsToTry: groqModels,
@@ -297,67 +307,49 @@ module.exports = async (req, res) => {
         imageData: null,
         maxTokens: Math.max(maxTokens, 1100),
       });
-    } else if (provider === "openrouter") {
-      const orKey = (process.env.OPENROUTER_API_KEY || "").trim();
-      if (!orKey) {
-        return res.status(503).json({
-          configured: false,
-          missingKey: "OPENROUTER_API_KEY",
-          error: "OpenRouter agent is not activated yet. Add OPENROUTER_API_KEY to Vercel / .env.local (or switch back to Gemini).",
-        });
-      }
-      const orModels = imageData
-        ? [
-            { id: "nvidia/nemotron-3.5-super-vl:free", vision: true },
-            { id: "google/gemma-4-31b-it:free", vision: true },
-            { id: "nvidia/nemotron-3.5-lightning:free", vision: false },
-            { id: "openrouter/free", vision: false },
-          ]
-        : [
-            { id: "nvidia/nemotron-3.5-lightning:free", vision: false },
-            { id: "nvidia/nemotron-3.5-super-vl:free", vision: false },
-            { id: "openrouter/free", vision: false },
-          ];
-      result = await callOpenAICompat({
-        endpoint: "https://openrouter.ai/api/v1/chat/completions",
-        apiKey: orKey,
-        extraHeaders: { "HTTP-Referer": "https://shiv-academic-sem4.vercel.app", "X-Title": "SHIV Academic Portal" },
-        modelsToTry: orModels,
-        systemText,
-        history,
-        prompt,
-        imageData,
-        maxTokens: Math.max(maxTokens, 900),
-      });
-    } else {
-      const geminiKey = (process.env.GEMINI_API_KEY || "").trim();
-      if (!geminiKey) {
-        return res.status(503).json({
-          configured: false,
-          missingKey: "GEMINI_API_KEY",
-          error: "Gemini agent is not activated yet. Add GEMINI_API_KEY to Vercel / .env.local.",
-        });
-      }
-      result = await callGemini({
-        apiKey: geminiKey,
-        systemText,
-        history,
-        prompt,
-        imageData,
-        maxTokens,
-      });
-      result.usedVision = Boolean(imageData);
     }
-
-    return res.status(200).json({
-      configured: true,
-      provider,
-      model: result.model,
-      reply: result.reply,
-      usedVision: Boolean(result.usedVision),
-      remaining: rl.remaining,
+    const geminiKey = (process.env.GEMINI_API_KEY || "").trim();
+    if (!geminiKey) throw new Error("GEMINI_API_KEY missing");
+    const r = await callGemini({
+      apiKey: geminiKey,
+      systemText,
+      history,
+      prompt,
+      imageData,
+      maxTokens,
     });
-  } catch (err) {
-    return res.status(502).json({ error: err?.message || "AI agent error." });
+    r.usedVision = Boolean(imageData);
+    return r;
   }
+
+  // Ordered failover chain: requested provider first, then backup
+  const fallbackOrder = [provider, provider === "gemini" ? "groq" : "gemini"];
+  const tryOrder = Array.from(new Set(fallbackOrder)).filter(p => providers[p]);
+
+  if (!tryOrder.length) {
+    return res.status(503).json({
+      configured: false,
+      error: "No AI provider keys configured on server.",
+    });
+  }
+
+  let lastErr = "AI agent error.";
+  for (const activeProv of tryOrder) {
+    try {
+      const result = await invokeProvider(activeProv);
+      return res.status(200).json({
+        configured: true,
+        provider: activeProv,
+        failoverFrom: activeProv !== provider ? provider : undefined,
+        model: result.model,
+        reply: result.reply,
+        usedVision: Boolean(result.usedVision),
+        remaining: rl.remaining,
+      });
+    } catch (err) {
+      lastErr = err?.message || lastErr;
+    }
+  }
+
+  return res.status(502).json({ error: lastErr });
 };
