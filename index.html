@@ -12,29 +12,37 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <style>
 :root {
-  --bg: #f4f5f8;
-  --surface: rgba(255, 255, 255, 0.78);
-  --surface-solid: #ffffff;
-  --surface-2: rgba(241, 243, 248, 0.76);
-  --surface-hover: rgba(235, 238, 245, 0.88);
-  --ink: #111318;
-  --ink-2: #3d4352;
-  --muted: #687082;
-  --border: rgba(17, 19, 24, 0.09);
-  --border-strong: rgba(17, 19, 24, 0.17);
-  --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.90);
-  --accent: #4f46e5;
-  --accent-soft: rgba(79, 70, 229, 0.09);
+  --bg: #ebeff4;
+  --dock-bg: #14202a;
+  --dock-ink: #f2f6f9;
+  --dock-w: 62px;
+  --mobile-bar-h: 56px;
+  --surface: rgba(255, 255, 255, 0.80);
+  --surface-solid: #fcfdfe;
+  --surface-2: rgba(20, 32, 42, 0.048);
+  --surface-hover: rgba(255, 255, 255, 0.94);
+  --ink: #14202a;
+  --ink-2: #3a4958;
+  --muted: #5a6978;
+  --border: rgba(20, 32, 42, 0.09);
+  --border-strong: rgba(20, 32, 42, 0.16);
+  --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --accent: #3b4cca;
+  --accent-soft: rgba(59, 76, 202, 0.10);
   --accent-contrast: #ffffff;
-  --cut-bg: rgba(16, 185, 129, 0.09);
-  --cut-border: rgba(16, 185, 129, 0.45);
-  --cut-ink: #047857;
-  --hl-bg: rgba(217, 119, 6, 0.08);
+  --cut-bg: rgba(16, 150, 108, 0.09);
+  --cut-border: rgba(16, 150, 108, 0.42);
+  --cut-ink: #0f7657;
+  --hl-bg: rgba(180, 105, 14, 0.085);
   --hl-border: rgba(217, 119, 6, 0.42);
   --hl-ink: #92400e;
-  --danger: #e11d48;
-  --shadow: 0 2px 10px rgba(17, 19, 24, 0.04), 0 1px 2px rgba(17, 19, 24, 0.05);
-  --shadow-strong: 0 14px 36px -8px rgba(17, 19, 24, 0.12), 0 2px 6px rgba(17, 19, 24, 0.05);
+  --danger: #d62849;
+  --sparkle-1: 59, 76, 202;
+  --sparkle-2: 14, 116, 144;
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow: 0 1px 2px rgba(20, 32, 42, 0.05), 0 8px 20px -10px rgba(24, 48, 68, 0.12);
+  --shadow-strong: 0 2px 4px rgba(20, 32, 42, 0.05), 0 18px 40px -14px rgba(20, 44, 66, 0.18);
   --r-lg: 4px;
   --r-md: 3px;
   --r-sm: 2px;
@@ -43,45 +51,50 @@
 }
 
 html[data-theme="dark"] {
-  --bg: #0a0b0f;
-  --surface: rgba(21, 23, 29, 0.72);
-  --surface-solid: #15171d;
-  --surface-2: rgba(30, 33, 41, 0.72);
-  --surface-hover: rgba(40, 44, 55, 0.84);
-  --ink: #ededf1;
-  --ink-2: #b4bac7;
-  --muted: #7d8494;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.15);
-  --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  --accent: #818cf8;
-  --accent-soft: rgba(129, 140, 248, 0.12);
-  --accent-contrast: #0a0b0f;
-  --cut-bg: rgba(52, 211, 153, 0.09);
-  --cut-border: rgba(52, 211, 153, 0.36);
+  --bg: #0b0e14;
+  --dock-bg: #121821;
+  --dock-ink: #e8eef4;
+  --surface: color-mix(in oklab, #e8eef4 6.5%, #0b0e14);
+  --surface-solid: #121720;
+  --surface-2: color-mix(in oklab, #e8eef4 11%, #0b0e14);
+  --surface-hover: color-mix(in oklab, #e8eef4 14%, #0b0e14);
+  --ink: #e8eef4;
+  --ink-2: #b4c0cc;
+  --muted: #8695a5;
+  --border: rgba(232, 238, 244, 0.085);
+  --border-strong: rgba(232, 238, 244, 0.16);
+  --glass-shine: inset 0 1px 0 rgba(232, 238, 244, 0.075);
+  --accent: #7fa8f8;
+  --accent-soft: rgba(127, 168, 248, 0.14);
+  --accent-contrast: #0b0e14;
+  --cut-bg: rgba(74, 212, 164, 0.10);
+  --cut-border: rgba(74, 212, 164, 0.36);
   --cut-ink: #6ee7b7;
-  --hl-bg: rgba(251, 191, 36, 0.08);
-  --hl-border: rgba(251, 191, 36, 0.34);
+  --hl-bg: rgba(245, 185, 66, 0.10);
+  --hl-border: rgba(245, 185, 66, 0.36);
   --hl-ink: #fcd34d;
   --danger: #fb7185;
-  --shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
-  --shadow-strong: 0 18px 44px -10px rgba(0, 0, 0, 0.65);
+  --sparkle-1: 169, 210, 241;
+  --sparkle-2: 111, 211, 176;
+  --shadow: 0 2px 6px rgba(0, 0, 0, 0.32), 0 12px 26px -12px rgba(0, 0, 0, 0.55);
+  --shadow-strong: 0 4px 12px rgba(0, 0, 0, 0.4), 0 24px 52px -16px rgba(0, 0, 0, 0.75);
+  color-scheme: dark;
 }
 
-/* Harmonized developer-tool subject accents */
-.theme-coa { --accent: #0e7490; --accent-soft: rgba(14, 116, 144, 0.09); }
-.theme-da { --accent: #6d28d9; --accent-soft: rgba(109, 40, 217, 0.09); }
-.theme-dbms { --accent: #047857; --accent-soft: rgba(4, 120, 87, 0.09); }
-.theme-hv { --accent: #b45309; --accent-soft: rgba(180, 83, 9, 0.09); }
-.theme-python { --accent: #2563eb; --accent-soft: rgba(37, 99, 235, 0.09); }
-.theme-stats { --accent: #be123c; --accent-soft: rgba(190, 18, 60, 0.09); }
+/* Harmonized subject accents (Corbel-calibrated lightness in both modes) */
+.theme-coa { --accent: #1d648f; --accent-soft: rgba(29, 100, 143, 0.10); }
+.theme-da { --accent: #5b3cc4; --accent-soft: rgba(91, 60, 196, 0.10); }
+.theme-dbms { --accent: #1f6e50; --accent-soft: rgba(31, 110, 80, 0.10); }
+.theme-hv { --accent: #a15214; --accent-soft: rgba(161, 82, 20, 0.10); }
+.theme-python { --accent: #255bc7; --accent-soft: rgba(37, 91, 199, 0.10); }
+.theme-stats { --accent: #a82042; --accent-soft: rgba(168, 32, 66, 0.10); }
 
-html[data-theme="dark"] .theme-coa { --accent: #38bdf8; --accent-soft: rgba(56, 189, 248, 0.11); }
-html[data-theme="dark"] .theme-da { --accent: #a78bfa; --accent-soft: rgba(167, 139, 250, 0.12); }
-html[data-theme="dark"] .theme-dbms { --accent: #34d399; --accent-soft: rgba(52, 211, 153, 0.11); }
-html[data-theme="dark"] .theme-hv { --accent: #fbbf24; --accent-soft: rgba(251, 191, 36, 0.11); }
-html[data-theme="dark"] .theme-python { --accent: #60a5fa; --accent-soft: rgba(96, 165, 250, 0.12); }
-html[data-theme="dark"] .theme-stats { --accent: #fb7185; --accent-soft: rgba(251, 113, 133, 0.11); }
+html[data-theme="dark"] .theme-coa { --accent: #6db5e3; --accent-soft: rgba(109, 181, 227, 0.13); }
+html[data-theme="dark"] .theme-da { --accent: #a594f9; --accent-soft: rgba(165, 148, 249, 0.13); }
+html[data-theme="dark"] .theme-dbms { --accent: #5fd1a5; --accent-soft: rgba(95, 209, 165, 0.13); }
+html[data-theme="dark"] .theme-hv { --accent: #eab65d; --accent-soft: rgba(234, 182, 93, 0.13); }
+html[data-theme="dark"] .theme-python { --accent: #7aa7f9; --accent-soft: rgba(122, 167, 249, 0.13); }
+html[data-theme="dark"] .theme-stats { --accent: #ef8a9f; --accent-soft: rgba(239, 138, 159, 0.13); }
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -93,7 +106,8 @@ html, body {
   background-color: var(--bg);
   color: var(--ink);
   font-family: "Inter", "Segoe UI", system-ui, sans-serif;
-  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.55;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.25s ease, color 0.25s ease;
@@ -106,7 +120,7 @@ body {
   position: relative;
 }
 
-/* Ambient liquid-glass backdrop sheen */
+/* Subtle Corbel-inspired atmospheric canvas sheen (no loud neon) */
 body::before {
   content: "";
   position: fixed;
@@ -114,14 +128,16 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 75% 45% at 15% -5%, rgba(79, 70, 229, 0.08), transparent 65%),
-    radial-gradient(ellipse 55% 40% at 88% 8%, rgba(14, 165, 233, 0.06), transparent 60%);
+    radial-gradient(ellipse 68% 48% at 10% -8%, rgba(59, 76, 202, 0.085), transparent 64%),
+    radial-gradient(ellipse 60% 45% at 92% 6%, rgba(42, 111, 154, 0.08), transparent 62%),
+    radial-gradient(ellipse 55% 42% at 85% 96%, rgba(31, 110, 80, 0.05), transparent 60%);
 }
 
 html[data-theme="dark"] body::before {
   background:
-    radial-gradient(ellipse 75% 45% at 15% -5%, rgba(129, 140, 248, 0.11), transparent 65%),
-    radial-gradient(ellipse 55% 40% at 88% 8%, rgba(56, 189, 248, 0.06), transparent 60%);
+    radial-gradient(ellipse 68% 48% at 10% -8%, rgba(79, 128, 224, 0.13), transparent 64%),
+    radial-gradient(ellipse 58% 45% at 92% 8%, rgba(56, 178, 154, 0.09), transparent 62%),
+    radial-gradient(ellipse 50% 40% at 85% 96%, rgba(165, 148, 249, 0.06), transparent 60%);
 }
 
 h1, h2, h3, h4, .brand-title {
@@ -131,15 +147,227 @@ h1, h2, h3, h4, .brand-title {
 
 .mono {
   font-family: "JetBrains Mono", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
 }
 
-button, input, textarea {
+button, input, textarea, select {
   font-family: inherit;
-  outline: none;
 }
 
 button {
   cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ================= CORBEL-INSPIRED BOXY LEFT DOCK ================= */
+.shiv-dock {
+  position: fixed;
+  top: 14px;
+  left: 12px;
+  bottom: 14px;
+  width: 50px;
+  z-index: 80;
+  background: var(--dock-bg);
+  color: var(--dock-ink);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: var(--r-lg);
+  box-shadow: var(--glass-shine), var(--shadow-strong);
+  padding: 8px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dock-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  padding: 0 6px;
+}
+
+.dock-logo {
+  width: 40px;
+  height: 32px;
+  border: none;
+  border-radius: var(--r-sm);
+  background: rgba(255, 255, 255, 0.13);
+  color: #ffffff;
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-weight: 800;
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  display: grid;
+  place-items: center;
+  margin-bottom: 4px;
+  transition: background-color 0.18s ease, transform 0.18s var(--ease-calm);
+}
+
+.dock-logo:hover {
+  background: var(--accent);
+  transform: translateY(-1px);
+}
+
+.dock-sep {
+  width: 24px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.14);
+  margin: 4px 0;
+}
+
+.dock-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--dock-ink);
+  opacity: 0.72;
+  display: grid;
+  place-items: center;
+  transition: opacity 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, transform 0.16s var(--ease-calm);
+}
+
+.dock-btn:hover,
+.dock-btn:focus-visible {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.dock-btn.active {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.dock-btn.active::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+
+.dock-tip {
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  padding: 5px 10px;
+  border-radius: var(--r-sm);
+  background: var(--surface-solid);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-strong);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 120;
+  transition: opacity 0.16s ease, transform 0.16s var(--ease-calm);
+}
+
+.dock-btn:hover .dock-tip,
+.dock-btn:focus-visible .dock-tip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+.dock-badge {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: var(--r-xs);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mobile-dock {
+  display: none;
+}
+
+/* Main Workspace Wrapper (Calibrated for Dock + Split AI Slider) */
+.app-workspace {
+  margin-left: calc(var(--dock-w) + 12px);
+  width: calc(100% - var(--dock-w) - 12px);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: width 0.30s var(--ease-expo), margin-left 0.30s var(--ease-expo);
+}
+
+@media (max-width: 1023.98px) {
+  .shiv-dock {
+    display: none;
+  }
+  .app-workspace {
+    margin-left: 0;
+    width: 100%;
+    padding-bottom: calc(var(--mobile-bar-h) + 4px);
+  }
+  .mobile-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--mobile-bar-h);
+    z-index: 85;
+    background: var(--dock-bg);
+    color: var(--dock-ink);
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.18);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 4px 6px;
+    gap: 4px;
+  }
+  .mobile-dock-btn {
+    border: 1px solid transparent;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--dock-ink);
+    opacity: 0.78;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 3px 2px;
+    transition: opacity 0.15s ease, background-color 0.15s ease;
+  }
+  .mobile-dock-btn.active {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.18);
+  }
+  body.ai-split-open .mobile-dock {
+    transform: translateY(100%);
+    pointer-events: none;
+  }
 }
 
 /* Sticky Frosted Glass Top Navigation Bar */
@@ -151,9 +379,9 @@ button {
   backdrop-filter: blur(20px) saturate(175%);
   -webkit-backdrop-filter: blur(20px) saturate(175%);
   border-bottom: 1px solid var(--border-strong);
-  box-shadow: var(--glass-shine), 0 4px 20px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--glass-shine), 0 4px 18px rgba(0, 0, 0, 0.035);
   padding: 0 24px;
-  height: 60px;
+  height: 58px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -163,8 +391,9 @@ button {
 .topbar-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
   min-width: 0;
+  flex: 1 1 auto;
 }
 
 .brand-mark {
@@ -172,13 +401,13 @@ button {
   color: var(--bg);
   border: none;
   font-weight: 800;
-  font-size: 12px;
-  letter-spacing: 0.14em;
+  font-size: 11.5px;
+  letter-spacing: 0.13em;
   padding: 6px 10px;
   border-radius: var(--r-xs);
   flex-shrink: 0;
   cursor: pointer;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, color 0.16s ease;
+  transition: transform 0.16s var(--ease-calm), background-color 0.16s ease, color 0.16s ease;
 }
 
 .brand-mark:hover {
@@ -210,7 +439,7 @@ button {
   color: var(--muted);
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.06em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -236,7 +465,7 @@ button {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+  transition: transform 0.18s var(--ease-calm), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
   white-space: nowrap;
 }
 
@@ -271,7 +500,7 @@ button {
   background: var(--accent);
   color: var(--accent-contrast);
   border-color: transparent;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 2px 8px var(--accent-soft);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 2px 8px var(--accent-soft);
 }
 
 .btn-accent:hover:not(:disabled) {
@@ -296,29 +525,32 @@ button {
   border: 1px solid var(--border);
   background: var(--surface-2);
   border-radius: var(--r-sm);
-  padding: 6px 10px;
+  padding: 5px 10px;
   font-size: 11.5px;
   font-weight: 700;
   color: var(--ink-2);
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
 }
 
-/* Main Container */
+/* Main Workspace Container with Size Containment for Drawer Fluidity */
 .container {
-  max-width: 1280px;
+  container-type: inline-size;
+  container-name: workarea;
+  max-width: 1240px;
   width: 100%;
   flex: 1 0 auto;
   margin: 0 auto;
-  padding: 24px 24px 36px 24px;
+  padding: 24px 26px 36px 26px;
   display: flex;
   flex-direction: column;
 }
 
 body.is-auth-view .container {
-  padding-top: 20px;
-  padding-bottom: 20px;
+  padding-top: 18px;
+  padding-bottom: 18px;
 }
 
 #auth-view {
@@ -1283,11 +1515,71 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   text-align: right;
 }
 
-/* Split-screen & Tablet & Mobile Responsiveness */
-@media (max-width: 980px) {
+/* Split-Workspace Container Queries + Laptop / Tablet / Mobile Responsiveness */
+@container workarea (max-width: 960px) {
   .hero-box {
     grid-template-columns: 1fr;
-    gap: 18px;
+    gap: 16px;
+  }
+  .landing-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container workarea (max-width: 860px) {
+  .auth-shell {
+    grid-template-columns: 1fr;
+    max-width: 580px;
+    gap: 16px;
+  }
+  .syl-groups-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@container workarea (max-width: 620px) {
+  .landing-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .section-heading-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+  .hero-box {
+    padding: 18px 16px;
+  }
+  .hero-metrics {
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .subj-hero {
+    padding: 16px;
+  }
+  .pdf-actions-group {
+    width: 100%;
+  }
+  .pdf-actions-group .btn-box {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1023.98px) {
+  .topbar {
+    padding: 0 18px;
+  }
+  .container {
+    padding: 20px 18px 30px 18px;
+  }
+  .footer-inner {
+    padding: 14px 18px;
+  }
+  .hero-box {
+    grid-template-columns: 1fr;
+    gap: 16px;
   }
   .landing-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1295,46 +1587,17 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   .syl-groups-grid {
     grid-template-columns: 1fr;
   }
-}
-
-@media (max-width: 1580px) {
-  body.ai-split-open .hero-box {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-  body.ai-split-open .landing-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 1460px) {
-  body.ai-split-open .auth-shell {
-    grid-template-columns: 1fr;
-    max-width: 580px;
-  }
-}
-
-@media (max-width: 1060px) {
-  body.ai-split-open .landing-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (min-width: 641px) and (max-width: 960px) {
-  .container {
-    padding: 20px 18px 32px 18px;
-  }
-  .footer-inner {
-    padding: 16px 18px;
+  .hide-md {
+    display: none !important;
   }
 }
 
 @media (max-width: 640px) {
   .topbar {
     padding: 6px 12px;
-    height: 54px;
+    height: 52px;
     flex-wrap: nowrap;
-    gap: 8px;
+    gap: 6px;
   }
   .topbar-left {
     gap: 8px;
@@ -1343,38 +1606,55 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
     padding: 5px 7px;
     font-size: 11px;
   }
+  .brand-title {
+    font-size: 13.5px;
+  }
   .brand-sub {
     display: none;
   }
   .topbar .btn-box {
-    padding: 6px 9px;
+    padding: 5px 9px;
     font-size: 11.5px;
   }
   .container {
-    padding: 16px 12px 28px 12px;
+    padding: 14px 12px 24px 12px;
   }
   body.is-auth-view .container {
-    padding: 16px 12px;
+    padding: 14px 12px;
   }
   .hero-box {
-    padding: 18px 16px;
+    padding: 16px 14px;
+    grid-template-columns: 1fr;
   }
   .hero-box h1 {
-    font-size: 21px;
+    font-size: 20px;
   }
   .hero-metrics {
     width: 100%;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .metric-cell {
+    padding: 10px 8px;
+  }
+  .metric-num {
+    font-size: 18px;
   }
   .landing-grid {
     grid-template-columns: 1fr;
     gap: 12px;
   }
+  .section-heading-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    margin-bottom: 12px;
+  }
   .subj-hero {
-    padding: 16px;
+    padding: 15px 14px;
   }
   .subj-hero-info h1 {
-    font-size: 19.5px;
+    font-size: 19px;
   }
   .pdf-actions-group {
     width: 100%;
@@ -1392,7 +1672,8 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   }
   .syl-groups-grid {
     padding: 12px;
-    gap: 12px;
+    gap: 10px;
+    grid-template-columns: 1fr;
   }
   .q-card-hdr {
     padding: 10px 12px;
@@ -1410,7 +1691,7 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
     flex-direction: column;
     align-items: center;
     text-align: center;
-    padding: 14px 12px;
+    padding: 12px 12px;
     gap: 8px;
   }
 }
@@ -1517,8 +1798,8 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
 
 .view-enter .subj-card,
 .view-enter-back .subj-card {
-  animation: cardReveal 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--i, 0) * 40ms);
+  animation: cardReveal 0.28s var(--ease-calm) both;
+  animation-delay: calc(var(--i, 0) * 24ms);
 }
 
 .tab-enter .q-card,
@@ -1715,9 +1996,10 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   border-radius: var(--r-xs);
   background: transparent;
   color: var(--ink-2);
-  padding: 8px 8px;
+  padding: 8px 6px;
   font-size: 12.5px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .auth-tab.active {
@@ -1944,14 +2226,21 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   }
   .auth-shell {
     max-width: 100%;
-    gap: 14px;
+    gap: 12px;
   }
   .auth-info-panel, .auth-card {
-    padding: 18px 16px;
-    gap: 14px;
+    padding: 16px 14px;
+    gap: 12px;
   }
   .auth-info-panel h1 {
-    font-size: 21px;
+    font-size: 20px;
+  }
+  .auth-tab {
+    font-size: 11.5px;
+    padding: 7px 4px;
+  }
+  .auth-card {
+    order: -1;
   }
 }
 
@@ -2137,24 +2426,226 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   flex-wrap: wrap;
 }
 
-/* ================= SHIV AI SPLIT SLIDER & TRISHUL MARK ================= */
-.topbar, .container, .site-footer {
-  transition: padding-right 0.30s cubic-bezier(0.22, 1, 0.36, 1);
+/* ================= VOICE DICTATION & SPARKLE MOUND ================= */
+.voice-shell {
+  position: relative;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface-solid);
+  box-shadow: var(--glass-shine);
+  overflow: hidden;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-body.ai-resizing .topbar,
-body.ai-resizing .container,
-body.ai-resizing .site-footer,
+.voice-shell:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.voice-shell.is-listening {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow);
+}
+
+html[data-theme="dark"] .voice-shell {
+  background: color-mix(in oklab, var(--ink) 7%, var(--bg));
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--ink) 7%, transparent), 0 0 0 1px color-mix(in oklab, var(--ink) 5%, transparent);
+}
+
+.voice-sparkle-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.voice-textarea {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: block;
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  line-height: 1.55;
+  outline: none;
+}
+
+.voice-mound-bar {
+  position: relative;
+  z-index: 2;
+  min-height: 36px;
+  padding: 5px 10px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+html[data-theme="dark"] .voice-mound-bar {
+  background: color-mix(in oklab, var(--ink) 4.5%, var(--bg));
+}
+
+.voice-live-stream {
+  flex: 1;
+  min-width: 0;
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.voice-interim-chip {
+  color: var(--ink);
+  font-weight: 600;
+  animation: wordResolve 0.35s var(--ease-expo) both;
+}
+
+@keyframes wordResolve {
+  from { opacity: 0.25; filter: blur(4px); transform: translateY(2px); }
+  to { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+
+.voice-hud-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.voice-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted);
+  opacity: 0;
+  transform: translateY(2px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.voice-shell.is-listening .voice-status-pill,
+.voice-status-pill.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.voice-status-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.voice-shell.is-listening .voice-status-dot {
+  animation: gmv-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes gmv-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.28; }
+}
+
+.voice-mic-btn {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xs);
+  background: var(--surface);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.14s var(--ease-calm);
+}
+
+.voice-mic-btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.voice-mic-btn:active {
+  transform: scale(0.92);
+}
+
+.voice-mic-btn.is-active {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: transparent;
+}
+
+/* Non-overlapping icon choreography extracted from GlyphMoundVoiceInput */
+.v-icon-layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(0.75);
+  transition: opacity 140ms ease 0ms, transform 140ms ease 0ms;
+  pointer-events: none;
+}
+
+.v-icon-layer.is-on {
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 200ms ease 120ms, transform 200ms ease 120ms;
+}
+
+.v-stop-sq {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.v-dots {
+  display: flex;
+  gap: 3px;
+}
+
+.v-dots span {
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: gmv-pulse 0.9s ease-in-out infinite;
+}
+
+.v-dots span:nth-child(2) { animation-delay: 0.15s; }
+.v-dots span:nth-child(3) { animation-delay: 0.30s; }
+
+/* ================= SHIV AI SPLIT SLIDER & TRISHUL MARK ================= */
+body.ai-resizing .app-workspace,
 body.ai-resizing .shiv-ai-drawer {
   transition: none !important;
   user-select: none;
 }
 
-@media (min-width: 961px) {
-  body.ai-split-open .topbar,
-  body.ai-split-open .container,
-  body.ai-split-open .site-footer {
-    padding-right: calc(var(--ai-drawer-w) + 24px);
+@media (min-width: 1024px) {
+  body.ai-split-open .app-workspace {
+    width: calc(100% - var(--dock-w) - 12px - var(--ai-drawer-w));
   }
 }
 
@@ -2274,9 +2765,16 @@ body.ai-resizing .shiv-ai-resizer {
   background: var(--accent);
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1023.98px) {
   .shiv-ai-resizer {
     display: none;
+  }
+  .shiv-ai-fab {
+    display: none !important;
+  }
+  .shiv-ai-drawer {
+    width: 100vw;
+    z-index: 110;
   }
 }
 
@@ -2455,39 +2953,33 @@ body.ai-resizing .shiv-ai-resizer {
 }
 
 .shiv-ai-input-bar {
-  padding: 10px 12px;
+  padding: 10px 12px 12px 12px;
   background: var(--surface-2);
   border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shiv-ai-input-row {
   display: flex;
   flex-direction: column;
   gap: 7px;
 }
 
-.shiv-ai-input-row {
-  display: flex;
-  gap: 8px;
-  align-items: flex-end;
-}
-
 .shiv-ai-textarea {
-  flex: 1;
-  min-height: 40px;
-  max-height: 110px;
-  background: var(--surface-solid);
-  color: var(--ink);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--r-sm);
-  padding: 8px 11px;
-  font-family: inherit;
+  width: 100%;
+  min-height: 52px;
+  max-height: 118px;
+  padding: 9px 11px 4px 11px;
   font-size: 13px;
+  line-height: 1.5;
   resize: none;
-  outline: none;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
-.shiv-ai-textarea:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent-soft);
+.shiv-ai-send-btn {
+  padding: 5px 12px !important;
+  font-size: 12px !important;
 }
 
 .shiv-ai-input-meta {
@@ -2523,16 +3015,8 @@ body.ai-resizing .shiv-ai-resizer {
   border-color: var(--accent);
 }
 
-@media (max-width: 640px) {
-  .shiv-ai-fab {
-    right: 12px;
-    bottom: 12px;
-    padding: 9px 13px;
-    font-size: 12.5px;
-  }
-  .shiv-ai-drawer {
-    width: 100vw;
-  }
+.ai-reply-enter {
+  animation: wordResolve 0.42s var(--ease-expo) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2541,7 +3025,8 @@ body.ai-resizing .shiv-ai-resizer {
   .tab-enter .q-card, .tab-enter .syl-unit-card,
   .modal-backdrop.open .lightbox-box, .modal-backdrop.open .dl-box,
   .modal-backdrop.open .account-box, .modal-backdrop.open .note-studio-box,
-  .modal-backdrop.open .notebook-box, .is-clicking {
+  .modal-backdrop.open .notebook-box, .is-clicking, .ai-reply-enter,
+  .voice-interim-chip, .voice-status-dot, .v-dots span {
     animation: none !important;
   }
   *, *::before, *::after {
@@ -2559,14 +3044,20 @@ body.ai-resizing .shiv-ai-resizer {
 }
 
 .footer-inner {
-  max-width: 1280px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 16px 24px;
+  padding: 15px 26px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+
+@media (min-width: 1024px) {
+  body:not(.ai-split-open) .footer-inner {
+    padding-right: 132px;
+  }
 }
 
 .footer-meta {
@@ -2611,20 +3102,56 @@ body.ai-resizing .shiv-ai-resizer {
 </head>
 <body>
 
+<!-- DESKTOP BOXY NAVIGATION RAIL (Corbel-inspired) -->
+<nav class="shiv-dock" aria-label="Workspace Navigation">
+  <div class="dock-group">
+    <button type="button" class="dock-logo" onclick="goHome()" title="SHIV Home" aria-label="SHIV Home">SHIV</button>
+    <button type="button" class="dock-btn" id="dock-hub" onclick="goHome()" aria-label="Subjects Hub">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      <span class="dock-tip">Subjects</span>
+    </button>
+    <button type="button" class="dock-btn" id="dock-syllabus" onclick="openDockSyllabus()" aria-label="Syllabus Tracker">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span class="dock-tip">Syllabus</span>
+    </button>
+    <button type="button" class="dock-btn" id="dock-notes" onclick="openDockNotes()" aria-label="Study Notes">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span class="dock-badge" id="dock-notes-cnt" style="display:none;">0</span>
+      <span class="dock-tip">My Notes</span>
+    </button>
+    <button type="button" class="dock-btn" id="dock-account" onclick="handleAuthHeaderClick()" aria-label="Account & Cloud Sync">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span class="dock-tip">Account Sync</span>
+    </button>
+  </div>
+  <div class="dock-group">
+    <div class="dock-sep" aria-hidden="true"></div>
+    <button type="button" class="dock-btn" id="dock-ai" onclick="toggleShivAi()" aria-label="Shiv AI Tutor">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5v19"/><path d="M9.5 5 12 2.5 14.5 5"/><path d="M7.5 6.5v3.2a4.5 4.5 0 0 0 9 0V6.5"/><path d="M9.5 15.5h5"/></svg>
+      <span class="dock-tip">Shiv AI Tutor</span>
+    </button>
+    <button type="button" class="dock-btn" id="dock-theme" onclick="toggleTheme()" aria-label="Toggle Color Theme">
+      <svg id="dock-theme-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <span class="dock-tip" id="dock-theme-tip">Dark Mode</span>
+    </button>
+  </div>
+</nav>
+
+<div class="app-workspace">
 <header class="topbar">
   <div class="topbar-left">
     <button id="back-btn" class="btn-box" style="display:none;" onclick="goHome()">← Subjects</button>
     <button type="button" class="brand-mark" id="brand-home-btn" onclick="goHome()" title="Go to Home Page" aria-label="Go to SHIV Home Page">SHIV</button>
     <div class="brand-meta">
-      <div class="brand-title" id="nav-title">Semester 4 · Exam &amp; Syllabus Archive</div>
-      <div class="brand-sub" id="nav-sub">PSIT B.Tech · CS / CSE · 6 Subjects · 43 Papers</div>
+      <div class="brand-title" id="nav-title">Semester 4 · Study Portal</div>
+      <div class="brand-sub" id="nav-sub">B.Tech CSE · 6 Subjects · 43 Exam Papers</div>
     </div>
   </div>
   <div class="topbar-right">
-    <div class="stat-pill hide-sm" id="nav-progress-pill">Syllabus: 0% Cut</div>
+    <div class="stat-pill hide-sm hide-md" id="nav-progress-pill">Syllabus: 0% Done</div>
     <div class="sync-pill hide-sm" id="sync-pill" title="Storage sync status">Local Guest</div>
     <button class="btn-box btn-accent" id="auth-btn" onclick="handleAuthHeaderClick()">Sign In</button>
-    <button class="btn-box" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle color theme">🌙 Dark</button>
+    <button class="btn-box hide-sm" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle color theme">🌙 Dark</button>
   </div>
 </header>
 
@@ -2641,7 +3168,7 @@ body.ai-resizing .shiv-ai-resizer {
 
 <footer class="site-footer">
   <div class="footer-inner">
-    <div class="footer-meta">SHIV · PSIT B.Tech Semester 4 Archive &amp; Syllabus Tracker</div>
+    <div class="footer-meta">SHIV · B.Tech Semester 4 Study Workspace &amp; PYQ Prep</div>
     <div class="footer-credit">
       <span>Built by</span>
       <a class="footer-git-link" id="footer-github-link" href="https://github.com/kartik-cs-redefine" target="_blank" rel="noopener noreferrer" aria-label="Visit kartik-cs-redefine on GitHub">
@@ -2652,6 +3179,31 @@ body.ai-resizing .shiv-ai-resizer {
     </div>
   </div>
 </footer>
+</div>
+
+<!-- MINIMALIST TABLET / MOBILE BOTTOM DOCK -->
+<nav class="mobile-dock" aria-label="Mobile Navigation">
+  <button type="button" class="mobile-dock-btn" id="mdock-hub" onclick="goHome()" aria-label="Subjects">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    <span>Subjects</span>
+  </button>
+  <button type="button" class="mobile-dock-btn" id="mdock-syllabus" onclick="openDockSyllabus()" aria-label="Syllabus">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    <span>Syllabus</span>
+  </button>
+  <button type="button" class="mobile-dock-btn" id="mdock-notes" onclick="openDockNotes()" aria-label="Notes">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    <span>Notes</span>
+  </button>
+  <button type="button" class="mobile-dock-btn" id="mdock-theme" onclick="toggleTheme()" aria-label="Theme">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/></svg>
+    <span id="mdock-theme-lbl">Dark</span>
+  </button>
+  <button type="button" class="mobile-dock-btn" id="mdock-ai" onclick="toggleShivAi()" aria-label="Shiv AI">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5v19"/><path d="M9.5 5 12 2.5 14.5 5"/><path d="M7.5 6.5v3.2a4.5 4.5 0 0 0 9 0V6.5"/><path d="M9.5 15.5h5"/></svg>
+    <span>Shiv AI</span>
+  </button>
+</nav>
 
 <!-- LIGHTBOX MODAL -->
 <div class="modal-backdrop" id="lightbox-modal" onclick="if(event.target===this) closeLightbox()">
@@ -2803,13 +3355,17 @@ function escHtml(s) {
     .replace(/"/g, "&quot;");
 }
 
-/* ================= THEME ================= */
+/* ================= THEME & WORKSPACE DOCK SYNC ================= */
 function applyTheme(t, skipSync) {
   state.theme = t;
   document.documentElement.setAttribute("data-theme", t);
   localStorage.setItem(KEY_THEME, t);
   const btn = document.getElementById("theme-toggle");
   if (btn) btn.textContent = t === "dark" ? "☀️ Light" : "🌙 Dark";
+  const dockTip = document.getElementById("dock-theme-tip");
+  if (dockTip) dockTip.textContent = t === "dark" ? "Light Mode" : "Dark Mode";
+  const mLbl = document.getElementById("mdock-theme-lbl");
+  if (mLbl) mLbl.textContent = t === "dark" ? "Light" : "Dark";
   if (!skipSync && state.user) {
     saveUserLocalCache();
     scheduleCloudSync();
@@ -2818,6 +3374,43 @@ function applyTheme(t, skipSync) {
 
 function toggleTheme() {
   applyTheme(state.theme === "dark" ? "light" : "dark");
+}
+
+function updateDockState() {
+  const isHub = state.viewMode === "hub";
+  const isSubj = state.viewMode === "subject";
+  const isAuth = state.viewMode === "auth";
+  document.getElementById("dock-hub")?.classList.toggle("active", isHub);
+  document.getElementById("dock-syllabus")?.classList.toggle("active", isSubj && state.activeTab === "syllabus");
+  document.getElementById("dock-account")?.classList.toggle("active", isAuth || document.getElementById("account-modal")?.classList.contains("open"));
+  document.getElementById("dock-ai")?.classList.toggle("active", !!state.aiOpen);
+  document.getElementById("mdock-hub")?.classList.toggle("active", isHub);
+  document.getElementById("mdock-syllabus")?.classList.toggle("active", isSubj);
+  document.getElementById("mdock-ai")?.classList.toggle("active", !!state.aiOpen);
+
+  const noteTotal = Object.keys(state.notes || {}).length;
+  const badge = document.getElementById("dock-notes-cnt");
+  if (badge) {
+    badge.style.display = noteTotal > 0 ? "inline-flex" : "none";
+    badge.textContent = noteTotal > 99 ? "99+" : String(noteTotal);
+  }
+}
+
+function openDockSyllabus() {
+  if (state.viewMode === "subject" && state.currentSubj) {
+    switchTab("syllabus");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else {
+    openSubject("coa", "syllabus");
+  }
+}
+
+function openDockNotes() {
+  if (state.viewMode === "subject" && state.currentSubj && DATA[state.currentSubj]) {
+    openNotebookModal(state.currentSubj);
+  } else {
+    openNotebookModal("all");
+  }
 }
 
 /* ================= SUPABASE AUTH & CLOUD STORAGE ================= */
@@ -3206,10 +3799,12 @@ async function signOutUser() {
 function openAccountModal() {
   renderAccountModalBody();
   document.getElementById("account-modal").classList.add("open");
+  updateDockState();
 }
 
 function closeAccountModal() {
   document.getElementById("account-modal").classList.remove("open");
+  updateDockState();
 }
 
 function forceCloudSync() {
@@ -3242,8 +3837,8 @@ function renderAccountModalBody() {
           <span class="mono" style="color:var(--muted); margin-left:6px;">${escHtml(s.code)}</span>
         </div>
         <div class="mono">
-          <span>${st.cut}/${st.total} Cut (${st.pct}%)</span>
-          <span style="color:var(--muted); margin-left:10px;">${subjLearnt}/${s.totalQuestions} Learnt</span>
+          <span>${st.cut}/${st.total} Done (${st.pct}%)</span>
+          <span style="color:var(--muted); margin-left:10px;">${subjLearnt}/${s.totalQuestions} Practised</span>
           <span style="color:var(--accent); margin-left:10px;">${subjNotes} Notes</span>
         </div>
       </div>
@@ -3271,7 +3866,7 @@ function renderAccountModalBody() {
     <div class="account-stats-grid">
       <div class="account-stat-cell">
         <div class="account-stat-val">${overallPct}%</div>
-        <div class="account-stat-lbl">Syllabus Cut</div>
+        <div class="account-stat-lbl">Syllabus Progress</div>
       </div>
       <div class="account-stat-cell">
         <div class="account-stat-val">${totalCut}/${totalTopics}</div>
@@ -3279,7 +3874,7 @@ function renderAccountModalBody() {
       </div>
       <div class="account-stat-cell">
         <div class="account-stat-val">${totalLearnt}/${totalQs}</div>
-        <div class="account-stat-lbl">PYQs Learnt</div>
+        <div class="account-stat-lbl">PYQs Practised</div>
       </div>
     </div>
 
@@ -3406,7 +4001,8 @@ function updateGlobalNavProgress() {
   });
   const pct = total ? Math.round((cut / total) * 100) : 0;
   const pill = document.getElementById("nav-progress-pill");
-  if (pill) pill.textContent = `Syllabus: ${cut}/${total} Cut (${pct}%)`;
+  if (pill) pill.textContent = `Syllabus: ${cut}/${total} Done (${pct}%)`;
+  updateDockState();
 }
 
 function triggerAnim(el, cls) {
@@ -3512,7 +4108,7 @@ function renderCurrentView() {
     subView.style.display = "none";
     authView.style.display = "flex";
     navTitle.textContent = "Account & Cloud Sync";
-    navSub.textContent = "Sign in to sync across devices or skip to use Local Storage";
+    navSub.textContent = "Sync study progress & notes or study as a Guest";
     renderAuthView();
     if (animMode) triggerAnim(authView, enterClass);
   } else if (state.viewMode === "subject" && state.currentSubj && DATA[state.currentSubj]) {
@@ -3524,7 +4120,7 @@ function renderCurrentView() {
     hub.style.display = "none";
     subView.style.display = "block";
     navTitle.textContent = `${s.name} (${s.code})`;
-    navSub.textContent = `${s.papers.length} Exam Papers · ${s.totalQuestions} Cropped PYQs`;
+    navSub.textContent = `${s.papers.length} Exam Papers · ${s.totalQuestions} Questions`;
     renderSubjectWorkspace(s);
     if (animMode === "tab") triggerAnim(document.getElementById("tab-content"), "tab-enter");
     else if (animMode) triggerAnim(subView, enterClass);
@@ -3535,11 +4131,12 @@ function renderCurrentView() {
     authView.style.display = "none";
     subView.style.display = "none";
     hub.style.display = "block";
-    navTitle.textContent = "Semester 4 · Exam & Syllabus Archive";
-    navSub.textContent = "PSIT B.Tech · 6 Subjects · 43 Papers · 1,012 PYQs";
+    navTitle.textContent = "Semester 4 · Study Portal";
+    navSub.textContent = "B.Tech CSE · 6 Subjects · 43 Exam Papers · 1,012 Questions";
     renderHub();
     if (animMode) triggerAnim(hub, enterClass);
   }
+  updateDockState();
 }
 
 /* ================= VIEW 0: AUTH / LOGIN & SKIP ================= */
@@ -3559,7 +4156,7 @@ function renderAuthView() {
 
   const backendNotice = state.backendChecked && !state.backendConfigured
     ? `<div class="auth-feedback is-warn">
-         <strong>Cloud Backend Pending:</strong> Add <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> to Vercel / <code>.env.local</code> to activate cloud accounts. Meanwhile, <strong>Skip Login</strong> works 100% offline with Local Storage!
+         <strong>Offline Mode Active:</strong> Cloud sync is currently unavailable—click <strong>Continue as Guest</strong> below and all progress &amp; notes stay saved on this device.
        </div>`
     : "";
 
@@ -3573,31 +4170,31 @@ function renderAuthView() {
     <div class="auth-shell">
       <div class="auth-info-panel">
         <div>
-          <span class="auth-kicker">SHIV · Account &amp; Cloud Sync</span>
-          <h1>Track Your Semester 4 Progress Everywhere</h1>
-          <p>Sign in with your own account to keep your Syllabus Cuts, ★ Highlights, and Learnt PYQs synced securely—or skip login anytime and store everything locally on this device.</p>
+          <span class="auth-kicker">SHIV · Cloud Sync</span>
+          <h1>Your Semester 4 Progress, Synced Everywhere</h1>
+          <p>Sign in to back up completed syllabus topics, priority highlights, practised questions, and personal study notes across devices—or continue instantly on this device as a Guest.</p>
         </div>
 
         <div class="auth-features">
           <div class="auth-feature-item">
             <div class="auth-feature-icon">01</div>
             <div>
-              <div class="auth-feature-title">Separate Student Accounts</div>
-              <div class="auth-feature-desc">Every student gets an isolated progress tracker &amp; live subject-wise report.</div>
+              <div class="auth-feature-title">Personal Study Workspace</div>
+              <div class="auth-feature-desc">Your syllabus tracker, PYQ checklist, and voice or text notes stay private to your account.</div>
             </div>
           </div>
           <div class="auth-feature-item">
             <div class="auth-feature-icon">02</div>
             <div>
-              <div class="auth-feature-title">Automatic Cloud Storage</div>
-              <div class="auth-feature-desc">Every Cut, Highlight, Undo/Redo, and Learnt PYQ syncs automatically across devices.</div>
+              <div class="auth-feature-title">Automatic Cloud Sync</div>
+              <div class="auth-feature-desc">Pick up seamlessly on your laptop, tablet, or phone with real-time cloud backup.</div>
             </div>
           </div>
           <div class="auth-feature-item">
             <div class="auth-feature-icon">03</div>
             <div>
-              <div class="auth-feature-title">Optional — Skip Anytime</div>
-              <div class="auth-feature-desc">No account required. Skip login to save all progress directly in your browser's local storage.</div>
+              <div class="auth-feature-title">Start Without Signing In</div>
+              <div class="auth-feature-desc">No account needed to study. Skip anytime to save everything locally in your browser.</div>
             </div>
           </div>
         </div>
@@ -3606,7 +4203,7 @@ function renderAuthView() {
       <div class="auth-card">
         <div class="auth-tabs" role="tablist">
           <button type="button" class="auth-tab ${state.authMode === 'signin' ? 'active' : ''}" onclick="setAuthMode('signin')">Sign In</button>
-          <button type="button" class="auth-tab ${state.authMode === 'signup' ? 'active' : ''}" onclick="setAuthMode('signup')">Create Account</button>
+          <button type="button" class="auth-tab ${state.authMode === 'signup' ? 'active' : ''}" onclick="setAuthMode('signup')">Sign Up</button>
           <button type="button" class="auth-tab ${state.authMode === 'reset' ? 'active' : ''}" onclick="setAuthMode('reset')">Reset</button>
         </div>
 
@@ -3623,7 +4220,7 @@ function renderAuthView() {
 
           <div class="auth-field">
             <label for="auth-email">Email Address</label>
-            <input class="auth-input" id="auth-email" type="email" required placeholder="student@example.com" autocomplete="email" />
+            <input class="auth-input" id="auth-email" type="email" required placeholder="you@college.edu" autocomplete="email" />
           </div>
 
           ${!isReset ? `
@@ -3654,7 +4251,7 @@ function renderAuthView() {
         </button>
 
         <button type="button" class="btn-box skip-btn" id="skip-auth-btn" onclick="skipAuth()">
-          Skip Login · Continue as Guest (Local Storage) →
+          Continue as Guest (Save on Device) →
         </button>
       </div>
     </div>
@@ -3662,6 +4259,15 @@ function renderAuthView() {
 }
 
 /* ================= VIEW 1: LANDING HUB ================= */
+function getStudentSubjectNote(s) {
+  if (!s) return "";
+  if (s.id === "da") return "";
+  if (s.id === "dbms") return "CS404 covers Transactions & Concurrency Control in Unit 4 and introduces NoSQL & MongoDB in Unit 5 — ask Shiv AI anytime for Unit 5 exam notes.";
+  if (s.id === "python") return "Legacy topics (Tkinter GUI & classic data structures) are grouped separately in Extra Topics at the end.";
+  if (s.id === "statistics") return "Additional past-paper math topics (PDEs, Fourier & ANOVA) are separated into Extra Topics so Units 1–5 stay focused on BS303 LPP.";
+  return s.note || "";
+}
+
 function renderHub() {
   let totalPapers = 0, totalQs = 0, totalTopics = 0, totalCut = 0;
   SUBJECT_ORDER.forEach(k => {
@@ -3691,12 +4297,12 @@ function renderHub() {
         <div>
           <div class="subj-stats-row">
             <span>Syllabus Progress</span>
-            <span class="mono">${st.cut}/${st.total} Cut (${st.pct}%)</span>
+            <span class="mono">${st.cut}/${st.total} Done (${st.pct}%)</span>
           </div>
           <div class="subj-prog-track"><div class="subj-prog-fill" style="width:${st.pct}%"></div></div>
           <div class="subj-actions" style="margin-top:12px;">
-            <button class="btn-box btn-accent" onclick="openSubject('${s.id}','syllabus')">Open Workspace →</button>
-            <button class="btn-box" title="Download Clubbed Original Papers PDF" onclick="downloadPdf('${s.combinedPdf}', '${escHtml(s.shortName)} Original Papers PDF')">📥 PDF</button>
+            <button class="btn-box btn-accent" onclick="openSubject('${s.id}','syllabus')">Open Subject →</button>
+            <button class="btn-box" title="Download Previous Year Papers PDF" onclick="downloadPdf('${s.combinedPdf}', '${escHtml(s.shortName)} Question Papers PDF')">📥 PDF</button>
           </div>
         </div>
       </article>
@@ -3706,24 +4312,20 @@ function renderHub() {
   document.getElementById("hub-view").innerHTML = `
     <div class="hero-box">
       <div>
-        <div class="hero-kicker">PSIT Kanpur · B.Tech Computer Science · Semester 4</div>
-        <h1>Structured PYQ &amp; Point-Wise Syllabus Portal</h1>
-        <p>Select any Semester 4 subject below to track official syllabus topics point-by-point (Cut &amp; Highlight with Undo/Redo), practice high-resolution unit-wise PYQ crops, or download offline archives.</p>
+        <div class="hero-kicker">B.Tech CSE · Semester 4</div>
+        <h1>Master Your Syllabus &amp; Past Exam Questions</h1>
+        <p>Track every syllabus topic unit-by-unit, practise previous year exam questions with Shiv AI explanations, write or dictate study notes, and sync across devices.</p>
       </div>
       <div class="hero-metrics">
         <div class="metric-cell"><div class="metric-num">${SUBJECT_ORDER.length}</div><div class="metric-lbl">Subjects</div></div>
         <div class="metric-cell"><div class="metric-num">${totalPapers}</div><div class="metric-lbl">Papers</div></div>
-        <div class="metric-cell"><div class="metric-num">${totalQs}</div><div class="metric-lbl">PYQ Crops</div></div>
+        <div class="metric-cell"><div class="metric-num">${totalQs}</div><div class="metric-lbl">Past Qs</div></div>
       </div>
     </div>
 
-    <div class="alert-banner">
-      Archive Transparency: 43 valid AKTU question papers verified across all 6 subjects. Source file <code>DA\\2020-21.pdf</code> was corrupt/empty (0 valid pages) and excluded; trailing third-party promo pages in <code>DA\\2019-20.pdf</code> were stripped cleanly. Out-of-syllabus legacy AKTU questions (e.g., Math-IV PDEs/Fourier/ANOVA vs BS303 LPP, Tkinter GUI, RB-Tree/B-Tree/Binomial Heap) are isolated under each subject's <strong>Out of Syllabus</strong> tab.
-    </div>
-
     <div class="section-heading-row">
-      <h2>Choose a Semester 4 Subject</h2>
-      <span class="mono" style="font-size:12px; color:var(--muted);">Overall Syllabus: ${totalCut}/${totalTopics} topics cut</span>
+      <h2>Semester 4 Subjects</h2>
+      <span class="mono" style="font-size:12px; color:var(--muted);">Overall Progress: ${totalCut}/${totalTopics} Topics Done</span>
     </div>
 
     <div class="landing-grid">${cardsHtml}</div>
@@ -3733,7 +4335,8 @@ function renderHub() {
 /* ================= VIEW 2: SUBJECT WORKSPACE ================= */
 function renderSubjectWorkspace(s) {
   const st = getSyllabusStats(s.id);
-  const noteBlock = s.note ? `<div class="alert-banner" style="margin:12px 0 0 0; font-size:12.5px;">${escHtml(s.note)}</div>` : "";
+  const cleanNote = getStudentSubjectNote(s);
+  const noteBlock = cleanNote ? `<div class="alert-banner" style="margin:12px 0 0 0; font-size:12.5px;">${escHtml(cleanNote)}</div>` : "";
   const subjNote = state.notes[`subj:${s.id}`];
   const subjNoteCount = getSubjectNoteCount(s.id);
   const subjNotePreview = subjNote ? `
@@ -3749,7 +4352,8 @@ function renderSubjectWorkspace(s) {
     ...s.units.map(u => {
       if (u.id === "bonus" && u.count === 0) return "";
       const cls = `unit-tab ${u.id === 'bonus' ? 'bonus-tab' : ''} ${state.activeTab === u.id ? 'active' : ''}`;
-      return `<button class="${cls}" onclick="switchTab('${u.id}')">${escHtml(u.short)} <span class="tab-cnt">${u.count}</span></button>`;
+      const label = u.id === "bonus" ? "Extra Topics" : u.short;
+      return `<button class="${cls}" onclick="switchTab('${u.id}')">${escHtml(label)} <span class="tab-cnt">${u.count}</span></button>`;
     })
   ].join("");
 
@@ -3770,10 +4374,10 @@ function renderSubjectWorkspace(s) {
         ${subjNotePreview}
       </div>
       <div class="pdf-actions-group">
-        <button class="btn-box ${subjNote ? 'btn-accent' : ''}" onclick="openNoteModal('subj:${s.id}', 'Subject Note', '${escHtml(s.name)}', '${s.id}')">${subjNote ? "📝 Edit Subject Note" : "+ Subject Note"}</button>
+        <button class="btn-box ${subjNote ? 'btn-accent' : ''}" onclick="openNoteModal('subj:${s.id}', 'Subject Note', '${escHtml(s.name)}', '${s.id}')">${subjNote ? "📝 Edit Note" : "+ Subject Note"}</button>
         <button class="btn-box" onclick="openNotebookModal('${s.id}')">📓 My Notes (${subjNoteCount})</button>
-        <button class="btn-box btn-dark" onclick="downloadPdf('${s.combinedPdf}', '${escHtml(s.shortName)} All Original PYQ Papers')">📥 Full Papers PDF</button>
-        <button class="btn-box btn-accent" onclick="downloadPdf('${s.bankPdf}', '${escHtml(s.shortName)} Unit-Wise PYQ Bank')">📄 Unit-Wise PYQs PDF</button>
+        <button class="btn-box btn-dark" onclick="downloadPdf('${s.combinedPdf}', '${escHtml(s.shortName)} Question Papers PDF')">📥 Papers PDF</button>
+        <button class="btn-box btn-accent" onclick="downloadPdf('${s.bankPdf}', '${escHtml(s.shortName)} Unit-Wise PYQs')">📄 Unit-Wise PDF</button>
       </div>
     </div>
 
@@ -3814,14 +4418,14 @@ function renderSyllabusTrackerHtml(s, st) {
         ` : "";
         return `
           <div class="${rowCls}" data-topic-id="${escHtml(p.id)}">
-            <button type="button" class="topic-main-btn" onclick="toggleTopicCut('${s.id}', '${p.id}')" title="Click to toggle Cut / Completed">
+            <button type="button" class="topic-main-btn" onclick="toggleTopicCut('${s.id}', '${p.id}')" title="Mark topic as completed">
               <span class="topic-check">${isCut ? "✓" : ""}</span>
               <span class="topic-text">${escHtml(p.text)}</span>
             </button>
             <div class="topic-row-btns">
               <button type="button" class="mini-btn ${tNote ? 'active-note' : ''}" onclick="openNoteModal('${tNoteKey}', 'Topic Note · ${escHtml(u.short)}', '${escHtml(p.text)}', '${s.id}')" title="${tNote ? 'Edit topic note' : 'Add topic note'}">${tNote ? "📝" : "+📝"}</button>
-              <button type="button" class="mini-btn ${isHl ? 'active-hl' : ''}" onclick="toggleTopicHighlight('${s.id}', '${p.id}')" title="Highlight topic">★</button>
-              <button type="button" class="mini-btn ${isCut ? 'active-cut' : ''}" onclick="toggleTopicCut('${s.id}', '${p.id}')" title="${isCut ? 'Restore topic' : 'Cut / Complete topic'}">${isCut ? "Done" : "Cut"}</button>
+              <button type="button" class="mini-btn ${isHl ? 'active-hl' : ''}" onclick="toggleTopicHighlight('${s.id}', '${p.id}')" title="Highlight priority topic">★</button>
+              <button type="button" class="mini-btn ${isCut ? 'active-cut' : ''}" onclick="toggleTopicCut('${s.id}', '${p.id}')" title="${isCut ? 'Restore topic' : 'Strike through as done'}">${isCut ? "Done" : "Strike"}</button>
             </div>
           </div>
           ${notePreview}
@@ -3841,11 +4445,11 @@ function renderSyllabusTrackerHtml(s, st) {
           <div class="syl-unit-title-wrap">
             <span class="syl-unit-badge">${escHtml(u.short)}</span>
             <h3>${escHtml(u.title)}</h3>
-            <span class="syl-unit-hrs">· ${escHtml(u.hours)} · ${uCut}/${pts.length} Cut</span>
+            <span class="syl-unit-hrs">· ${escHtml(u.hours)} · ${uCut}/${pts.length} Done</span>
           </div>
           <div class="syl-unit-actions">
-            <button type="button" class="btn-box" onclick="toggleUnitAllCut('${s.id}', '${u.id}')">${allCut ? "↺ Uncut Unit" : "✓ Cut All"}</button>
-            <button type="button" class="btn-box btn-accent" onclick="switchTab('${u.id}')">View ${u.count} PYQs →</button>
+            <button type="button" class="btn-box" onclick="toggleUnitAllCut('${s.id}', '${u.id}')">${allCut ? "↺ Uncheck Unit" : "✓ Complete Unit"}</button>
+            <button type="button" class="btn-box btn-accent" onclick="switchTab('${u.id}')">Practise ${u.count} PYQs →</button>
           </div>
         </div>
         <div class="syl-groups-grid">${groupsHtml}</div>
@@ -3857,8 +4461,8 @@ function renderSyllabusTrackerHtml(s, st) {
     <div class="tracker-bar">
       <div class="tracker-stats">
         <div class="tracker-nums">
-          <span>Syllabus Tracker: <strong class="mono">${st.cut} / ${st.total} Cut (${st.pct}%)</strong></span>
-          <span class="mono" style="color:var(--hl-ink);">★ ${st.hl} Highlighted</span>
+          <span>Syllabus Progress: <strong class="mono">${st.cut} / ${st.total} Done (${st.pct}%)</strong></span>
+          <span class="mono" style="color:var(--hl-ink);">★ ${st.hl} Priority</span>
         </div>
         <div class="prog-outer"><div class="prog-inner" style="width:${st.pct}%"></div></div>
       </div>
@@ -3870,9 +4474,9 @@ function renderSyllabusTrackerHtml(s, st) {
     </div>
 
     <div class="tracker-hint">
-      <span><strong>Cut Topic:</strong> Click any syllabus point or <code>Cut</code> to strike it off as completed.</span>
-      <span><strong>Highlight:</strong> Click <code>★</code> to flag priority topics.</span>
-      <span><strong>History:</strong> Every cut, uncut, highlight, or reset supports instant <strong>Undo / Redo</strong>.</span>
+      <span><strong>Mark Done:</strong> Click any topic or <code>Strike</code> to cross it off.</span>
+      <span><strong>Priority:</strong> Tap <code>★</code> to star important topics.</span>
+      <span><strong>History:</strong> Instant <strong>Undo / Redo</strong> synced to your profile.</span>
     </div>
 
     ${unitsHtml}
@@ -3928,8 +4532,8 @@ function renderUnitQuestionsHtml(s, unitKey) {
   if (allCards.length === 0) {
     cardsBody = `
       <div class="empty-state">
-        No matching legacy AKTU PYQs exist for <strong>${escHtml(unitMeta.short)} — ${escHtml(unitMeta.title)}</strong>.<br />
-        This module is newly aligned to the PSIT Sem 4 syllabus. Check the <strong>Official Syllabus</strong> tab for all point-wise exam topics!
+        <strong>${escHtml(unitMeta.short)} — ${escHtml(unitMeta.title)}</strong> is newly added to your current Semester 4 syllabus.<br />
+        Check the <strong>Official Syllabus</strong> tab for topic-by-topic tracking or ask <strong>Shiv AI</strong> for exam-ready solutions and examples!
       </div>
     `;
   } else if (filtered.length === 0) {
@@ -3942,8 +4546,8 @@ function renderUnitQuestionsHtml(s, unitKey) {
     ${papersBar}
     ${filterBar}
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <strong style="font-size:15px;">${escHtml(unitMeta.short)}: ${escHtml(unitMeta.title)}</strong>
-      <span class="mono" style="font-size:12px; color:var(--muted);">Showing ${filtered.length} of ${allCards.length} question cards</span>
+      <strong style="font-size:15px;">${escHtml(unitMeta.id === 'bonus' ? 'Extra Topics' : unitMeta.short)}: ${escHtml(unitMeta.title)}</strong>
+      <span class="mono" style="font-size:12px; color:var(--muted);">Showing ${filtered.length} of ${allCards.length} questions</span>
     </div>
     ${cardsBody}
   `;
@@ -3971,7 +4575,7 @@ function renderQuestionCard(card, num) {
     <div class="q-paper-frame" style="margin-top:8px;">
       <div class="q-paper-meta">
         <span>${escHtml(ins.yr)} · ${escHtml(ins.qNum)}</span>
-        <span>${escHtml(ins.marks)} Marks · Click image to zoom</span>
+        <span>${escHtml(ins.marks)} Marks · Click to zoom</span>
       </div>
       <img src="${escHtml(ins.img)}" loading="lazy" decoding="async" alt="${escHtml(card.title)}" onclick="openLightbox('${escHtml(ins.img)}', '${escHtml(ins.yr + ' · ' + ins.qNum + ' — ' + card.title)}')" />
     </div>
@@ -3995,9 +4599,9 @@ function renderQuestionCard(card, num) {
         <div class="q-badges">
           ${card.repeatCount > 1 ? `<span class="badge-rep">🔥 Repeated ${card.repeatCount}×</span>` : ""}
           <span class="badge-marks">${escHtml(card.marks)}M</span>
-          <button type="button" class="btn-ai" onclick="openShivAiForQuestion('${escHtml(card.id)}', ${num})" title="Ask Shiv AI for exam-ready answer">${TRISHUL_SVG} Ask Shiv AI</button>
+          <button type="button" class="btn-ai" onclick="openShivAiForQuestion('${escHtml(card.id)}', ${num})" title="Ask Shiv AI for an exam-ready answer">${TRISHUL_SVG} Ask Shiv AI</button>
           <button type="button" class="btn-note ${qNote ? 'has-note' : ''}" onclick="openNoteModal('${qNoteKey}', 'Question Note · #${num}', '${escHtml(card.title)}', '${escHtml(state.currentSubj || '')}')" title="${qNote ? 'Edit question note' : 'Add note to this question'}">${qNote ? "📝 Note" : "+ Note"}</button>
-          <button type="button" class="btn-learnt ${isL ? 'active' : ''}" onclick="toggleQuestionLearnt('${card.id}')">${isL ? "✓ Learnt" : "Mark Learnt"}</button>
+          <button type="button" class="btn-learnt ${isL ? 'active' : ''}" onclick="toggleQuestionLearnt('${card.id}')">${isL ? "✓ Done" : "Mark Done"}</button>
         </div>
       </div>
       ${instTabs}
@@ -4055,8 +4659,8 @@ async function downloadPdf(url, label) {
   const fillEl = document.getElementById("dl-fill");
   const pctEl = document.getElementById("dl-pct");
 
-  titleEl.textContent = `Downloading ${label}...`;
-  subEl.textContent = url;
+  titleEl.textContent = `Preparing ${label}...`;
+  subEl.textContent = "Downloading PDF from study library";
   fillEl.style.width = "10%";
   pctEl.textContent = "Starting...";
   modal.classList.add("open");
@@ -4148,6 +4752,10 @@ function openNoteModal(noteKey, scopeLabel, targetTitle, subjId) {
 }
 
 function closeNoteModal() {
+  if (typeof stopVoiceDictation === "function" && activeVoice?.targetId === "note") {
+    stopVoiceDictation(true);
+  }
+  unmountVoiceCanvas("note");
   document.getElementById("note-modal").classList.remove("open");
   state.noteEditor = null;
 }
@@ -4179,7 +4787,9 @@ function insertNoteSnippet(snippet) {
 function updateNoteCharCount() {
   const ta = document.getElementById("note-editor-textarea");
   const el = document.getElementById("note-char-count");
-  if (ta && el) el.textContent = `${ta.value.length} chars`;
+  if (ta && el) {
+    el.textContent = `${ta.value.length} chars · Ctrl+Enter to save · ${state.user ? "Cloud + Device" : "Saved on Device"}`;
+  }
 }
 
 function saveCurrentNote() {
@@ -4205,8 +4815,8 @@ function saveCurrentNote() {
   persistNotes();
   closeNoteModal();
   renderCurrentView();
-  if (document.getElementById("notebook-modal")?.classList.contains("open") && state.currentSubj) {
-    renderNotebookModalBody(state.currentSubj);
+  if (document.getElementById("notebook-modal")?.classList.contains("open")) {
+    renderNotebookModalBody(state.notebookSubj || state.currentSubj || "all");
   }
 }
 
@@ -4216,14 +4826,15 @@ function deleteCurrentNote() {
   persistNotes();
   closeNoteModal();
   renderCurrentView();
-  if (document.getElementById("notebook-modal")?.classList.contains("open") && state.currentSubj) {
-    renderNotebookModalBody(state.currentSubj);
+  if (document.getElementById("notebook-modal")?.classList.contains("open")) {
+    renderNotebookModalBody(state.notebookSubj || state.currentSubj || "all");
   }
 }
 
 function openNotebookModal(subjId) {
+  state.notebookSubj = subjId || "all";
   state.notebookFilter = "all";
-  renderNotebookModalBody(subjId);
+  renderNotebookModalBody(state.notebookSubj);
   document.getElementById("notebook-modal").classList.add("open");
 }
 
@@ -4265,16 +4876,19 @@ function renderNoteModalBody() {
       <button type="button" class="note-snippet-btn" onclick="insertNoteSnippet('Steps:\\n1. ')">+ Steps</button>
     </div>
 
-    <textarea
-      id="note-editor-textarea"
-      class="note-textarea"
-      placeholder="Write your revision notes, key formulas, mnemonics, or exam tricks here..."
-      oninput="updateNoteCharCount()"
-      onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();saveCurrentNote();}"
-    >${escHtml(ed.text)}</textarea>
+    ${renderVoiceComposerHtml({
+      id: "note",
+      textareaId: "note-editor-textarea",
+      cls: "note-textarea",
+      placeholder: "Type or click the mic to dictate formulas, key points, or exam tricks...",
+      value: ed.text,
+      hint: "Click mic to dictate directly into your note",
+      onInput: "if(state.noteEditor)state.noteEditor.text=this.value;updateNoteCharCount();",
+      onKeyDown: "if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();saveCurrentNote();}if(event.altKey&&event.key.toLowerCase()==='m'){event.preventDefault();toggleVoiceDictation('note');}"
+    })}
 
     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:10px; flex-wrap:wrap;">
-      <span class="mono" style="font-size:11.5px; color:var(--muted);" id="note-char-count">${ed.text.length} chars · Ctrl+Enter to save · ${state.user ? "Cloud + Local" : "Local Storage"}</span>
+      <span class="mono" style="font-size:11.5px; color:var(--muted);" id="note-char-count">${ed.text.length} chars · Ctrl+Enter to save · ${state.user ? "Cloud + Device" : "Saved on Device"}</span>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         ${ed.hasExisting ? `<button type="button" class="btn-box" style="color:#e11d48; border-color:#e11d48;" onclick="deleteCurrentNote()">🗑 Delete</button>` : ""}
         <button type="button" class="btn-box" onclick="closeNoteModal()">Cancel</button>
@@ -4282,15 +4896,17 @@ function renderNoteModalBody() {
       </div>
     </div>
   `;
+  mountVoiceCanvas("note", "note-editor-textarea");
 }
 
 function renderNotebookModalBody(subjId) {
   const box = document.getElementById("notebook-modal-body");
-  const s = DATA[subjId];
-  if (!box || !s) return;
+  if (!box) return;
+  const isAll = !subjId || subjId === "all" || !DATA[subjId];
+  const s = isAll ? null : DATA[subjId];
 
   const entries = Object.entries(state.notes)
-    .filter(([, n]) => n && n.subjId === subjId)
+    .filter(([, n]) => n && (isAll || n.subjId === subjId))
     .sort((a, b) => String(b[1].updatedAt || "").localeCompare(String(a[1].updatedAt || "")));
 
   const filtered = state.notebookFilter === "all"
@@ -4298,34 +4914,42 @@ function renderNotebookModalBody(subjId) {
     : entries.filter(([, n]) => (n.tag || "Note") === state.notebookFilter);
 
   const filterHtml = ["all", ...NOTE_TAGS].map(t =>
-    `<button type="button" class="f-pill ${state.notebookFilter === t ? 'active' : ''}" onclick="setNotebookFilter('${subjId}', '${t}')">${t === "all" ? `All (${entries.length})` : escHtml(t)}</button>`
+    `<button type="button" class="f-pill ${state.notebookFilter === t ? 'active' : ''}" onclick="setNotebookFilter('${isAll ? 'all' : subjId}', '${t}')">${t === "all" ? `All (${entries.length})` : escHtml(t)}</button>`
   ).join("");
 
-  const listHtml = filtered.length ? filtered.map(([k, n]) => `
-    <div class="notebook-item">
-      <div class="notebook-item-hdr">
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <span class="note-tag-pill">${escHtml(n.tag || "Note")}</span>
-          <span class="mono" style="font-size:11px; color:var(--muted);">${escHtml(n.scope || "Note")}</span>
+  const listHtml = filtered.length ? filtered.map(([k, n]) => {
+    const subjMeta = n.subjId && DATA[n.subjId] ? DATA[n.subjId] : null;
+    const subjBadge = isAll && subjMeta ? `<span class="code-tag" style="font-size:10px;padding:1px 6px;">${escHtml(subjMeta.shortName)}</span>` : "";
+    return `
+      <div class="notebook-item">
+        <div class="notebook-item-hdr">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            ${subjBadge}
+            <span class="note-tag-pill">${escHtml(n.tag || "Note")}</span>
+            <span class="mono" style="font-size:11px; color:var(--muted);">${escHtml(n.scope || "Note")}</span>
+          </div>
+          <button type="button" class="mini-btn" onclick="openNoteModal('${escHtml(k)}', '${escHtml(n.scope || 'Note')}', '${escHtml(n.title || (s ? s.name : 'Study Note'))}', '${escHtml(n.subjId || '')}')">✎ Edit</button>
         </div>
-        <button type="button" class="mini-btn" onclick="openNoteModal('${escHtml(k)}', '${escHtml(n.scope || 'Note')}', '${escHtml(n.title || s.name)}', '${subjId}')">✎ Edit</button>
+        <div style="font-size:13px; font-weight:700;">${escHtml(n.title || (subjMeta ? subjMeta.name : "Study Note"))}</div>
+        <div class="note-preview-text">${escHtml(n.text)}</div>
       </div>
-      <div style="font-size:13px; font-weight:700;">${escHtml(n.title || s.name)}</div>
-      <div class="note-preview-text">${escHtml(n.text)}</div>
-    </div>
-  `).join("") : `
+    `;
+  }).join("") : `
     <div class="empty-state" style="padding:24px;">
-      No notes saved here yet. Click <strong>+📝</strong> on any syllabus topic, <strong>+ Note</strong> on any question, or <strong>+ Subject Note</strong> above!
+      No study notes saved yet. Tap <strong>+📝</strong> on any syllabus topic, <strong>+ Note</strong> on any question card, or create a note from any subject page.
     </div>
   `;
 
   box.innerHTML = `
     <div class="account-hdr" style="margin-bottom:12px;">
       <div>
-        <div class="auth-kicker" style="margin-bottom:6px;">${escHtml(s.code)} · Revision Notebook</div>
-        <h2 style="margin:0; font-size:19px;">${escHtml(s.name)} — My Notes</h2>
+        <div class="auth-kicker" style="margin-bottom:6px;">${s ? `${escHtml(s.code)} · Study Notebook` : "Semester 4 · Study Notebook"}</div>
+        <h2 style="margin:0; font-size:19px;">${s ? `${escHtml(s.name)} — My Notes` : "All Semester 4 Notes"}</h2>
       </div>
-      <button type="button" class="btn-box btn-dark" onclick="closeNotebookModal()">✕ Close</button>
+      <div style="display:flex; gap:8px; align-items:center;">
+        ${isAll ? `<button type="button" class="btn-box" onclick="closeNotebookModal();openNoteModal('general:sem4','General Note','Semester 4 Study Note','')">+ Quick Note</button>` : ""}
+        <button type="button" class="btn-box btn-dark" onclick="closeNotebookModal()">✕ Close</button>
+      </div>
     </div>
 
     <div class="filter-pills" style="margin-bottom:12px;">${filterHtml}</div>
@@ -4333,23 +4957,566 @@ function renderNotebookModalBody(subjId) {
   `;
 }
 
+/* ================= VOICE DICTATION & SPARKLE MOUND ENGINE ================= */
+const VOICE_TIER_FAINT = ".,:;~-=+'";
+const VOICE_TIER_LOW   = "()/|1?ijltfrxvnucz";
+const VOICE_TIER_MID   = "JUYXCLQ0Zmwqpdbkhao";
+const VOICE_TIER_HIGH  = "*#%&8$BMW@";
+
+const voiceMounts = {};
+let activeVoice = null; // { targetId, textareaId, recognition, stream, audioCtx, analyser, freqBuf, phase, startedAt, committedWords, lastInterim, insertAt }
+let voiceMirrorDiv = null;
+
+function voiceHashNoise(a, b, c) {
+  const s = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453;
+  return s - Math.floor(s);
+}
+function voiceSmooth(v) {
+  const x = v < 0 ? 0 : v > 1 ? 1 : v;
+  return x * x * (3 - 2 * x);
+}
+function voicePickChar(v) {
+  const tier = v < 0.14 ? VOICE_TIER_FAINT : v < 0.40 ? VOICE_TIER_LOW : v < 0.65 ? VOICE_TIER_MID : VOICE_TIER_HIGH;
+  return tier[(Math.random() * tier.length) | 0];
+}
+
+function getTextareaCaretCoords(ta) {
+  if (!ta) return { x: 80, y: 24 };
+  if (!voiceMirrorDiv) {
+    voiceMirrorDiv = document.createElement("div");
+    voiceMirrorDiv.setAttribute("aria-hidden", "true");
+    voiceMirrorDiv.style.position = "fixed";
+    voiceMirrorDiv.style.top = "-9999px";
+    voiceMirrorDiv.style.left = "-9999px";
+    voiceMirrorDiv.style.visibility = "hidden";
+    voiceMirrorDiv.style.pointerEvents = "none";
+    voiceMirrorDiv.style.whiteSpace = "pre-wrap";
+    voiceMirrorDiv.style.wordWrap = "break-word";
+    voiceMirrorDiv.style.overflowWrap = "break-word";
+    document.body.appendChild(voiceMirrorDiv);
+  }
+  const cs = window.getComputedStyle(ta);
+  const props = [
+    "fontFamily", "fontSize", "fontWeight", "fontStyle", "letterSpacing",
+    "lineHeight", "textTransform", "wordSpacing", "paddingTop", "paddingRight",
+    "paddingBottom", "paddingLeft", "borderTopWidth", "borderRightWidth",
+    "borderBottomWidth", "borderLeftWidth", "boxSizing"
+  ];
+  props.forEach(p => { voiceMirrorDiv.style[p] = cs[p]; });
+  voiceMirrorDiv.style.width = `${ta.clientWidth}px`;
+  const pos = typeof ta.selectionEnd === "number" ? ta.selectionEnd : ta.value.length;
+  voiceMirrorDiv.textContent = ta.value.slice(0, pos);
+  const marker = document.createElement("span");
+  marker.textContent = "\u200b";
+  voiceMirrorDiv.appendChild(marker);
+  const mr = marker.getBoundingClientRect();
+  const vr = voiceMirrorDiv.getBoundingClientRect();
+  const x = Math.max(16, Math.min(Math.max(24, ta.clientWidth - 22), mr.left - vr.left));
+  const y = Math.max(14, Math.min(Math.max(18, ta.clientHeight - 10), (mr.top - vr.top) - ta.scrollTop + 8));
+  return { x, y };
+}
+
+function renderVoiceComposerHtml({ id, textareaId, cls, placeholder, value, hint, onInput, onKeyDown, sendBtnHtml }) {
+  const isThisLive = activeVoice && activeVoice.targetId === id;
+  const phase = isThisLive ? activeVoice.phase : "idle";
+  const isLive = phase === "listening" || phase === "thinking";
+  const secs = isThisLive && activeVoice.startedAt ? Math.floor((Date.now() - activeVoice.startedAt) / 1000) : 0;
+  const timerStr = phase === "thinking" ? "thinking" : `0:${String(Math.min(59, secs)).padStart(2, "0")}`;
+  const micBtnLabel = phase === "listening" ? "Stop voice dictation" : "Start voice dictation";
+
+  return `
+    <div class="voice-shell ${isLive ? "is-listening" : ""}" id="voice-shell-${id}">
+      <textarea
+        id="${textareaId}"
+        class="voice-textarea ${cls || ""}"
+        placeholder="${escHtml(placeholder || "")}"
+        oninput="${onInput || ""}"
+        onkeydown="${onKeyDown || ""}"
+      >${escHtml(value || "")}</textarea>
+      <canvas class="voice-sparkle-canvas" id="voice-canvas-${id}" aria-hidden="true"></canvas>
+      <div class="voice-mound-bar">
+        <div class="voice-live-stream" id="voice-stream-${id}" aria-live="polite">
+          <span>${isThisLive && activeVoice.lastInterim ? `<span class="voice-interim-chip">${escHtml(activeVoice.lastInterim)}</span>` : escHtml(hint || "Click mic to speak")}</span>
+        </div>
+        <div class="voice-hud-controls">
+          <div class="voice-status-pill ${isLive ? "is-visible" : ""}" id="voice-pill-${id}">
+            <span class="voice-status-dot"></span>
+            <span id="voice-timer-${id}">${timerStr}</span>
+          </div>
+          <button
+            type="button"
+            class="voice-mic-btn ${isLive ? "is-active" : ""}"
+            id="voice-mic-${id}"
+            onclick="toggleVoiceDictation('${id}')"
+            aria-label="${micBtnLabel}"
+            title="Voice dictate (Alt+M)"
+          >
+            <span class="v-icon-layer ${phase === "idle" ? "is-on" : ""}" data-vstate="idle">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="2.5" width="6" height="12" rx="3"/>
+                <path d="M5 11a7 7 0 0 0 14 0"/>
+                <path d="M12 18v3.5"/>
+              </svg>
+            </span>
+            <span class="v-icon-layer ${phase === "listening" ? "is-on" : ""}" data-vstate="listening">
+              <span class="v-stop-sq" aria-hidden="true"></span>
+            </span>
+            <span class="v-icon-layer ${phase === "thinking" ? "is-on" : ""}" data-vstate="thinking">
+              <span class="v-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+            </span>
+          </button>
+          ${sendBtnHtml || ""}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function updateVoiceHudUI(id) {
+  const shell = document.getElementById(`voice-shell-${id}`);
+  const btn = document.getElementById(`voice-mic-${id}`);
+  const pill = document.getElementById(`voice-pill-${id}`);
+  const timer = document.getElementById(`voice-timer-${id}`);
+  if (!shell || !btn) return;
+  const isThis = activeVoice && activeVoice.targetId === id;
+  const phase = isThis ? activeVoice.phase : "idle";
+  const isLive = phase === "listening" || phase === "thinking";
+  shell.classList.toggle("is-listening", isLive);
+  btn.classList.toggle("is-active", isLive);
+  btn.setAttribute("aria-label", phase === "listening" ? "Stop voice dictation" : "Start voice dictation");
+  btn.querySelectorAll(".v-icon-layer").forEach(el => {
+    el.classList.toggle("is-on", el.getAttribute("data-vstate") === phase);
+  });
+  if (pill) pill.classList.toggle("is-visible", isLive);
+  if (timer && isThis) {
+    if (phase === "thinking") timer.textContent = "thinking";
+    else {
+      const s = Math.floor((Date.now() - activeVoice.startedAt) / 1000);
+      timer.textContent = `0:${String(Math.min(59, s)).padStart(2, "0")}`;
+    }
+  }
+}
+
+function unmountVoiceCanvas(id) {
+  const m = voiceMounts[id];
+  if (!m) return;
+  if (m.raf) cancelAnimationFrame(m.raf);
+  if (m.ro) m.ro.disconnect();
+  if (m.io) m.io.disconnect();
+  delete voiceMounts[id];
+}
+
+function emitSparklesToCaret(id, textLen = 10) {
+  const m = voiceMounts[id];
+  const ta = document.getElementById(m?.textareaId || "");
+  if (!m || !m.w || !m.h || !ta) return;
+  if (m.reduced) return;
+
+  const { x: tx, y: ty } = getTextareaCaretCoords(ta);
+  const moundY = m.h - 36; // crest above .voice-mound-bar
+  const moundCenter = m.w * (0.50 + 0.04 * Math.sin(m.clock * 1.1));
+  const count = Math.min(28, Math.max(10, Math.round(textLen * 1.6)));
+
+  m.pulseUntil = Math.max(m.pulseUntil || 0, m.clock + 1.05);
+
+  for (let k = 0; k < count; k++) {
+    const sx = moundCenter + (Math.random() - 0.5) * m.w * 0.36;
+    const sy = moundY - 2 - Math.random() * 14;
+    const x1 = tx + (Math.random() - 0.5) * 28;
+    const y1 = ty + (Math.random() - 0.5) * 14;
+    m.particles.push({
+      born: m.clock + Math.random() * 0.22,
+      dur: 0.42 + Math.random() * 0.24,
+      x0: sx,
+      y0: sy,
+      cx: (sx + x1) * 0.5 + (Math.random() - 0.5) * 46,
+      cy: Math.min(sy, y1) - 10 - Math.random() * 24,
+      x1,
+      y1,
+      size: 1.5 + Math.random() * 1.5,
+      alt: (k % 3) === 0,
+    });
+  }
+}
+
+function mountVoiceCanvas(id, textareaId) {
+  unmountVoiceCanvas(id);
+  const shell = document.getElementById(`voice-shell-${id}`);
+  const canvas = document.getElementById(`voice-canvas-${id}`);
+  if (!shell || !canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const m = {
+    id,
+    textareaId,
+    w: 0,
+    h: 0,
+    dpr: 1,
+    clock: 0,
+    env: 0,
+    pulseUntil: 0,
+    chars: [],
+    particles: [],
+    reduced: mq.matches,
+    visible: true,
+    raf: 0,
+    ro: null,
+    io: null,
+  };
+  voiceMounts[id] = m;
+
+  const resize = () => {
+    const r = shell.getBoundingClientRect();
+    m.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    m.w = r.width;
+    m.h = r.height;
+    canvas.width = Math.max(1, Math.round(m.w * m.dpr));
+    canvas.height = Math.max(1, Math.round(m.h * m.dpr));
+    canvas.style.width = `${m.w}px`;
+    canvas.style.height = `${m.h}px`;
+  };
+  resize();
+  m.ro = new ResizeObserver(resize);
+  m.ro.observe(shell);
+  m.io = new IntersectionObserver(([en]) => { m.visible = en.isIntersecting; });
+  m.io.observe(shell);
+
+  let last = performance.now();
+  let secTick = -1;
+
+  const moundShape = (x, t, ampBoost) => {
+    const c = m.w * (0.50 + 0.04 * Math.sin(t * 0.9) + 0.02 * Math.sin(t * 2.1 + 1));
+    const dx = Math.abs(x - c) / (m.w * 0.36);
+    const tri = dx < 1 ? Math.pow(1 - dx, 1.2) : 0;
+    const gau = Math.exp(-Math.pow((x - c) / (m.w * 0.16), 2));
+    const sec = 0.28 * Math.exp(-Math.pow((x - c - m.w * 0.11 * Math.sin(t * 1.4 + 1)) / (m.w * 0.07), 2));
+    const mod = 0.65 + 0.22 * (0.5 + 0.5 * Math.sin(t * 8.1)) + ampBoost * 0.45;
+    return ((0.58 * tri + 0.42 * gau + sec) / 1.05) * mod;
+  };
+
+  const tick = (now) => {
+    m.raf = requestAnimationFrame(tick);
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (!m.visible || document.hidden || m.w === 0) return;
+
+    m.clock += dt;
+    const t = m.clock;
+    const isLive = activeVoice && activeVoice.targetId === id;
+    const phase = isLive ? activeVoice.phase : "idle";
+
+    if (isLive) {
+      const curSec = Math.floor((Date.now() - activeVoice.startedAt) / 1000);
+      if (curSec !== secTick) {
+        secTick = curSec;
+        updateVoiceHudUI(id);
+      }
+    }
+
+    // Read real audio mic loudness if Web Audio analyser is active
+    let audioBoost = 0;
+    if (isLive && activeVoice.analyser && activeVoice.freqBuf) {
+      activeVoice.analyser.getByteFrequencyData(activeVoice.freqBuf);
+      let sum = 0;
+      for (let i = 0; i < activeVoice.freqBuf.length; i++) sum += activeVoice.freqBuf[i];
+      audioBoost = Math.min(1, (sum / (activeVoice.freqBuf.length * 95)));
+    }
+
+    const targetEnv = phase === "listening"
+      ? 0.92
+      : phase === "thinking"
+        ? 0.30
+        : m.clock < m.pulseUntil
+          ? 0.58 * voiceSmooth((m.pulseUntil - m.clock) / 0.85)
+          : 0;
+    m.env += (targetEnv - m.env) * Math.min(1, dt * 8);
+
+    ctx.setTransform(m.dpr, 0, 0, m.dpr, 0, 0);
+    ctx.clearRect(0, 0, m.w, m.h);
+
+    if (m.env < 0.008 && m.particles.length === 0) return;
+
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    const cs = getComputedStyle(document.documentElement);
+    const col1 = (cs.getPropertyValue("--sparkle-1") || (isDark ? "169,210,241" : "59,76,202")).trim();
+    const col2 = (cs.getPropertyValue("--sparkle-2") || (isDark ? "111,211,176" : "14,116,144")).trim();
+
+    // 1. Acoustic Glyph Shimmer Mound sitting cleanly on bottom edge above the HUD bar
+    if (m.env > 0.01) {
+      const cw = 5.4;
+      const rh = 7.4;
+      const cols = Math.floor((m.w - 16) / cw);
+      const x0 = (m.w - cols * cw) / 2;
+      const rows = 5;
+      const moundBaseY = m.h - 37;
+      if (m.chars.length !== cols * rows) m.chars = new Array(cols * rows).fill("");
+      ctx.font = `600 8px "JetBrains Mono", Consolas, monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      for (let ci = 0; ci < cols; ci++) {
+        const x = x0 + (ci + 0.5) * cw;
+        const hp = m.env * 28 * moundShape(x, t, audioBoost);
+        for (let r = 0; r < rows; r++) {
+          const yc = r * rh + 3;
+          const d = hp - yc;
+          if (d < -4 && !(r === 0 && m.env > 0.25 && Math.abs(x - m.w * 0.5) < m.w * 0.34)) continue;
+          let lv = d > 0 ? Math.min(1, d / 18 + 0.22) : 0.14;
+          const n = m.reduced ? 0.7 : voiceHashNoise(ci, r, Math.floor(t * 12));
+          if (r > 0 && n < 0.12 * (1 - lv)) continue;
+          lv = Math.min(1, lv * (0.72 + 0.42 * n));
+          const alpha = (isDark ? 0.25 + 0.75 * lv : 0.32 + 0.65 * lv) * Math.min(1, m.env * 2.2);
+          const idx = ci * rows + r;
+          if (!m.chars[idx] || (!m.reduced && Math.random() < 0.30)) m.chars[idx] = voicePickChar(lv);
+          ctx.fillStyle = `rgba(${(ci + r) % 4 === 0 ? col2 : col1},${alpha.toFixed(3)})`;
+          ctx.fillText(m.chars[idx], x, moundBaseY - yc);
+        }
+      }
+    }
+
+    // 2. Bezier Sparkle Streams peeling from Mound -> Word Caret inside Textarea
+    if (!m.reduced && m.particles.length > 0) {
+      const at = (p, u) => {
+        const q = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+        const a = 1 - q;
+        return [a * a * p.x0 + 2 * a * q * p.cx + q * q * p.x1, a * a * p.y0 + 2 * a * q * p.cy + q * q * p.y1];
+      };
+      const keep = [];
+      for (const p of m.particles) {
+        const age = t - p.born;
+        if (age < 0) { keep.push(p); continue; }
+        const u = age / p.dur;
+        if (u > 1.38) continue;
+        keep.push(p);
+
+        const fade = u <= 1 ? 1 : 1 - (u - 1) / 0.38;
+        const [x, y] = at(p, Math.min(1, u));
+        const jx = u > 1 ? (Math.random() - 0.5) * 1.8 : 0;
+        const jy = u > 1 ? (Math.random() - 0.5) * 1.8 : 0;
+        const rgb = p.alt ? col2 : col1;
+
+        if (u > 0.04 && u < 1) {
+          const [bx, by] = at(p, Math.max(0, u - 0.08));
+          const g = ctx.createLinearGradient(bx, by, x, y);
+          g.addColorStop(0, `rgba(${rgb},0)`);
+          g.addColorStop(1, `rgba(${rgb},${((isDark ? 0.52 : 0.44) * fade).toFixed(3)})`);
+          ctx.strokeStyle = g;
+          ctx.lineWidth = Math.max(1, p.size * 0.65);
+          ctx.beginPath();
+          ctx.moveTo(bx, by);
+          ctx.lineTo(x, y);
+          ctx.stroke();
+        }
+        ctx.fillStyle = `rgba(${rgb},${((isDark ? 0.96 : 0.88) * fade).toFixed(3)})`;
+        ctx.fillRect(x + jx - p.size / 2, y + jy - p.size / 2, p.size, p.size);
+      }
+      m.particles = keep;
+    }
+
+    // 3. Theme-Aware Subtle Bloom Pass (additive lighter in Dark, soft ink halo in Light)
+    if ("filter" in ctx && m.env > 0.02) {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalCompositeOperation = isDark ? "lighter" : "source-over";
+      ctx.globalAlpha = isDark ? 0.68 : 0.20;
+      ctx.filter = `blur(${((isDark ? 2.8 : 1.6) * m.dpr).toFixed(1)}px)`;
+      ctx.drawImage(canvas, 0, 0);
+      ctx.restore();
+    }
+  };
+  m.raf = requestAnimationFrame(tick);
+}
+
+function insertDictatedChunk(id, textareaId, chunk) {
+  const ta = document.getElementById(textareaId);
+  if (!ta || !chunk) return;
+  const clean = chunk.trim();
+  if (!clean) return;
+  const val = ta.value;
+  const sep = val && !/[\s\n]$/.test(val) ? " " : "";
+  ta.value = val + sep + clean;
+  ta.scrollTop = ta.scrollHeight;
+  ta.setSelectionRange(ta.value.length, ta.value.length);
+  if (id === "note" && state.noteEditor) {
+    state.noteEditor.text = ta.value;
+    updateNoteCharCount();
+  } else if (id === "ai") {
+    state.aiDraft = ta.value;
+  }
+  emitSparklesToCaret(id, clean.length);
+}
+
+function stopVoiceDictation(immediate = false) {
+  const ses = activeVoice;
+  if (!ses) return;
+  const { targetId, recognition, stream, audioCtx } = ses;
+  if (recognition) {
+    try { recognition.onend = null; recognition.onerror = null; recognition.stop(); } catch {}
+  }
+  if (stream) {
+    try { stream.getTracks().forEach(tr => tr.stop()); } catch {}
+  }
+  if (audioCtx) {
+    try { audioCtx.close(); } catch {}
+  }
+  if (immediate) {
+    activeVoice = null;
+    updateVoiceHudUI(targetId);
+    return;
+  }
+  ses.phase = "thinking";
+  ses.lastInterim = "";
+  updateVoiceHudUI(targetId);
+  setTimeout(() => {
+    if (activeVoice === ses) {
+      activeVoice = null;
+      updateVoiceHudUI(targetId);
+      const stEl = document.getElementById(`voice-stream-${targetId}`);
+      if (stEl) stEl.innerHTML = `<span>Click mic to speak — sparkles stream straight into your text</span>`;
+    }
+  }, 520);
+}
+
+async function toggleVoiceDictation(targetId) {
+  const textareaId = targetId === "note" ? "note-editor-textarea" : "shiv-ai-input";
+  if (activeVoice && activeVoice.targetId === targetId) {
+    if (activeVoice.phase === "listening") stopVoiceDictation(false);
+    return;
+  }
+  if (activeVoice) stopVoiceDictation(true);
+
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const stEl = document.getElementById(`voice-stream-${targetId}`);
+  if (!SpeechRec) {
+    if (stEl) stEl.innerHTML = `<span style="color:var(--hl-ink);font-weight:600;">Voice dictation requires Chrome, Edge, or Safari.</span>`;
+    return;
+  }
+
+  const ses = {
+    targetId,
+    textareaId,
+    recognition: null,
+    stream: null,
+    audioCtx: null,
+    analyser: null,
+    freqBuf: null,
+    phase: "listening",
+    startedAt: Date.now(),
+    lastInterim: "",
+  };
+  activeVoice = ses;
+  updateVoiceHudUI(targetId);
+  if (stEl) stEl.innerHTML = `<span class="voice-interim-chip">Listening… speak naturally</span>`;
+
+  // Attach Web Audio microphone level analyzer for genuine reactive waveform
+  if (navigator.mediaDevices?.getUserMedia) {
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+      if (activeVoice !== ses) { stream.getTracks().forEach(t => t.stop()); return; }
+      ses.stream = stream;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        ses.audioCtx = new AC();
+        const src = ses.audioCtx.createMediaStreamSource(stream);
+        ses.analyser = ses.audioCtx.createAnalyser();
+        ses.analyser.fftSize = 64;
+        src.connect(ses.analyser);
+        ses.freqBuf = new Uint8Array(ses.analyser.frequencyBinCount);
+      }
+    }).catch(() => {});
+  }
+
+  const rec = new SpeechRec();
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.lang = "en-IN";
+  ses.recognition = rec;
+
+  rec.onresult = (ev) => {
+    if (activeVoice !== ses) return;
+    let interim = "";
+    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+      const res = ev.results[i];
+      const txt = res[0]?.transcript || "";
+      if (res.isFinal) {
+        insertDictatedChunk(targetId, textareaId, txt);
+        ses.lastInterim = "";
+      } else {
+        interim += txt;
+      }
+    }
+    ses.lastInterim = interim.trim();
+    const sEl = document.getElementById(`voice-stream-${targetId}`);
+    if (sEl) {
+      if (ses.lastInterim) {
+        sEl.innerHTML = `<span class="voice-interim-chip">${escHtml(ses.lastInterim)}</span>`;
+        emitSparklesToCaret(targetId, Math.min(8, ses.lastInterim.length));
+      } else {
+        sEl.innerHTML = `<span style="color:var(--accent);font-weight:600;">Listening…</span>`;
+      }
+    }
+  };
+
+  rec.onerror = (ev) => {
+    if (activeVoice !== ses) return;
+    const msg = ev.error === "not-allowed"
+      ? "Microphone access blocked — allow mic permission in address bar."
+      : ev.error === "no-speech"
+        ? "No speech detected — tap mic and try again."
+        : "Voice input stopped.";
+    stopVoiceDictation(true);
+    const sEl = document.getElementById(`voice-stream-${targetId}`);
+    if (sEl) sEl.innerHTML = `<span style="color:var(--hl-ink);font-weight:600;">${escHtml(msg)}</span>`;
+  };
+
+  rec.onend = () => {
+    if (activeVoice === ses && ses.phase === "listening") {
+      stopVoiceDictation(false);
+    }
+  };
+
+  try {
+    rec.start();
+  } catch (err) {
+    stopVoiceDictation(true);
+    if (stEl) stEl.innerHTML = `<span style="color:var(--hl-ink);font-weight:600;">Could not start voice dictation on this device.</span>`;
+  }
+}
+
+// Programmatic verification hook for automated visual & sparkle testing
+window.__shivVoicePreview = function (targetId, wordsToType) {
+  const textareaId = targetId === "note" ? "note-editor-textarea" : "shiv-ai-input";
+  if (!voiceMounts[targetId]) mountVoiceCanvas(targetId, textareaId);
+  const stEl = document.getElementById(`voice-stream-${targetId}`);
+  const sample = String(wordsToType || "Unit 3 Pipelining hazards and forwarding paths").split(" ");
+  if (stEl) stEl.innerHTML = `<span class="voice-interim-chip">${escHtml(sample.join(" "))}</span>`;
+  sample.forEach((w, i) => {
+    setTimeout(() => insertDictatedChunk(targetId, textareaId, w), i * 110);
+  });
+};
+
 /* ================= SHIV AI EXAM TUTOR ================= */
 function applyAiDrawerWidth(w) {
-  const maxW = Math.min(780, Math.max(420, Math.floor(window.innerWidth * 0.65)));
-  const clamped = Math.max(360, Math.min(maxW, Math.round(w)));
+  const dockReserve = window.innerWidth >= 1024 ? 74 : 0;
+  const maxW = Math.min(680, Math.max(380, window.innerWidth - dockReserve - 380));
+  const clamped = Math.max(350, Math.min(maxW, Math.round(w)));
   state.aiWidth = clamped;
   document.documentElement.style.setProperty("--ai-drawer-w", `${clamped}px`);
   localStorage.setItem(KEY_AI_WIDTH, String(clamped));
 }
 
 function toggleAiExpand() {
-  const next = state.aiWidth > 500 ? 420 : Math.min(640, Math.floor(window.innerWidth * 0.52));
+  const dockReserve = window.innerWidth >= 1024 ? 74 : 0;
+  const avail = window.innerWidth - dockReserve;
+  const expandW = Math.min(600, Math.max(460, Math.floor(avail * 0.45)));
+  const next = state.aiWidth > 480 ? 410 : expandW;
   applyAiDrawerWidth(next);
   renderShivAiDrawer();
 }
 
 function startAiResize(e) {
-  if (window.innerWidth <= 960) return;
+  if (window.innerWidth < 1024) return;
   e.preventDefault();
   document.body.classList.add("ai-resizing");
   const onMove = ev => {
@@ -4407,6 +5574,7 @@ function toggleShivAi(forceOpen) {
   const drawer = document.getElementById("shiv-ai-drawer");
   applyAiDrawerWidth(state.aiWidth);
   document.body.classList.toggle("ai-split-open", state.aiOpen);
+  updateDockState();
   if (!drawer) return;
   if (state.aiOpen) {
     if (!state.aiScrollTarget) {
@@ -4417,6 +5585,8 @@ function toggleShivAi(forceOpen) {
     drawer.classList.add("open");
     setTimeout(() => document.getElementById("shiv-ai-input")?.focus(), 60);
   } else {
+    if (activeVoice?.targetId === "ai") stopVoiceDictation(true);
+    unmountVoiceCanvas("ai");
     drawer.classList.remove("open");
   }
 }
@@ -4618,7 +5788,7 @@ function formatAiMarkdown(raw) {
 
   const lines = txt.split("\n");
   const out = [];
-  let listType = null; // "ul" | "ol"
+  let listType = null;
   const closeList = () => {
     if (listType) { out.push(`</${listType}>`); listType = null; }
   };
@@ -4690,12 +5860,14 @@ function saveAiReplyToNote(idx) {
   const ta = document.getElementById("note-editor-textarea");
   if (ta) {
     ta.value = (ta.value ? ta.value + "\n\n" : "") + msg.text;
+    if (state.noteEditor) state.noteEditor.text = ta.value;
     updateNoteCharCount();
   }
 }
 
 async function sendShivAiMessage(customText, opts = {}) {
   if (state.aiBusy) return;
+  if (activeVoice && activeVoice.targetId === "ai") stopVoiceDictation(true);
   const inp = document.getElementById("shiv-ai-input");
   const prompt = (customText !== undefined ? customText : (inp ? inp.value : state.aiDraft)).trim();
   if (!prompt) return;
@@ -4779,12 +5951,13 @@ function renderShivAiDrawer() {
     </div>
   ` : "";
 
-    const msgsHtml = state.aiMessages.length ? state.aiMessages.map((m, idx) => {
+  const msgsHtml = state.aiMessages.length ? state.aiMessages.map((m, idx) => {
     if (m.role === "user") {
       return `<div class="ai-msg user">${escHtml(m.text)}</div>`;
     }
+    const isLatestBot = idx === state.aiMessages.length - 1 && !state.aiBusy;
     return `
-      <div class="ai-msg bot">
+      <div class="ai-msg bot ${isLatestBot ? 'ai-reply-enter' : ''}">
         <div>${formatAiMarkdown(m.text)}</div>
         ${!m.isError ? `
           <div class="ai-msg-actions">
@@ -4800,14 +5973,18 @@ function renderShivAiDrawer() {
       </div>
     `;
   }).join("") : `
-    <div class="empty-state" style="padding:18px; font-size:12.5px;">
-      <strong>Namaste! I'm Shiv AI</strong> — your AKTU Sem 4 Exam Tutor.<br /><br />
-      Choose <strong>Only English</strong>, <strong>Learning Mode</strong>, or <strong>Both</strong> above, pick your model below, and ask anything or click <strong>Ask Shiv AI</strong> on any PYQ card!
+    <div class="empty-state" style="padding:18px; font-size:12.5px; line-height:1.6;">
+      <strong>Hello! I'm Shiv AI</strong> — your Semester 4 Study Tutor.<br /><br />
+      Choose <strong>Only English</strong>, <strong>Learning Mode</strong>, or <strong>Both</strong> above, type or tap the <strong>Mic</strong> to ask by voice, or click <strong>Ask Shiv AI</strong> on any question card!
     </div>
   `;
 
   const typingHtml = state.aiBusy
-    ? `<div class="ai-msg bot" style="color:var(--muted); display:flex; align-items:center; gap:7px;">${TRISHUL_SVG} <span>Thinking in ${state.aiLangMode === "english" ? "Only English" : state.aiLangMode === "learning" ? "Learning Mode" : "Both Modes"}...</span></div>`
+    ? `<div class="ai-msg bot" style="color:var(--muted); display:flex; align-items:center; gap:9px;">
+         ${TRISHUL_SVG}
+         <span>Preparing ${state.aiLangMode === "english" ? "exam answer" : state.aiLangMode === "learning" ? "learning breakdown" : "English + Learning modes"}…</span>
+         <span class="v-dots" style="margin-left:auto;" aria-hidden="true"><span></span><span></span><span></span></span>
+       </div>`
     : "";
 
   const agents = [
@@ -4819,19 +5996,25 @@ function renderShivAiDrawer() {
     return `<option value="${a.id}" ${state.aiProvider === a.id ? "selected" : ""}>${ready ? "●" : "○"} ${escHtml(a.label)}</option>`;
   }).join("");
 
-  const isExpanded = state.aiWidth > 500;
+  const isExpanded = state.aiWidth > 480;
+  const sendBtn = `
+    <button type="button" class="btn-box btn-accent shiv-ai-send-btn" id="shiv-ai-send-btn" onclick="sendShivAiMessage()" ${state.aiBusy ? "disabled" : ""}>
+      ${state.aiBusy ? "…" : "Ask →"}
+    </button>
+  `;
+
   drawer.innerHTML = `
     <div class="shiv-ai-resizer" onpointerdown="startAiResize(event)" title="Drag to resize slider"></div>
     <div class="shiv-ai-hdr">
       <div class="shiv-ai-title">
         <span class="trishul-mark" aria-hidden="true">${TRISHUL_SVG}</span>
         <span>SHIV AI</span>
-        <span class="note-tag-pill">AKTU Tutor</span>
+        <span class="note-tag-pill">Study Tutor</span>
       </div>
       <div style="display:flex; gap:6px; align-items:center;">
         <button type="button" class="mini-btn hide-sm" id="ai-expand-btn" onclick="toggleAiExpand()" title="${isExpanded ? 'Compact width' : 'Expand slider'}">${isExpanded ? "⤡ Compact" : "⤢ Expand"}</button>
         ${state.aiMessages.length ? `<button type="button" class="mini-btn" onclick="clearShivAiChat()">Clear</button>` : ""}
-        <button type="button" class="mini-btn" onclick="toggleShivAi(false)">✕</button>
+        <button type="button" class="mini-btn" onclick="toggleShivAi(false)" aria-label="Close Shiv AI">✕</button>
       </div>
     </div>
 
@@ -4851,16 +6034,17 @@ function renderShivAiDrawer() {
 
     <div class="shiv-ai-input-bar">
       <div class="shiv-ai-input-row">
-        <textarea
-          id="shiv-ai-input"
-          class="shiv-ai-textarea"
-          placeholder="Ask any Sem 4 topic, formula, or PYQ..."
-          oninput="state.aiDraft=this.value"
-          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendShivAiMessage();}"
-        >${escHtml(state.aiDraft)}</textarea>
-        <button type="button" class="btn-box btn-accent" id="shiv-ai-send-btn" onclick="sendShivAiMessage()" ${state.aiBusy ? "disabled" : ""}>
-          ${state.aiBusy ? "..." : "Ask →"}
-        </button>
+        ${renderVoiceComposerHtml({
+          id: "ai",
+          textareaId: "shiv-ai-input",
+          cls: "shiv-ai-textarea",
+          placeholder: "Ask any Sem 4 topic, formula, or question…",
+          value: state.aiDraft,
+          hint: "Tap mic to ask with voice",
+          onInput: "state.aiDraft=this.value",
+          onKeyDown: "if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendShivAiMessage();}if(event.altKey&&event.key.toLowerCase()==='m'){event.preventDefault();toggleVoiceDictation('ai');}",
+          sendBtnHtml: sendBtn
+        })}
       </div>
       <div class="shiv-ai-input-meta">
         <div class="shiv-ai-agent-wrap">
@@ -4868,10 +6052,11 @@ function renderShivAiDrawer() {
             ${agentOptionsHtml}
           </select>
         </div>
-        <span class="mono" style="font-size:10.5px; color:var(--muted);">${state.aiRemaining !== null ? `${state.aiRemaining} asks left/hr` : "Enter to send"}</span>
+        <span class="mono" style="font-size:10.5px; color:var(--muted);">${state.aiRemaining !== null ? `${state.aiRemaining} asks left/hr` : "Enter to ask · Mic ready"}</span>
       </div>
     </div>
   `;
+  mountVoiceCanvas("ai", "shiv-ai-input");
   applyAiScroll(prevTop);
 }
 
@@ -4887,7 +6072,7 @@ document.addEventListener("keydown", e => {
 
 // Tactile boxy click feedback on all interactive buttons, tabs, pills & GitHub link
 document.addEventListener("pointerdown", e => {
-  const target = e.target.closest(".btn-box, .unit-tab, .f-pill, .inst-tab, .mini-btn, .btn-learnt, .footer-git-link, .auth-tab");
+  const target = e.target.closest(".btn-box, .unit-tab, .f-pill, .inst-tab, .mini-btn, .btn-learnt, .footer-git-link, .auth-tab, .dock-btn");
   if (!target || target.disabled) return;
   target.classList.remove("is-clicking");
   void target.offsetWidth;
@@ -4923,7 +6108,7 @@ function initApp() {
       state.viewMode = "subject";
       state.currentSubj = sub;
       state.activeTab = tab || "syllabus";
-      document.body.className = DATA[sub].themeClass;
+      setSubjectBodyTheme(DATA[sub].themeClass);
     }
   } else if (!localStorage.getItem(KEY_AUTH_SKIPPED)) {
     state.viewMode = "auth";
