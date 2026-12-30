@@ -29,6 +29,8 @@
   --border-strong: rgba(20, 32, 42, 0.16);
   --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.92);
   --accent: #3b4cca;
+  --accent-hover: #2f3eb3;
+  --accent-ink: #3b4cca;
   --accent-soft: rgba(59, 76, 202, 0.10);
   --accent-contrast: #ffffff;
   --cut-bg: rgba(16, 150, 108, 0.09);
@@ -53,49 +55,57 @@
 
 html[data-theme="dark"] {
   --bg: #050506;
-  --dock-bg: #09090b;
-  --dock-ink: #f4f4f6;
-  --surface: color-mix(in oklab, #ffffff 5.5%, #050506);
-  --surface-solid: #0c0c0e;
-  --surface-2: color-mix(in oklab, #ffffff 9%, #050506);
-  --surface-hover: color-mix(in oklab, #ffffff 12.5%, #050506);
-  --ink: #f4f4f6;
-  --ink-2: #c2c2c8;
-  --muted: #84848e;
-  --border: rgba(255, 255, 255, 0.085);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.075);
-  --accent: #f0f0f3;
-  --accent-soft: rgba(255, 255, 255, 0.085);
-  --accent-contrast: #060608;
+  --dock-bg: #070709;
+  --dock-ink: #f5f5f7;
+  --surface: rgba(11, 11, 14, 0.78);
+  --surface-solid: #0b0b0e;
+  --surface-2: rgba(255, 255, 255, 0.068);
+  --surface-hover: rgba(255, 255, 255, 0.12);
+  --ink: #f5f5f7;
+  --ink-2: #d0d0d7;
+  --muted: #8e8e98;
+  --border: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.085);
+  --accent: #d41420;
+  --accent-hover: #b90f1b;
+  --accent-ink: #ff4d58;
+  --accent-soft: rgba(236, 3, 3, 0.14);
+  --accent-contrast: #ffffff;
   --cut-bg: rgba(74, 212, 164, 0.10);
   --cut-border: rgba(74, 212, 164, 0.36);
   --cut-ink: #6ee7b7;
   --hl-bg: rgba(245, 185, 66, 0.10);
   --hl-border: rgba(245, 185, 66, 0.36);
   --hl-ink: #fcd34d;
-  --danger: #fb7185;
-  --sparkle-1: 244, 244, 246;
-  --sparkle-2: 184, 188, 198;
-  --shadow: 0 2px 6px rgba(0, 0, 0, 0.48), 0 14px 28px -12px rgba(0, 0, 0, 0.72);
-  --shadow-strong: 0 4px 14px rgba(0, 0, 0, 0.56), 0 24px 54px -16px rgba(0, 0, 0, 0.85);
+  --danger: #ff4d5a;
+  --sparkle-1: 255, 255, 255;
+  --sparkle-2: 236, 3, 3;
+  --shadow: 0 2px 6px rgba(0, 0, 0, 0.52), 0 14px 28px -12px rgba(0, 0, 0, 0.78);
+  --shadow-strong: 0 4px 14px rgba(0, 0, 0, 0.62), 0 24px 54px -16px rgba(0, 0, 0, 0.88);
   color-scheme: dark;
 }
 
-/* Harmonized subject accents (Corbel-calibrated lightness in both modes) */
-.theme-coa { --accent: #1d648f; --accent-soft: rgba(29, 100, 143, 0.10); }
-.theme-da { --accent: #5b3cc4; --accent-soft: rgba(91, 60, 196, 0.10); }
-.theme-dbms { --accent: #1f6e50; --accent-soft: rgba(31, 110, 80, 0.10); }
-.theme-hv { --accent: #a15214; --accent-soft: rgba(161, 82, 20, 0.10); }
-.theme-python { --accent: #255bc7; --accent-soft: rgba(37, 91, 199, 0.10); }
-.theme-stats { --accent: #a82042; --accent-soft: rgba(168, 32, 66, 0.10); }
+/* Harmonized subject accents (Light mode palette + unified White/Red obsidian Dark mode) */
+.theme-coa { --accent: #1d648f; --accent-hover: #175276; --accent-ink: #1d648f; --accent-soft: rgba(29, 100, 143, 0.10); --accent-contrast: #ffffff; }
+.theme-da { --accent: #5b3cc4; --accent-hover: #4b31a6; --accent-ink: #5b3cc4; --accent-soft: rgba(91, 60, 196, 0.10); --accent-contrast: #ffffff; }
+.theme-dbms { --accent: #1f6e50; --accent-hover: #185840; --accent-ink: #1f6e50; --accent-soft: rgba(31, 110, 80, 0.10); --accent-contrast: #ffffff; }
+.theme-hv { --accent: #a15214; --accent-hover: #86430f; --accent-ink: #a15214; --accent-soft: rgba(161, 82, 20, 0.10); --accent-contrast: #ffffff; }
+.theme-python { --accent: #255bc7; --accent-hover: #1e4aa6; --accent-ink: #255bc7; --accent-soft: rgba(37, 91, 199, 0.10); --accent-contrast: #ffffff; }
+.theme-stats { --accent: #a82042; --accent-hover: #8c1a37; --accent-ink: #a82042; --accent-soft: rgba(168, 32, 66, 0.10); --accent-contrast: #ffffff; }
 
-html[data-theme="dark"] .theme-coa { --accent: #6db5e3; --accent-soft: rgba(109, 181, 227, 0.13); }
-html[data-theme="dark"] .theme-da { --accent: #a594f9; --accent-soft: rgba(165, 148, 249, 0.13); }
-html[data-theme="dark"] .theme-dbms { --accent: #5fd1a5; --accent-soft: rgba(95, 209, 165, 0.13); }
-html[data-theme="dark"] .theme-hv { --accent: #eab65d; --accent-soft: rgba(234, 182, 93, 0.13); }
-html[data-theme="dark"] .theme-python { --accent: #7aa7f9; --accent-soft: rgba(122, 167, 249, 0.13); }
-html[data-theme="dark"] .theme-stats { --accent: #ef8a9f; --accent-soft: rgba(239, 138, 159, 0.13); }
+html[data-theme="dark"] .theme-coa,
+html[data-theme="dark"] .theme-da,
+html[data-theme="dark"] .theme-dbms,
+html[data-theme="dark"] .theme-hv,
+html[data-theme="dark"] .theme-python,
+html[data-theme="dark"] .theme-stats {
+  --accent: #d41420;
+  --accent-hover: #b90f1b;
+  --accent-ink: #ff4d58;
+  --accent-soft: rgba(236, 3, 3, 0.14);
+  --accent-contrast: #ffffff;
+}
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -136,9 +146,9 @@ body::before {
 
 html[data-theme="dark"] body::before {
   background:
-    radial-gradient(ellipse 68% 48% at 10% -8%, rgba(255, 255, 255, 0.045), transparent 64%),
-    radial-gradient(ellipse 58% 45% at 92% 8%, rgba(255, 255, 255, 0.025), transparent 62%),
-    radial-gradient(ellipse 50% 40% at 85% 96%, rgba(255, 255, 255, 0.02), transparent 60%);
+    radial-gradient(ellipse 68% 48% at 10% -8%, rgba(236, 3, 3, 0.085), transparent 64%),
+    radial-gradient(ellipse 58% 45% at 92% 8%, rgba(255, 255, 255, 0.045), transparent 62%),
+    radial-gradient(ellipse 50% 40% at 85% 96%, rgba(212, 20, 32, 0.06), transparent 60%);
 }
 
 h1, h2, h3, h4, .brand-title {
@@ -183,6 +193,18 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  transition: transform 0.30s var(--ease-expo), opacity 0.22s ease;
+}
+
+body.focus-mode-active .shiv-dock {
+  transform: translateX(-84px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.focus-mode-active .app-workspace {
+  margin-left: 0;
+  width: 100%;
 }
 
 .dock-group {
@@ -213,6 +235,7 @@ button {
 
 .dock-logo:hover {
   background: var(--accent);
+  color: var(--accent-contrast);
   transform: translateY(-1px);
 }
 
@@ -332,6 +355,11 @@ button {
   transition: opacity 0.45s var(--ease-calm);
 }
 
+html[data-theme="dark"] .auth-lightfall-bg {
+  display: block;
+  opacity: 0.48;
+}
+
 html[data-theme="dark"] body.is-auth-view .auth-lightfall-bg {
   display: block;
   opacity: 1;
@@ -345,8 +373,8 @@ html[data-theme="dark"] body.is-auth-view .auth-lightfall-bg {
   display: block;
 }
 
-html[data-theme="dark"] body.is-auth-view .auth-info-panel,
-html[data-theme="dark"] body.is-auth-view .auth-card {
+html[data-theme="dark"] .auth-info-panel,
+html[data-theme="dark"] .auth-card {
   background: rgba(9, 9, 11, 0.80);
   backdrop-filter: blur(24px) saturate(145%);
   -webkit-backdrop-filter: blur(24px) saturate(145%);
@@ -374,7 +402,7 @@ html[data-theme="dark"] body.is-auth-view .auth-card {
     border-top: 1px solid rgba(255, 255, 255, 0.14);
     box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.18);
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(7,minmax(0,1fr));
     padding: 4px 6px;
     gap: 4px;
   }
@@ -399,9 +427,18 @@ html[data-theme="dark"] body.is-auth-view .auth-card {
     background: rgba(255, 255, 255, 0.14);
     border-color: rgba(255, 255, 255, 0.18);
   }
-  body.ai-split-open .mobile-dock {
+  html[data-theme="dark"] .mobile-dock-btn.active {
+    background: rgba(236, 3, 3, 0.18);
+    border-color: rgba(236, 3, 3, 0.42);
+    color: #ffffff;
+  }
+  body.ai-split-open .mobile-dock,
+  body.focus-mode-active .mobile-dock {
     transform: translateY(100%);
     pointer-events: none;
+  }
+  body.focus-mode-active .app-workspace {
+    padding-bottom: 14px;
   }
 }
 
@@ -512,6 +549,7 @@ html[data-theme="dark"] body.is-auth-view .auth-card {
 
 .btn-box:hover:not(:disabled) {
   background: var(--surface-hover);
+  color: var(--ink);
   border-color: var(--ink-2);
   transform: translateY(-1px);
   box-shadow: var(--glass-shine), var(--shadow);
@@ -545,10 +583,10 @@ html[data-theme="dark"] body.is-auth-view .auth-card {
 }
 
 .btn-accent:hover:not(:disabled) {
-  filter: brightness(1.07);
-  background: var(--accent);
+  background: var(--accent-hover, var(--accent));
+  color: var(--accent-contrast);
   border-color: transparent;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 6px 16px var(--accent-soft);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 18px var(--accent-soft);
 }
 
 .btn-dark {
@@ -558,8 +596,10 @@ html[data-theme="dark"] body.is-auth-view .auth-card {
 }
 
 .btn-dark:hover:not(:disabled) {
-  opacity: 0.9;
-  background: var(--ink);
+  background: var(--ink-2);
+  color: var(--bg);
+  border-color: var(--ink-2);
+  box-shadow: var(--glass-shine), var(--shadow);
 }
 
 .stat-pill {
@@ -627,7 +667,7 @@ body.is-auth-view .container {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: var(--accent);
+  color: var(--accent-ink);
   margin-bottom: 6px;
 }
 
@@ -756,7 +796,7 @@ body.is-auth-view .container {
 
 .code-tag {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
   border: 1px solid var(--border);
   border-radius: var(--r-xs);
   padding: 3px 8px;
@@ -898,7 +938,8 @@ body.is-auth-view .container {
   color: var(--ink);
 }
 
-.unit-tab.active {
+.unit-tab.active,
+.unit-tab.active:hover {
   background: var(--accent);
   color: var(--accent-contrast);
   border-color: transparent;
@@ -922,9 +963,16 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   color: var(--accent-contrast);
 }
 
-.unit-tab.bonus-tab.active {
-  background: #d97706;
+.unit-tab.bonus-tab.active,
+.unit-tab.bonus-tab.active:hover {
+  background: #b45309;
   color: #ffffff;
+}
+
+html[data-theme="dark"] .unit-tab.bonus-tab.active,
+html[data-theme="dark"] .unit-tab.bonus-tab.active:hover {
+  background: var(--accent);
+  color: var(--accent-contrast);
 }
 
 /* ============================================================
@@ -1073,7 +1121,7 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--accent);
+  color: var(--accent-ink);
   border-bottom: 1px solid var(--border);
   padding-bottom: 6px;
   margin-bottom: 9px;
@@ -1186,16 +1234,37 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   background: var(--surface-hover);
 }
 
-.mini-btn.active-hl {
+.mini-btn.active,
+.mini-btn.active:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.mini-btn.active-hl,
+.mini-btn.active-hl:hover {
   background: var(--hl-border);
   border-color: var(--hl-border);
   color: #111318;
 }
 
-.mini-btn.active-cut {
+html[data-theme="dark"] .mini-btn.active-hl,
+html[data-theme="dark"] .mini-btn.active-hl:hover {
+  background: var(--hl-ink);
+  border-color: var(--hl-ink);
+  color: #060608;
+}
+
+.mini-btn.active-cut,
+.mini-btn.active-cut:hover {
   background: var(--cut-ink);
   border-color: var(--cut-ink);
   color: #ffffff;
+}
+
+html[data-theme="dark"] .mini-btn.active-cut,
+html[data-theme="dark"] .mini-btn.active-cut:hover {
+  color: #051b14;
 }
 
 /* ============================================================
@@ -1279,7 +1348,14 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   font-weight: 600;
 }
 
-.f-pill.active {
+.f-pill:hover:not(.active) {
+  background: var(--surface-hover);
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+.f-pill.active,
+.f-pill.active:hover {
   background: var(--ink);
   color: var(--bg);
   border-color: var(--ink);
@@ -1341,7 +1417,7 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   font-family: "JetBrains Mono", monospace;
   font-weight: 800;
   font-size: 12.5px;
-  color: var(--accent);
+  color: var(--accent-ink);
   flex-shrink: 0;
 }
 
@@ -1390,10 +1466,23 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   font-weight: 600;
 }
 
-.btn-learnt.active {
+.btn-learnt:hover:not(.active) {
+  background: var(--surface-hover);
+  color: var(--ink);
+  border-color: var(--ink-2);
+  transform: translateY(-1px);
+}
+
+.btn-learnt.active,
+.btn-learnt.active:hover {
   background: var(--cut-ink);
   border-color: var(--cut-ink);
   color: #ffffff;
+}
+
+html[data-theme="dark"] .btn-learnt.active,
+html[data-theme="dark"] .btn-learnt.active:hover {
+  color: #051b14;
 }
 
 .inst-tabs {
@@ -1414,7 +1503,14 @@ html[data-theme="dark"] .unit-tab:not(.active) .tab-cnt {
   font-family: "JetBrains Mono", monospace;
 }
 
-.inst-tab.active {
+.inst-tab:hover:not(.active) {
+  background: var(--surface-hover);
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+.inst-tab.active,
+.inst-tab.active:hover {
   background: var(--accent);
   color: var(--accent-contrast);
   border-color: transparent;
@@ -1932,7 +2028,7 @@ dialog.modal-backdrop::backdrop { background: transparent; }
 .sync-pill.is-syncing {
   border-color: var(--accent);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .sync-pill.is-error {
@@ -1973,7 +2069,7 @@ dialog.modal-backdrop::backdrop { background: transparent; }
   letter-spacing: 0.08em;
   text-transform: uppercase;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
   border: 1px solid var(--border);
   border-radius: var(--r-xs);
   padding: 4px 10px;
@@ -2015,7 +2111,7 @@ dialog.modal-backdrop::backdrop { background: transparent; }
   border-radius: var(--r-xs);
   flex-shrink: 0;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
   border: 1px solid var(--border);
   display: inline-flex;
   align-items: center;
@@ -2070,11 +2166,27 @@ dialog.modal-backdrop::backdrop { background: transparent; }
   white-space: nowrap;
 }
 
+.auth-tab:hover:not(.active) {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+html[data-theme="dark"] .auth-tab:hover:not(.active) {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.08);
+}
+
 .auth-tab.active {
   background: var(--surface-solid);
   color: var(--ink);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.10);
   font-weight: 700;
+}
+
+html[data-theme="dark"] .auth-tab.active {
+  background: rgba(255, 255, 255, 0.13);
+  color: #ffffff;
+  box-shadow: inset 0 -2px 0 var(--accent), 0 1px 4px rgba(0, 0, 0, 0.45);
 }
 
 .auth-form {
@@ -2135,6 +2247,12 @@ dialog.modal-backdrop::backdrop { background: transparent; }
   padding: 4px 8px;
   font-size: 11px;
   font-weight: 600;
+}
+
+.auth-eye-btn:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+  border-color: var(--border-strong);
 }
 
 .auth-feedback {
@@ -2202,6 +2320,8 @@ dialog.modal-backdrop::backdrop { background: transparent; }
 
 .google-btn:hover:not(:disabled) {
   background: var(--surface-hover);
+  color: var(--ink);
+  border-color: var(--ink-2);
   box-shadow: var(--shadow);
 }
 
@@ -2313,10 +2433,11 @@ dialog.modal-backdrop::backdrop { background: transparent; }
 }
 
 /* ================= INTERACTIVE NOTES SYSTEM ================= */
-.mini-btn.active-note {
+.mini-btn.active-note,
+.mini-btn.active-note:hover {
   background: var(--accent-soft);
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .btn-note {
@@ -2339,10 +2460,11 @@ dialog.modal-backdrop::backdrop { background: transparent; }
   transform: translateY(-1px);
 }
 
-.btn-note.has-note {
+.btn-note.has-note,
+.btn-note.has-note:hover {
   background: var(--accent-soft);
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .note-preview-strip {
@@ -2436,7 +2558,15 @@ dialog.modal-backdrop::backdrop { background: transparent; }
   font-weight: 600;
 }
 
-.note-tag-btn.active {
+.note-tag-btn:hover:not(.active),
+.note-snippet-btn:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+  border-color: var(--ink-2);
+}
+
+.note-tag-btn.active,
+.note-tag-btn.active:hover {
   background: var(--ink);
   color: var(--bg);
 }
@@ -2650,14 +2780,15 @@ html[data-theme="dark"] .voice-mound-bar {
 .voice-mic-btn:hover {
   background: var(--surface-hover);
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .voice-mic-btn:active {
   transform: scale(0.92);
 }
 
-.voice-mic-btn.is-active {
+.voice-mic-btn.is-active,
+.voice-mic-btn.is-active:hover {
   background: var(--accent);
   color: var(--accent-contrast);
   border-color: transparent;
@@ -2715,6 +2846,9 @@ body.ai-resizing .shiv-ai-drawer {
   body.ai-split-open .app-workspace {
     width: calc(100% - var(--dock-w) - 12px - var(--ai-drawer-w));
   }
+  body.focus-mode-active.ai-split-open .app-workspace {
+    width: calc(100% - var(--ai-drawer-w));
+  }
 }
 
 .trishul-mark {
@@ -2732,7 +2866,7 @@ body.ai-resizing .shiv-ai-drawer {
 
 .btn-ai {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
   border: 1px solid var(--border-strong);
   border-radius: var(--r-xs);
   padding: 4px 9px;
@@ -2744,13 +2878,15 @@ body.ai-resizing .shiv-ai-drawer {
   transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
 }
 
-.btn-ai:hover {
+.btn-ai:hover,
+.btn-ai:focus-visible {
   background: var(--accent);
   color: var(--accent-contrast);
   border-color: transparent;
   transform: translateY(-1px);
 }
 
+.btn-box.shiv-ai-fab,
 .shiv-ai-fab {
   background: var(--surface-2);
   color: var(--ink);
@@ -2770,13 +2906,22 @@ body.ai-resizing .shiv-ai-drawer {
   transition: transform 0.18s var(--ease-calm), background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
+.btn-box.shiv-ai-fab:hover:not(:disabled),
+.btn-box.shiv-ai-fab:focus-visible:not(:disabled),
+body.ai-split-open .btn-box.shiv-ai-fab,
+body.ai-split-open .btn-box.shiv-ai-fab:hover:not(:disabled),
 .shiv-ai-fab:hover,
 body.ai-split-open .shiv-ai-fab {
   background: var(--accent);
   color: var(--accent-contrast);
-  border-color: transparent;
+  border-color: var(--accent);
   transform: translateY(-1px);
-  box-shadow: var(--glass-shine), var(--shadow);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 6px 18px var(--accent-soft);
+}
+
+.btn-box.shiv-ai-fab span,
+.btn-box.shiv-ai-fab .trishul-svg {
+  color: inherit;
 }
 
 .shiv-ai-drawer {
@@ -2806,11 +2951,11 @@ body.ai-split-open .shiv-ai-fab {
 }
 
 html[data-theme="dark"] .shiv-ai-drawer {
-  background: linear-gradient(165deg, rgba(12, 12, 14, 0.80) 0%, rgba(5, 5, 6, 0.74) 100%);
+  background: linear-gradient(165deg, rgba(13, 10, 12, 0.84) 0%, rgba(5, 5, 6, 0.78) 100%);
   backdrop-filter: blur(42px) saturate(160%);
   -webkit-backdrop-filter: blur(42px) saturate(160%);
-  border-left: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.07), -18px 0 54px rgba(0, 0, 0, 0.75);
+  border-left: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: inset 1px 0 0 rgba(236, 3, 3, 0.16), -18px 0 54px rgba(0, 0, 0, 0.80);
 }
 
 .shiv-ai-resizer {
@@ -2913,7 +3058,14 @@ html[data-theme="dark"] .shiv-ai-lang-bar {
   font-weight: 600;
 }
 
-.shiv-ai-lang-pill.active {
+.shiv-ai-lang-pill:hover:not(.active) {
+  background: var(--surface-hover);
+  color: var(--ink);
+  border-color: var(--ink-2);
+}
+
+.shiv-ai-lang-pill.active,
+.shiv-ai-lang-pill.active:hover {
   background: var(--accent);
   color: var(--accent-contrast);
   border-color: transparent;
@@ -2950,7 +3102,7 @@ html[data-theme="dark"] .shiv-ai-lang-bar {
 }
 
 html[data-theme="dark"] .shiv-ai-agent-stage {
-  background: radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 0.05), transparent 68%);
+  background: radial-gradient(circle at 50% 44%, rgba(236, 3, 3, 0.11), rgba(255, 255, 255, 0.03) 50%, transparent 74%);
 }
 
 html[data-theme="light"] .shiv-ai-agent-stage {
@@ -3044,7 +3196,7 @@ html[data-theme="dark"] .ai-msg.bot {
   margin: 12px 0 6px 0;
   font-size: 13.5px;
   font-weight: 800;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .ai-msg.bot h3:first-child, .ai-msg.bot h4:first-child {
@@ -3281,11 +3433,871 @@ html[data-theme="dark"] .shiv-ai-input-bar .voice-shell {
   transform: translateY(-1px);
   box-shadow: var(--shadow);
 }
+/* Daily planner uses the workspace theme, including subject accents. */
+#todo-modal [hidden] { display:none }
+#todo-modal .todo-sheet {
+  background:var(--surface-solid); max-height: min(90vh, 92dvh); padding:24px;
+  display:flex; flex-direction:column; gap:16px; overscroll-behavior:contain;
+}
+.todo-sheet > * {flex-shrink:0}
+.todo-line, #todo-form, .todo-item {display:flex; align-items:center; gap:10px}
+.todo-line {justify-content:space-between}
+#todo-title {margin:0; font-size:24px; letter-spacing:-.6px}
+.todo-icon {
+  display:grid; place-items:center; flex:none; width:34px; height:34px; padding:0;
+  color:var(--muted); background:transparent; border:0; border-radius:var(--r-sm); font-size:15px;
+}
+.todo-icon:hover {color:var(--ink); background:var(--surface-2)}
+.todo-icon.remove:hover {color:var(--danger)}
+.todo-date {gap:4px}
+.todo-date strong {font-size:15px; margin-right:auto}
+.todo-date .todo-icon {font-size:24px}
+#todo-week {display:grid;grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; margin-top:-9px}
+#todo-week button {
+  display:grid; justify-items:center; gap:4px; color:var(--muted); background:var(--surface-2);
+  border:1px solid transparent; border-radius:var(--r-sm); padding:8px 0 5px; font-size:11px;
+}
+#todo-week b {font-size:16px; color:var(--ink)}
+#todo-week button:hover, #todo-week [aria-current="date"] {border-color:var(--accent)}
+#todo-week [aria-pressed="true"], #todo-week [aria-pressed="true"] b {background:var(--accent);color:var(--accent-contrast)}
+#todo-week button::after {content:""; width:5px; height:5px; border-radius:100%}
+#todo-week .pending::after {background:currentColor}
+#todo-form {align-items:stretch}
+#todo-input {min-width:0;flex:1}
+#todo-form button {padding:0 18px}
+.todo-stats {font-size:13px}
+#todo-progress {max-width:38%; height:6px; accent-color:var(--cut-ink);border:0;background:var(--surface-2)}
+#todo-progress::-webkit-progress-bar {background:var(--surface-2)}
+#todo-progress::-webkit-progress-value {background:var(--cut-ink)}
+#todo-items {margin:0; padding:0; list-style:none; overflow:auto; min-height:110px; flex:0 1 auto; border-block:1px solid var(--border)}
+.todo-item {gap:3px; padding:9px 0; font-size:14px; line-height:1.5}
+.todo-item + .todo-item {border-top:1px solid var(--border)}
+.todo-item label {display:flex; align-items:flex-start; gap:12px; flex:1; min-width:0; cursor:pointer; padding:8px 0; overflow-wrap:anywhere}
+.todo-item input[type=checkbox] {width:19px; height:19px; margin:1px 0; flex:none; cursor:pointer; accent-color:var(--cut-ink)}
+.todo-item input:checked + span {text-decoration:line-through; color:var(--muted)}
+.todo-empty {display:grid; gap:6px; justify-items:center; padding:30px 4px; text-align:center; color:var(--muted); font-size:13px}
+.todo-empty strong {color:var(--ink); font-size:15px}
+.todo-foot {font-size:12px; color:var(--muted)}
+.todo-edit {display:flex; flex-wrap:wrap; align-items:center; gap:8px; width:100%}
+.todo-edit input[type=text] {flex-basis:100%; min-width:0}
+.todo-edit input[type=date] {width:auto; margin-right:auto; color-scheme:light}
+[data-theme="dark"] .todo-edit input[type=date] {color-scheme:dark}
+@media(max-width:640px){
+  #todo-modal {padding:8px}
+  #todo-modal .todo-sheet {padding:14px; gap:12px}
+  #todo-week {gap:3px; margin-top:-4px}
+  #todo-week button {font-size:10px;min-height:56px}
+  .todo-item .todo-icon {width:38px;height:40px}
+  .todo-date strong {font-size:13px}
+  #todo-form {gap:6px}
+  #todo-form button {padding:0 10px}
+  #todo-input,.todo-edit input {font-size:16px}
+  .mobile-dock {gap:1px; padding-inline:2px}
+  .mobile-dock-btn {min-width:0;font-size:clamp(9px,2.6vw,10.5px)}
+}
+@media(max-height:410px){.shiv-dock {top:3px;bottom:3px;gap:0;padding:2px 0}.dock-group{gap:1px}.dock-btn{height:32px}.dock-sep{margin:0}}
+
+/* ================= FOCUS TIMER POPOVER & PERSISTENT OPPOSITE-SIDE HUD ================= */
+.focus-popover {
+  position: fixed;
+  left: 72px;
+  top: 168px;
+  width: 296px;
+  max-width: calc(100vw - 88px);
+  z-index: 98;
+  background: rgba(252, 253, 254, 0.97);
+  backdrop-filter: blur(26px) saturate(160%);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--r-md);
+  box-shadow: var(--glass-shine), var(--shadow-strong);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  opacity: 0;
+  transform: translateX(-8px) scale(0.985);
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.14s ease, transform 0.16s var(--ease-expo), visibility 0.16s ease;
+}
+
+.focus-popover.open {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+  visibility: visible;
+  pointer-events: auto;
+}
+
+html[data-theme="dark"] .focus-popover {
+  background: rgba(10, 10, 13, 0.97);
+  border-color: rgba(255, 255, 255, 0.20);
+  backdrop-filter: blur(26px) saturate(150%);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+}
+
+.focus-pop-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.focus-pop-title {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+
+.focus-today-pill {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+
+.focus-presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.focus-preset-btn {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  padding: 7px 6px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.focus-preset-btn:hover:not(.active) {
+  background: var(--surface-hover);
+  color: var(--ink);
+  border-color: var(--ink-2);
+}
+
+.focus-preset-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.focus-custom-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.focus-custom-row label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.focus-custom-input {
+  width: 68px;
+  background: var(--surface-2);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xs);
+  padding: 5px 8px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  outline: none;
+}
+
+.focus-custom-input:focus {
+  border-color: var(--accent);
+  background: var(--surface-solid);
+}
+
+.focus-ctx-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+
+.focus-hud {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 95;
+  width: 248px;
+  background: rgba(252, 253, 254, 0.96);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--r-md);
+  box-shadow: var(--glass-shine), var(--shadow-strong);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  opacity: 0;
+  transform: translateY(16px) scale(0.96);
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 0.24s var(--ease-expo), opacity 0.18s ease, right 0.28s var(--ease-expo), width 0.20s ease, visibility 0.24s ease;
+}
+
+html[data-theme="dark"] .focus-hud {
+  background: rgba(10, 10, 13, 0.96);
+  border-color: rgba(255, 255, 255, 0.20);
+}
+
+body.focus-mode-active .focus-hud {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  visibility: visible;
+  pointer-events: auto;
+}
+
+@media (min-width: 1024px) {
+  body.focus-mode-active.ai-split-open .focus-hud {
+    right: calc(var(--ai-drawer-w) + 18px);
+  }
+}
+
+.focus-hud.is-compact {
+  width: auto;
+  min-width: 196px;
+  padding: 8px 11px;
+  gap: 0;
+}
+
+.focus-hud.is-compact .focus-hud-prog,
+.focus-hud.is-compact .focus-hud-actions {
+  display: none;
+}
+
+.focus-hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.focus-hud-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.focus-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-ink);
+  flex-shrink: 0;
+  animation: gmv-pulse 1.2s ease-in-out infinite;
+}
+
+.focus-hud.is-paused .focus-live-dot,
+.focus-hud.is-done .focus-live-dot {
+  animation: none;
+  opacity: 0.72;
+}
+
+.focus-hud-label {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.focus-hud-clock {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.focus-hud-prog {
+  height: 4px;
+  width: 100%;
+  border-radius: 99px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.focus-hud-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--accent);
+  transition: width 0.35s linear;
+}
+
+.focus-hud-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.focus-hud-left-btns {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.focus-mini-ctl {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+  color: var(--ink);
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.focus-mini-ctl:hover {
+  background: var(--surface-hover);
+  border-color: var(--ink-2);
+}
+
+.focus-mini-ctl.is-stop {
+  border-color: rgba(212, 20, 32, 0.38);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.focus-mini-ctl.is-stop:hover {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: transparent;
+}
+
+@media (max-width: 1023.98px) {
+  .focus-popover {
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: calc(var(--mobile-bar-h) + 12px);
+    width: auto;
+    max-width: 360px;
+    margin: 0 auto;
+    transform: translateY(10px) scale(0.98);
+  }
+  .focus-popover.open {
+    transform: translateY(0) scale(1);
+  }
+  .focus-hud {
+    right: 12px;
+    bottom: 14px;
+    width: min(260px, calc(100vw - 24px));
+  }
+}
+
+/* ================= PORTAL FEEDBACK SYSTEM ================= */
+.feedback-box {
+  background: rgba(252, 253, 254, 0.97);
+  backdrop-filter: blur(26px) saturate(165%);
+  -webkit-backdrop-filter: blur(26px) saturate(165%);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--r-lg);
+  box-shadow: var(--glass-shine), var(--shadow-strong);
+  max-width: 540px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+html[data-theme="dark"] .feedback-box {
+  background: rgba(10, 10, 13, 0.96);
+  border-color: rgba(255, 255, 255, 0.18);
+  border-left: 3px solid var(--accent);
+}
+
+.fb-id-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  font-size: 12px;
+}
+
+.fb-id-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.fb-id-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cut-ink);
+  flex-shrink: 0;
+}
+
+.fb-id-dot.is-guest {
+  background: var(--accent-ink);
+}
+
+.fb-issues-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fb-issue-chip {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  padding: 6px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.14s var(--ease-calm), background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.fb-issue-chip:hover:not(.active) {
+  background: var(--surface-hover);
+  color: var(--ink);
+  border-color: var(--ink-2);
+  transform: translateY(-1px);
+}
+
+.fb-issue-chip.active,
+.fb-issue-chip.active:hover {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: transparent;
+}
+
+.footer-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ================= GITHUB AUTH & CLEAN 2D CODING LAB ================= */
+.oauth-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+@media (max-width: 440px) {
+  .oauth-grid { grid-template-columns: 1fr; }
+}
+
+.github-btn {
+  width: 100%;
+  justify-content: center;
+  padding: 10px 12px;
+  background: #111317;
+  border-color: rgba(17, 19, 23, 0.9);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.github-btn:hover {
+  background: #1d2229;
+  color: #ffffff;
+  border-color: #1d2229;
+}
+
+html[data-theme="dark"] .github-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.20);
+  color: #f5f5f7;
+}
+
+html[data-theme="dark"] .github-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 77, 88, 0.55);
+  color: #ffffff;
+}
+
+.coding-box {
+  width: min(960px, 100%);
+  max-height: min(91vh, 860px);
+  overflow-y: auto;
+  background: rgba(252, 253, 254, 0.97);
+  backdrop-filter: blur(26px) saturate(165%);
+  -webkit-backdrop-filter: blur(26px) saturate(165%);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--r-lg);
+  box-shadow: var(--glass-shine), var(--shadow-strong);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+html[data-theme="dark"] .coding-box {
+  background: rgba(9, 9, 12, 0.96);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.coding-cadence-card {
+  flex-shrink: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+html[data-theme="dark"] .coding-cadence-card {
+  background: rgba(14, 14, 18, 0.92);
+}
+
+.coding-cadence-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cadence-bars {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+  padding: 12px 10px 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+
+.cadence-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.cadence-stack {
+  width: 100%;
+  max-width: 26px;
+  height: 76px;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 2px;
+  border-bottom: 1px solid var(--border-strong);
+  padding-bottom: 2px;
+}
+
+.cadence-seg-gh {
+  width: 100%;
+  border-radius: 2px 2px 0 0;
+  background: #10966c;
+  transition: height 0.25s var(--ease-expo);
+}
+
+.cadence-seg-lc {
+  width: 100%;
+  border-radius: 2px 2px 0 0;
+  background: var(--accent);
+  transition: height 0.25s var(--ease-expo);
+}
+
+html[data-theme="dark"] .cadence-seg-gh {
+  background: #34d399;
+}
+
+html[data-theme="dark"] .cadence-seg-lc {
+  background: #ff4d58;
+}
+
+.cadence-lbl {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  height: 14px;
+  line-height: 14px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.coding-legend-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.coding-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 780px) {
+  .coding-grid-2 { grid-template-columns: 1fr; }
+  .coding-box { padding: 14px; gap: 12px; }
+  .cadence-bars { gap: 4px; padding: 10px 6px 6px 6px; }
+  .cadence-stack { height: 60px; }
+}
+
+.coding-card {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+html[data-theme="dark"] .coding-card {
+  background: rgba(14, 14, 18, 0.90);
+}
+
+.coding-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.coding-handle-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.coding-stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.coding-stat-cell {
+  border: 1px solid var(--border);
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+  padding: 8px 10px;
+}
+
+.coding-stat-num {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.coding-stat-lbl {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 2px;
+}
+
+.heatmap-wrap {
+  display: flex;
+  align-items: stretch;
+  gap: 7px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+
+.heatmap-days {
+  display: grid;
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  align-items: center;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  color: var(--muted);
+  line-height: 1;
+  user-select: none;
+}
+
+.heatmap-grid {
+  flex: 1;
+  display: grid;
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 3px;
+}
+
+.heatmap-cell {
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: rgba(120, 130, 145, 0.14);
+  border: 1px solid var(--border);
+}
+
+.heatmap-cell[data-lv="1"] { background: rgba(16, 150, 108, 0.30); border-color: transparent; }
+.heatmap-cell[data-lv="2"] { background: rgba(16, 150, 108, 0.56); border-color: transparent; }
+.heatmap-cell[data-lv="3"] { background: rgba(16, 150, 108, 0.80); border-color: transparent; }
+.heatmap-cell[data-lv="4"] { background: #10966c; border-color: transparent; }
+
+html[data-theme="dark"] .heatmap-cell { background: rgba(255, 255, 255, 0.045); }
+html[data-theme="dark"] .heatmap-cell[data-lv="1"] { background: rgba(52, 211, 153, 0.26); }
+html[data-theme="dark"] .heatmap-cell[data-lv="2"] { background: rgba(52, 211, 153, 0.48); }
+html[data-theme="dark"] .heatmap-cell[data-lv="3"] { background: rgba(52, 211, 153, 0.74); }
+html[data-theme="dark"] .heatmap-cell[data-lv="4"] { background: #34d399; }
+
+.heatmap-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.heatmap-scale {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.heatmap-scale i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+
+.diff-bar-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.diff-bar-track {
+  display: flex;
+  width: 100%;
+  height: 8px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  gap: 1px;
+}
+
+.diff-seg-e { background: #10966c; height: 100%; }
+.diff-seg-m { background: #d97706; height: 100%; }
+.diff-seg-h { background: #d41420; height: 100%; }
+html[data-theme="dark"] .diff-seg-e { background: #34d399; }
+html[data-theme="dark"] .diff-seg-m { background: #fbbf24; }
+html[data-theme="dark"] .diff-seg-h { background: #ff4d58; }
+
+.repo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.repo-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+  text-decoration: none;
+  color: var(--ink);
+  font-size: 12px;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.repo-item:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+
+.streak-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: var(--r-xs);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  border: 1px solid var(--cut-border);
+  background: var(--cut-bg);
+  color: var(--cut-ink);
+}
+
+.streak-pill.is-pending {
+  border-color: var(--hl-border);
+  background: var(--hl-bg);
+  color: var(--hl-ink);
+}
 </style>
 </head>
 <body>
 
-<!-- DESKTOP BOXY NAVIGATION RAIL (Corbel-inspired) -->
+<!-- DESKTOP BOXY NAVIGATION RAIL (UX-Ordered: Study Flow -> AI & Coding -> Peripheral Identity & Utilities) -->
 <nav class="shiv-dock" aria-label="Workspace Navigation">
   <div class="dock-group">
     <button type="button" class="dock-logo" onclick="goHome()" title="SHIV Home" aria-label="SHIV Home">SHIV</button>
@@ -3302,20 +4314,31 @@ html[data-theme="dark"] .shiv-ai-input-bar .voice-shell {
       <span class="dock-badge" id="dock-notes-cnt" style="display:none;">0</span>
       <span class="dock-tip">My Notes</span>
     </button>
-    <button type="button" class="dock-btn" id="dock-account" onclick="handleAuthHeaderClick()" aria-label="Account & Cloud Sync">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      <span class="dock-tip">Account Sync</span>
-    </button>
-  </div>
-  <div class="dock-group">
+    <button type="button" class="dock-btn" id="dock-todo" onclick="DailyTasks.open()" aria-label="My To-Do" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 2 2 4-5M12 6h9M3 13l2 2 4-5M12 13h9M4 20h2M12 20h9"/></svg><span class="dock-badge" id="dock-todo-cnt" style="display:none"></span><span class="dock-tip">My To-Do</span></button>
+    <button type="button" class="dock-btn" id="dock-focus" onclick="FocusTimer.togglePopover()" aria-label="Focus Timer" aria-haspopup="dialog" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/></svg><span class="dock-badge" id="dock-focus-badge" style="display:none;">0m</span><span class="dock-tip">Focus Timer</span></button>
     <div class="dock-sep" aria-hidden="true"></div>
     <button type="button" class="dock-btn" id="dock-ai" onclick="toggleShivAi(undefined, this)" aria-label="Shiv AI Tutor">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5v19"/><path d="M9.5 5 12 2.5 14.5 5"/><path d="M7.5 6.5v3.2a4.5 4.5 0 0 0 9 0V6.5"/><path d="M9.5 15.5h5"/></svg>
       <span class="dock-tip">Shiv AI Tutor</span>
     </button>
+    <button type="button" class="dock-btn" id="dock-coding" onclick="CodingArena.open()" aria-label="Coding Lab" aria-haspopup="dialog">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>
+      <span class="dock-tip">Coding Lab</span>
+    </button>
+  </div>
+  <div class="dock-group">
+    <div class="dock-sep" aria-hidden="true"></div>
+    <button type="button" class="dock-btn" id="dock-account" onclick="handleAuthHeaderClick()" aria-label="Account & Cloud Sync">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span class="dock-tip">Account Sync</span>
+    </button>
     <button type="button" class="dock-btn" id="dock-theme" onclick="toggleTheme()" aria-label="Toggle Color Theme">
       <svg id="dock-theme-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       <span class="dock-tip" id="dock-theme-tip">Dark Mode</span>
+    </button>
+    <button type="button" class="dock-btn" id="dock-feedback" onclick="FeedbackModal.open()" aria-label="Send Feedback" aria-haspopup="dialog">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span class="dock-tip">Feedback</span>
     </button>
   </div>
 </nav>
@@ -3367,7 +4390,10 @@ html[data-theme="dark"] .shiv-ai-input-bar .voice-shell {
 <footer class="site-footer">
   <div class="footer-inner">
     <div class="footer-meta">SHIV · B.Tech Semester 4 Study Workspace &amp; PYQ Prep</div>
-    <button type="button" class="mini-btn" id="status-button" onclick="openStatus()">App status</button>
+    <div class="footer-actions">
+      <button type="button" class="mini-btn" id="status-button" onclick="openStatus()">App status</button>
+      <button type="button" class="mini-btn" id="footer-feedback-btn" onclick="FeedbackModal.open()">💬 Feedback</button>
+    </div>
     <div class="footer-credit">
       <span>Built by</span>
       <a class="footer-git-link" id="footer-github-link" href="https://github.com/kartik-cs-redefine" target="_blank" rel="noopener noreferrer" aria-label="Visit kartik-cs-redefine on GitHub">
@@ -3394,6 +4420,8 @@ html[data-theme="dark"] .shiv-ai-input-bar .voice-shell {
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
     <span>Notes</span>
   </button>
+  <button type="button" class="mobile-dock-btn" id="mdock-todo" onclick="DailyTasks.open()" aria-label="My To-Do" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 2 2 4-5M12 6h9M3 13l2 2 4-5M12 13h9M4 20h2M12 20h9"/></svg><span>To-Do</span></button>
+  <button type="button" class="mobile-dock-btn" id="mdock-focus" onclick="FocusTimer.togglePopover()" aria-label="Focus Timer" aria-haspopup="dialog" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/></svg><span>Focus</span></button>
   <button type="button" class="mobile-dock-btn" id="mdock-theme" onclick="toggleTheme()" aria-label="Theme">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/></svg>
     <span id="mdock-theme-lbl">Dark</span>
@@ -3419,7 +4447,167 @@ html[data-theme="dark"] .shiv-ai-input-bar .voice-shell {
     <h3>Recent issues</h3>
     <p>Only this tab keeps this list. Reloading clears it.</p>
     <ol id="issue-list"></ol>
-    <button class="mini-btn" onclick="issues.length = 0; updateStatus()">Clear history</button>
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+      <button class="mini-btn" onclick="issues.length = 0; updateStatus()">Clear history</button>
+      <button class="mini-btn" onclick="hideDialog('status-modal'); FeedbackModal.open()">💬 Report / Send Feedback</button>
+    </div>
+  </section>
+</dialog>
+
+<!-- CODING LAB & STREAK TRACKER MODAL -->
+<dialog id="coding-modal" class="modal-backdrop" aria-labelledby="coding-modal-title" onclick="if(event.target===this) CodingArena.close()">
+  <section class="coding-box">
+    <div class="account-hdr" style="margin-bottom:0; padding-bottom:12px;">
+      <div>
+        <div class="auth-kicker" style="margin-bottom:6px;">GitHub OAuth · LeetCode Live</div>
+        <h2 id="coding-modal-title" style="margin:0; font-size:20px;">Coding Lab &amp; Streak Activity</h2>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn-box" id="coding-refresh-btn" onclick="CodingArena.fetchProfiles(true)">↻ Refresh Stats</button>
+        <button type="button" class="btn-box btn-dark" onclick="CodingArena.close()">✕ Close</button>
+      </div>
+    </div>
+
+    <div class="coding-cadence-card" id="coding-2d-cadence"></div>
+
+    <form id="coding-handle-form" class="coding-grid-2" onsubmit="CodingArena.saveHandles(event)">
+      <div class="coding-card">
+        <div class="coding-card-top">
+          <div>
+            <strong style="font-size:14px;">GitHub Profile</strong>
+            <div class="mono" style="font-size:11px; color:var(--muted);" id="coding-gh-auth-note">Official OAuth or public username</div>
+          </div>
+          <span class="streak-pill" id="coding-gh-today-pill">Connect handle</span>
+        </div>
+        <div class="coding-handle-row">
+          <input id="coding-gh-input" class="auth-input" type="text" maxlength="100" placeholder="username or github.com/user" autocomplete="off" />
+          <button type="submit" class="btn-box btn-accent" id="coding-save-btn">Save &amp; Sync</button>
+        </div>
+        <div id="coding-gh-oauth-row"></div>
+        <div id="coding-gh-body"></div>
+      </div>
+
+      <div class="coding-card">
+        <div class="coding-card-top">
+          <div>
+            <strong style="font-size:14px;">LeetCode Public Stats</strong>
+            <div class="mono" style="font-size:11px; color:var(--muted);">Public username or leetcode.com/u/... URL</div>
+          </div>
+          <span class="streak-pill" id="coding-lc-today-pill">Connect handle</span>
+        </div>
+        <div class="coding-handle-row">
+          <input id="coding-lc-input" class="auth-input" type="text" maxlength="120" placeholder="username or leetcode.com/u/handle" autocomplete="off" />
+          <button type="submit" class="btn-box btn-accent">Fetch</button>
+        </div>
+        <div id="coding-lc-body"></div>
+      </div>
+    </form>
+  </section>
+</dialog>
+
+<!-- PORTAL FEEDBACK MODAL -->
+<dialog id="feedback-modal" class="modal-backdrop" aria-labelledby="fb-modal-title" onclick="if(event.target===this) FeedbackModal.close()">
+  <section class="feedback-box">
+    <div class="account-hdr" style="margin-bottom:0; padding-bottom:12px;">
+      <div>
+        <div class="auth-kicker" style="margin-bottom:6px;">Portal Support</div>
+        <h2 id="fb-modal-title" style="margin:0; font-size:19px;">Send Feedback</h2>
+      </div>
+      <button type="button" class="btn-box" onclick="FeedbackModal.close()">✕ Close</button>
+    </div>
+
+    <div class="fb-id-strip">
+      <span class="fb-id-badge">
+        <span class="fb-id-dot" id="fb-id-dot"></span>
+        <span id="fb-id-mode">Guest Mode</span>
+      </span>
+      <span class="mono" id="fb-id-email" style="font-size:11px; color:var(--muted);">No login required</span>
+    </div>
+
+    <form id="fb-form" class="auth-form" onsubmit="FeedbackModal.submit(event)">
+      <div class="auth-field">
+        <label for="fb-name">Your Name</label>
+        <input id="fb-name" class="auth-input" type="text" maxlength="80" placeholder="Enter your name (optional)" autocomplete="name" />
+      </div>
+
+      <div class="auth-field">
+        <label>Select Issue(s) <span style="font-weight:500; text-transform:none; color:var(--muted);">(optional, choose one or more)</span></label>
+        <div class="fb-issues-grid" id="fb-issues-grid">
+          <button type="button" class="fb-issue-chip" data-issue="Bug / UI Glitch">Bug / UI Glitch</button>
+          <button type="button" class="fb-issue-chip" data-issue="Wrong PYQ / Crop">Wrong PYQ / Crop</button>
+          <button type="button" class="fb-issue-chip" data-issue="Shiv AI Issue">Shiv AI Issue</button>
+          <button type="button" class="fb-issue-chip" data-issue="Notes / Sync Issue">Notes / Sync Issue</button>
+          <button type="button" class="fb-issue-chip" data-issue="Feature Request">Feature Request</button>
+          <button type="button" class="fb-issue-chip" data-issue="General Feedback">General Feedback</button>
+        </div>
+      </div>
+
+      <div class="auth-field">
+        <label for="fb-message">Feedback Details</label>
+        <textarea id="fb-message" class="note-textarea" style="min-height:110px;" maxlength="1500" placeholder="Describe the issue, question number, or share any idea directly with Kartik..." oninput="FeedbackModal.updateCount()"></textarea>
+      </div>
+
+      <div id="fb-status" class="auth-feedback" role="status" hidden></div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+        <span class="mono" id="fb-char-cnt" style="font-size:11px; color:var(--muted);">0 / 1500 · Context: Hub</span>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-box" onclick="FeedbackModal.close()">Cancel</button>
+          <button type="submit" class="btn-box btn-accent" id="fb-submit-btn">Send Feedback →</button>
+        </div>
+      </div>
+    </form>
+  </section>
+</dialog>
+
+<dialog id="password-modal" class="modal-backdrop" aria-labelledby="password-title">
+  <section class="account-box">
+    <div class="auth-kicker">Account recovery</div>
+    <h2 id="password-title">Choose a new password</h2>
+    <p id="recovery-account"></p>
+    <form class="auth-form" id="password-form" onsubmit="updateRecoveredPassword(event)">
+      <div class="auth-field">
+        <label for="new-password">New password</label>
+        <input id="new-password" class="auth-input" type="password" autocomplete="new-password" required minlength="6" placeholder="At least 6 characters" />
+      </div>
+      <div class="auth-field">
+        <label for="confirm-password">Confirm new password</label>
+        <input id="confirm-password" class="auth-input" type="password" autocomplete="new-password" required minlength="6" />
+      </div>
+      <button type="submit" class="btn-box btn-accent">Update password</button>
+      <button type="button" class="btn-box" onclick="signOutUser()">Cancel and sign out</button>
+    </form>
+    <p role="status" id="recovery-feedback"></p>
+    <button type="button" id="recovery-continue" class="btn-box btn-accent" onclick="finishRecovery()">Continue to subjects</button>
+  </section>
+</dialog>
+
+<dialog id="todo-modal" class="modal-backdrop" aria-labelledby="todo-title" onclick="if(event.target===this) DailyTasks.close()">
+  <section class="account-box todo-sheet">
+    <header class="todo-line">
+      <h2 id="todo-title">My To-Do</h2>
+      <button class="todo-icon" aria-label="Close to-do list" onclick="DailyTasks.close()">✕</button>
+    </header>
+    <div class="todo-line todo-date">
+      <strong id="todo-date-label"></strong>
+      <button class="mini-btn" id="todo-today">Today</button>
+      <button class="todo-icon" id="todo-prev" aria-label="Previous week">‹</button>
+      <button class="todo-icon" id="todo-next" aria-label="Next week">›</button>
+    </div>
+    <div id="todo-week" aria-label="Week" role="group"></div>
+    <form id="todo-form">
+      <input class="auth-input" id="todo-input" aria-label="New task" placeholder="Add a task…" required maxlength="600" autocomplete="off">
+      <button class="btn-box btn-accent" type="submit">+ Add</button>
+    </form>
+    <div class="todo-line todo-stats">
+      <strong id="todo-summary" aria-live="polite"></strong>
+      <progress id="todo-progress" aria-label="Tasks completed" value="0" max="1"></progress>
+    </div>
+    <ul id="todo-items"></ul>
+    <div class="todo-line todo-foot">
+      <span id="todo-storage" role="status"></span>
+      <button class="mini-btn" id="todo-undo" hidden>Undo delete</button>
+    </div>
   </section>
 </dialog>
 
@@ -3467,6 +4655,56 @@ html[data-theme="dark"] .shiv-ai-input-bar .voice-shell {
   </div>
 </dialog>
 
+<!-- FOCUS TIMER POPOVER & PERSISTENT WORKSPACE HUD -->
+<aside id="focus-setup-popover" class="focus-popover" role="dialog" aria-label="Focus Timer Setup" aria-hidden="true">
+  <div class="focus-pop-hdr">
+    <span class="focus-pop-title">Focus Timer</span>
+    <div style="display:flex; align-items:center; gap:6px;">
+      <span class="focus-today-pill" id="focus-today-pill">Today: 0m</span>
+      <button type="button" class="mini-btn" onclick="FocusTimer.togglePopover(false)" aria-label="Close Focus setup">✕</button>
+    </div>
+  </div>
+  <div class="focus-presets" id="focus-presets">
+    <button type="button" class="focus-preset-btn" data-min="15" onclick="FocusTimer.setPreset(15)">15m Quick</button>
+    <button type="button" class="focus-preset-btn active" data-min="25" onclick="FocusTimer.setPreset(25)">25m Focus</button>
+    <button type="button" class="focus-preset-btn" data-min="50" onclick="FocusTimer.setPreset(50)">50m Deep</button>
+  </div>
+  <div class="focus-custom-row">
+    <label for="focus-custom-min">Custom</label>
+    <input id="focus-custom-min" class="focus-custom-input" type="number" min="1" max="180" value="25" onchange="FocusTimer.setPreset(this.value)" oninput="FocusTimer.setPreset(this.value, true)" />
+    <span class="mono" style="font-size:11px; color:var(--muted);">minutes</span>
+    <button type="button" class="mini-btn" id="focus-sound-btn" style="margin-left:auto;" onclick="FocusTimer.toggleSound()" title="Completion chime">🔔 Sound</button>
+  </div>
+  <div class="focus-ctx-row">
+    <span>Session Tag</span>
+    <strong class="mono" id="focus-ctx-label" style="color:var(--ink);">Study Session</strong>
+  </div>
+  <button type="button" class="btn-box btn-accent" id="focus-start-btn" style="width:100%;" onclick="FocusTimer.start()">▶ Start Focus &amp; Hide Rail</button>
+</aside>
+
+<aside id="focus-hud" class="focus-hud" role="timer" aria-live="off" aria-label="Active Focus Timer">
+  <div class="focus-hud-top">
+    <div class="focus-hud-status">
+      <span class="focus-live-dot" aria-hidden="true"></span>
+      <span class="focus-hud-label" id="focus-hud-label">FOCUS</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:7px;">
+      <span class="focus-hud-clock" id="focus-hud-clock">25:00</span>
+      <button type="button" class="mini-btn" id="focus-compact-btn" onclick="FocusTimer.toggleCompact()" title="Collapse or expand timer controls" aria-label="Collapse or expand timer">▾</button>
+    </div>
+  </div>
+  <div class="focus-hud-prog">
+    <div class="focus-hud-fill" id="focus-hud-bar"></div>
+  </div>
+  <div class="focus-hud-actions">
+    <div class="focus-hud-left-btns">
+      <button type="button" class="focus-mini-ctl" id="focus-pause-btn" onclick="FocusTimer.togglePause()">Pause</button>
+      <button type="button" class="focus-mini-ctl" id="focus-plus-btn" onclick="FocusTimer.addMinutes(5)">+5m</button>
+    </div>
+    <button type="button" class="focus-mini-ctl is-stop" id="focus-stop-btn" onclick="FocusTimer.stop()">Stop ✕</button>
+  </div>
+</aside>
+
 <script>
 const DATA = window.SEM4_DATA || {};
 const SUBJECT_ORDER = ["coa", "da", "dbms", "human_values", "python", "statistics"];
@@ -3475,7 +4713,10 @@ const SUBJECT_ORDER = ["coa", "da", "dbms", "human_values", "python", "statistic
 const KEY_THEME = "sem4_theme_v1";
 const KEY_TRACKER = "sem4_syl_tracker_v1";
 const KEY_LEARNT = "sem4_q_learnt_v1";
+const KEY_TODOS = "sem4_daily_tasks_v1";
+const KEY_FOCUS = "sem4_focus_timer_v1";
 const KEY_NOTES = "sem4_notes_v1";
+const KEY_CODING = "sem4_coding_v1";
 const KEY_AI_LANG = "sem4_ai_lang_v1";
 const KEY_AI_PROVIDER = "sem4_ai_provider_v1";
 const KEY_AI_WIDTH = "sem4_ai_width_v1";
@@ -3494,6 +4735,7 @@ const issueLabels = {
   ai: "AI request failed",
   voice: "Dictation interrupted",
   startup: "Study files failed to load",
+  logout: "Sign out failed",
   runtime: "Unexpected application error"
 };
 const issues = [];
@@ -3553,6 +4795,7 @@ function retryDevice() {
   if (storageUnavailable && !pendingDevice.size) writeDevice(KEY_THEME, state.theme);
   for (const [key,value] of [...pendingDevice]) writeDevice(key,value);
   updateStatus();
+  DailyTasks.status();
 }
 
 function updateStatus() {
@@ -3628,7 +4871,9 @@ let state = {
   activeInstanceIdx: {}, // cardId -> idx or "all"
   tracker: loadJson(KEY_TRACKER, {}), // subjId -> { cut: {topicId: true}, hl: {topicId: true} }
   learnt: loadJson(KEY_LEARNT, {}),   // cardId -> true
+  todos: loadJson(KEY_TODOS, {}),
   notes: loadJson(KEY_NOTES, {}),     // noteKey -> { text, tag, title, scope, subjId, updatedAt }
+  coding: loadJson(KEY_CODING, { github: "", leetcode: "", filter2d: "all" }),
   noteEditor: null,                   // { key, scope, title, subjId, tag, text }
   notebookFilter: "all",              // "all" | "Note" | "Formula" | "Imp" | "Trick" | "Doubt"
   // Shiv AI
@@ -3708,8 +4953,9 @@ function applyTheme(t, skipSync) {
   if (dockTip) dockTip.textContent = t === "dark" ? "Light Mode" : "Dark Mode";
   const mLbl = document.getElementById("mdock-theme-lbl");
   if (mLbl) mLbl.textContent = t === "dark" ? "Light" : "Dark";
+  if (typeof CodingArena !== "undefined") CodingArena.refreshTheme();
   if (!skipSync && state.user) {
-    saveUserLocalCache();
+    recordProgressEdit();
     scheduleCloudSync();
   }
 }
@@ -3719,12 +4965,16 @@ function toggleTheme() {
 }
 
 function updateDockState() {
+  DailyTasks.badge();
+  if (typeof FocusTimer !== "undefined") FocusTimer.syncNavState();
   const isHub = state.viewMode === "hub";
   const isSubj = state.viewMode === "subject";
   const isAuth = state.viewMode === "auth";
   document.getElementById("dock-hub")?.classList.toggle("active", isHub);
   document.getElementById("dock-syllabus")?.classList.toggle("active", isSubj && state.activeTab === "syllabus");
+  document.getElementById("dock-coding")?.classList.toggle("active", !!document.getElementById("coding-modal")?.open);
   document.getElementById("dock-account")?.classList.toggle("active", isAuth || document.getElementById("account-modal")?.classList.contains("open"));
+  document.getElementById("dock-feedback")?.classList.toggle("active", document.getElementById("feedback-modal")?.classList.contains("open"));
   document.getElementById("dock-ai")?.classList.toggle("active", !!state.aiOpen);
   document.getElementById("mdock-hub")?.classList.toggle("active", isHub);
   document.getElementById("mdock-syllabus")?.classList.toggle("active", isSubj);
@@ -3762,6 +5012,107 @@ async function retryConnection() {
   await initAuthBackend();
 }
 
+let authSubscription = null;
+let authGeneration = 0;
+let recoveryUser = null;
+let signingOut = false;
+let signOutError = "";
+
+function beginRecovery(user) {
+  if (state.user && state.user.id !== user.id) handleLocalSignOutReset();
+  recoveryUser = user;
+  const form = document.getElementById("password-form");
+  form.reset();
+  form.style.display = "";
+  for (const element of form.elements) element.disabled = false;
+  document.getElementById("recovery-continue").style.display = "none";
+  document.getElementById("recovery-feedback").textContent = "";
+  document.getElementById("recovery-account").textContent = user.email || "Your study account";
+  showDialog("password-modal");
+  document.getElementById("new-password").focus();
+}
+
+async function updateRecoveredPassword(event) {
+  event.preventDefault();
+  const user = recoveryUser;
+  if (!user || signingOut) return;
+  const form = event.currentTarget;
+  const feedback = document.getElementById("recovery-feedback");
+  const password = document.getElementById("new-password").value;
+  const confirmField = document.getElementById("confirm-password");
+  if (password.length < 6 || password !== confirmField.value) {
+    feedback.textContent = "Enter the same password in both fields.";
+    confirmField.focus();
+    return;
+  }
+  feedback.textContent = "Updating password…";
+  for (const element of form.elements) element.disabled = true;
+  try {
+    const session = await supabaseClient.auth.getSession();
+    if (user !== recoveryUser) return;
+    if (session.error || session.data?.session?.user?.id !== user.id) {
+      feedback.textContent = "This session expired. Request a new reset link.";
+      return;
+    }
+    const {data, error} = await supabaseClient.auth.updateUser({password});
+    if (user !== recoveryUser) return;
+    if (error || data?.user?.id !== user.id) throw error;
+    form.reset();
+    form.style.display = "none";
+    feedback.textContent = "Password updated successfully.";
+    const next = document.getElementById("recovery-continue");
+    next.style.display = "";
+    next.focus();
+  } catch {
+    if (user === recoveryUser) feedback.textContent = "Password update failed. Check your connection or try a different password.";
+  } finally {
+    if (user === recoveryUser) for (const element of form.elements) element.disabled = false;
+  }
+}
+
+async function finishRecovery() {
+  const user = recoveryUser;
+  if (!user) return;
+  recoveryUser = null;
+  hideDialog("password-modal");
+  await applyAuthenticatedUser(user);
+  if (state.user?.id === user.id) goHome();
+}
+
+function clearAuthCallback() {
+  const url = new URL(location.href);
+  if (!url.searchParams.has("code") && !/access_token=|error_description=/.test(url.hash)) return;
+  url.searchParams.delete("code");
+  url.hash = "";
+  history.replaceState({}, "", url);
+}
+
+function onSessionEvent(event, session) {
+  if (event === "SIGNED_OUT") {
+    authGeneration++;
+    handleLocalSignOutReset();
+    return;
+  }
+  if (!session?.user) return;
+  const user = session.user;
+  if (event === "PASSWORD_RECOVERY") {
+    authGeneration++;
+    clearAuthCallback();
+    beginRecovery(user);
+    return;
+  }
+  if (event !== "SIGNED_IN" || signingOut) return;
+  if (recoveryUser?.id === user.id) return;
+  if (recoveryUser) handleLocalSignOutReset();
+  const generation = authGeneration;
+  // Leave the auth callback before making any database requests.
+  setTimeout(() => {
+    if (generation !== authGeneration || recoveryUser || signingOut || state.user?.id === user.id) return;
+    clearAuthCallback();
+    applyAuthenticatedUser(user, {navigateAfter:true});
+  }, 0);
+}
+
 async function initAuthBackend() {
   if (connecting) return;
   connecting = true;
@@ -3794,28 +5145,18 @@ async function initAuthBackend() {
 
   if (!connectionFailed && supabaseClient) {
     try {
-      const hasOAuthParams = window.location.search.includes("code=") || window.location.hash.includes("access_token=");
+      // Register before getSession so the recovery event cannot be missed.
+      if (!authSubscription) {
+        authSubscription = supabaseClient.auth.onAuthStateChange(onSessionEvent).data.subscription;
+      }
+      const generation = authGeneration;
       const { data, error } = await supabaseClient.auth.getSession();
       if (error) throw error;
       state.backendConfigured = true;
-      if (data && data.session && data.session.user) {
+      if (generation === authGeneration && data?.session?.user && !recoveryUser) {
+        clearAuthCallback();
         await applyAuthenticatedUser(data.session.user, { navigateAfter: state.viewMode === "auth" });
-        if (hasOAuthParams && window.history && window.history.replaceState) {
-          window.history.replaceState({}, "", window.location.pathname);
-        }
       }
-      supabaseClient.auth.onAuthStateChange((event, session) => {
-        if (event === "SIGNED_IN" && session && session.user) {
-          if (!state.user || state.user.id !== session.user.id) {
-            setTimeout(() => { if (!state.user) applyAuthenticatedUser(session.user, { navigateAfter: true }); }, 0);
-          }
-          if ((window.location.search.includes("code=") || window.location.hash.includes("access_token=")) && window.history && window.history.replaceState) {
-            window.history.replaceState({}, "", window.location.pathname);
-          }
-        } else if (event === "SIGNED_OUT") {
-          handleLocalSignOutReset();
-        }
-      });
     } catch (err) {
       connectionFailed = true;
       state.backendConfigured = false;
@@ -3829,16 +5170,25 @@ async function initAuthBackend() {
   if (state.viewMode === "auth") renderAuthView();
 }
 
+function extractGitHubUsername(rawUser) {
+  if (!rawUser) return "";
+  const ghIdent = Array.isArray(rawUser.identities)
+    ? rawUser.identities.find((i) => i.provider === "github")
+    : null;
+  const meta = ghIdent?.identity_data || rawUser.user_metadata || {};
+  return String(meta.user_name || meta.preferred_username || "").trim();
+}
+
 function getUserDisplayName(user) {
   if (!user) return "";
   const meta = user.user_metadata || {};
-  return (meta.full_name || meta.name || (user.email ? user.email.split("@")[0] : "Student")).trim();
+  return (meta.full_name || meta.name || meta.user_name || (user.email ? user.email.split("@")[0] : "Student")).trim();
 }
 
 let syncSession = null;
 function snapshot() {
-  const {tracker, learnt, notes, theme} = state;
-  const copy = structuredClone({tracker, learnt, notes, theme});
+  const {tracker, learnt, notes, todos, coding, theme} = state;
+  const copy = structuredClone({tracker, learnt, notes, todos, coding: coding || {}, theme});
   // Reading syllabus statistics also creates empty subject objects.
   for (const [id, subject] of Object.entries(copy.tracker)) {
     if (!Object.keys(subject.cut || {}).length && !Object.keys(subject.hl || {}).length)
@@ -3847,14 +5197,69 @@ function snapshot() {
   return copy;
 }
 
-function saveUserLocalCache() {
+// One immutable entry per edit. A successful upload removes only its own batch.
+let editSequence = 0;
+function recordProgressEdit() {
   const s = syncSession;
-  if (!s?.canCache) return;
-  saveJson(getUserCacheKey(s.user.id), {base:s.base, local:snapshot(), guest:s.guest});
+  if (!s) return;
+  const current = snapshot();
+  if (ProgressSync.same(s.previous, current)) return;
+  const key = s.prefix + Date.now() + "-" + String(++editSequence).padStart(10, "0") + "-" + Math.random().toString(36).slice(2);
+  saveJson(key, ProgressSync.change(s.previous, current));
+  s.previous = current;
+}
+
+function readEdits(prefix) {
+  const keys = new Set(pendingDevice.keys());
+  try {
+    for (const key of Object.keys(localStorage)) if (key.startsWith(prefix)) keys.add(key);
+  } catch { reportIssue("storage"); }
+  return [...keys].filter(k => k.startsWith(prefix)).sort()
+    .map(key => ({key, ...loadJson(key, {})})).filter(e => e.base && e.local);
+}
+
+async function flushProgress(s) {
+  while (syncSession === s) {
+    const sent = snapshot();
+    const batch = readEdits(s.prefix);
+    const cached = loadJson(s.key, null);
+    const base = cached?.base || s.base;
+    const row = await ProgressSync.save(supabaseClient, s.user, base,
+      cached?.local || base, cached?.base ? null : s.guest,
+      () => syncSession === s, batch);
+    if (syncSession !== s) return;
+    const current = snapshot();
+    s.base = ProgressSync.unpack(row);
+    s.guest = null;
+    for (const {key} of batch) {
+      if (pendingDevice.delete(key)) continue; // Quota-blocked edits existed only in memory.
+      try { localStorage.removeItem(key); } catch {
+        reportIssue("storage");
+        throw new Error("Unable to clear acknowledged edit");
+      }
+    }
+    if (s.canCache) saveJson(s.key, {base:s.base});
+    const next = ProgressSync.merge(sent, current, s.base);
+    const changed = !ProgressSync.same(current, next);
+    const tasksChanged = !ProgressSync.same(current.todos,next.todos);
+    Object.assign(state, next);
+    if (tasksChanged) DailyTasks.render();
+    if (current.theme !== next.theme) applyTheme(next.theme, true);
+    s.previous = snapshot();
+    state.lastSyncedAt = row.updated_at;
+    clearTimeout(syncTimer);
+    syncTimer = null;
+    if (changed) {
+      updateGlobalNavProgress();
+      if (state.viewMode !== "auth") renderCurrentView();
+    }
+    if (ProgressSync.same(sent, current) && !readEdits(s.prefix).length) break;
+  }
 }
 
 function showSyncStatus(status) {
   state.syncStatus = status;
+  DailyTasks.status();
   updateStatus();
   updateAuthHeaderUI();
   if (document.getElementById("account-modal")?.classList.contains("open")) renderAccountModalBody();
@@ -3862,28 +5267,42 @@ function showSyncStatus(status) {
 
 async function applyAuthenticatedUser(rawUser, opts = {}) {
   if (syncSession?.user.id === rawUser.id) return syncSession.running;
+  if (state.user && state.user.id !== rawUser.id) clearAccountWorkspace();
+  signOutError = "";
+  DailyTasks.reset();
   clearTimeout(syncTimer);
   syncTimer = null;
-  state.user = {id:rawUser.id, email:rawUser.email || "", displayName:getUserDisplayName(rawUser)};
+  state.user = {
+    id: rawUser.id,
+    email: rawUser.email || "",
+    displayName: getUserDisplayName(rawUser),
+    githubHandle: extractGitHubUsername(rawUser),
+  };
   state.undoStacks = {};
   state.redoStacks = {};
   state.lastSyncedAt = null;
   const key = getUserCacheKey(rawUser.id);
   const cached = loadJson(key, null);
-  const empty = {tracker:{}, notes:{}, learnt:{}, theme:state.theme};
+  const empty = {tracker:{}, notes:{}, todos:{}, coding:{github:"", leetcode:"", filter2d:"all"}, learnt:{}, theme:state.theme};
+  // Personal to-dos stay in their original guest or account workspace.
   const guest = {tracker:loadJson(KEY_TRACKER, {}), learnt:loadJson(KEY_LEARNT, {}),
-    notes:loadJson(KEY_NOTES, {}), theme:state.theme};
+    notes:loadJson(KEY_NOTES, {}), todos:{}, coding:loadJson(KEY_CODING, {github:"", leetcode:"", filter2d:"all"}), theme:state.theme};
   // Keep old snapshots separately since their pending edits were never tracked.
   const legacy = cached && !cached.base;
   const canCache = !legacy || saveJson(key + "_pre_phase1", cached);
   const base = cached?.base || empty;
-  Object.assign(state, structuredClone(cached?.local || empty));
+  const prefix = key + ":edit:";
+  Object.assign(state, ProgressSync.replay(cached?.local || base, readEdits(prefix)));
+  state.coding = { github: "", leetcode: "", filter2d: "all", ...(state.coding || {}) };
+  if (state.user.githubHandle && !state.coding.github) {
+    state.coding.github = state.user.githubHandle;
+  }
   applyTheme(state.theme, true);
-  const session = syncSession = {user:state.user, base, canCache, failures:0,
-    guest:cached?.guest || (legacy ? {...empty,...cached} : guest)};
+  const session = syncSession = {user:state.user, base, canCache, key, prefix, previous:snapshot(), failures:0,
+    guest:cached?.base ? cached.guest : (legacy ? {...empty,...cached} : guest)};
   await upsertCloudProgressNow();
   if (session !== syncSession) return;
-  if (opts.navigateAfter && state.viewMode === "auth") {
+  if (opts.navigateAfter && state.viewMode === "auth" && !recoveryUser) {
     setRoute("subjects", true);
     navigateToView("hub", "forward");
   }
@@ -3899,34 +5318,14 @@ function upsertCloudProgressNow() {
   showSyncStatus("syncing");
   s.running = (async () => {
     try {
-      while (syncSession === s) {
-        const sent = snapshot();
-        const row = await ProgressSync.save(supabaseClient, s.user, s.base, sent, s.guest,
-          () => syncSession === s);
-        if (syncSession !== s) return;
-        const current = snapshot();
-        s.base = ProgressSync.unpack(row);
-        s.guest = null;
-        const next = ProgressSync.merge(sent, current, s.base);
-        const changed = !ProgressSync.same(current, next);
-        Object.assign(state, next);
-        if (current.theme !== next.theme) applyTheme(next.theme, true);
-        state.lastSyncedAt = row.updated_at;
-        clearTimeout(syncTimer);
-        syncTimer = null;
-        saveUserLocalCache();
-        if (changed) {
-          updateGlobalNavProgress();
-          if (state.viewMode !== "auth") renderCurrentView();
-        }
-        if (ProgressSync.same(sent, current)) break;
-      }
+      if (navigator.locks) await navigator.locks.request(s.key, () => flushProgress(s));
+      else await flushProgress(s);
+      if (syncSession !== s) return;
       s.failures = 0;
       showSyncStatus("synced");
     } catch (err) {
       if (syncSession !== s) return;
       reportIssue("sync");
-      saveUserLocalCache();
       showSyncStatus("error");
       clearTimeout(syncTimer);
       syncTimer = setTimeout(upsertCloudProgressNow, Math.min(60000, 2000 * 2 ** s.failures++));
@@ -4015,10 +5414,10 @@ function toggleAuthPassVisibility() {
   if (btn) btn.textContent = state.authShowPass ? "Hide" : "Show";
 }
 
-async function handleGoogleSignIn() {
+async function handleOAuthSignIn(provider) {
   if (state.authBusy) return;
   if (!state.backendConfigured || !supabaseClient) {
-    state.authError = "Supabase backend is not configured yet.";
+    state.authError = "Sign-in is unavailable. Please retry or continue as a guest.";
     renderAuthView();
     return;
   }
@@ -4028,7 +5427,7 @@ async function handleGoogleSignIn() {
   renderAuthView();
   try {
     const { error } = await supabaseClient.auth.signInWithOAuth({
-      provider: "google",
+      provider,
       options: {
         redirectTo: window.location.origin,
       },
@@ -4036,8 +5435,31 @@ async function handleGoogleSignIn() {
     if (error) throw error;
   } catch (err) {
     state.authBusy = false;
-    state.authError = err && err.message ? err.message : "Google sign-in could not be started.";
+    const label = provider === "github" ? "GitHub" : "Google";
+    state.authError = err && err.message ? err.message : `${label} sign-in could not be started.`;
     renderAuthView();
+  }
+}
+
+function handleGoogleSignIn() { return handleOAuthSignIn("google"); }
+function handleGitHubSignIn() { return handleOAuthSignIn("github"); }
+
+async function linkGitHubAccount() {
+  if (!state.backendConfigured || !supabaseClient) return;
+  try {
+    if (typeof supabaseClient.auth.linkIdentity === "function") {
+      const { error } = await supabaseClient.auth.linkIdentity({
+        provider: "github",
+        options: { redirectTo: window.location.origin },
+      });
+      if (!error) return;
+    }
+    await supabaseClient.auth.signInWithOAuth({
+      provider: "github",
+      options: { redirectTo: window.location.origin },
+    });
+  } catch (err) {
+    reportIssue("config");
   }
 }
 
@@ -4056,7 +5478,7 @@ async function handleAuthSubmit(e) {
   }
 
   if (!state.backendConfigured || !supabaseClient) {
-    state.authError = "Supabase environment variables are not configured yet. Click 'Skip Login · Continue as Guest' below to use Local Storage right now.";
+    state.authError = "Sign-in is unavailable. Please retry or continue as a guest.";
     renderAuthView();
     return;
   }
@@ -4110,7 +5532,41 @@ async function handleAuthSubmit(e) {
   }
 }
 
+function clearAccountWorkspace() {
+  DailyTasks.reset();
+  aiRequest?.abort();
+  aiRequest = null;
+  if (activeVoice) stopVoiceDictation(true);
+  unmountVoiceCanvas("ai");
+  stopAmbientAgentCycle();
+  clearTimeout(aiClosingTimer);
+  clearTimeout(aiAgentTransientTimer);
+  clearTimeout(aiAgentChainTimer);
+  shivParticleEngine?.setActive(false);
+  aiIsClosing = false;
+  aiAgentTransient = null;
+  Object.assign(state, {aiBusy:false, aiOpen:false, aiMessages:[], aiContext:null,
+    aiDraft:"", aiRemaining:null, aiImageCache:{}, aiScrollTarget:null,
+    authBusy:false, authMode:"signin", authError:"", authMsg:"", authShowPass:false});
+  document.body.classList.remove("ai-split-open");
+  const drawer = document.getElementById("shiv-ai-drawer");
+  drawer.classList.remove("open","is-closing");
+  drawer.replaceChildren();
+  if (state.noteEditor) closeNoteModal(true);
+  if (document.getElementById("dl-modal").open) cancelDownload();
+  for (const modal of document.querySelectorAll("dialog[open]")) hideDialog(modal.id);
+  for (const id of ["note-modal-body","notebook-modal-body","account-modal-body","auth-view","subject-view","hub-view"]) {
+    document.getElementById(id)?.replaceChildren();
+  }
+  updateDockState();
+}
+
 function handleLocalSignOutReset() {
+  recoveryUser = null;
+  document.getElementById("password-form").reset();
+  document.getElementById("recovery-account").textContent = "";
+  signOutError = "";
+  clearAccountWorkspace();
   syncSession = null;
   if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
   state.user = null;
@@ -4122,6 +5578,8 @@ function handleLocalSignOutReset() {
   state.tracker = loadJson(KEY_TRACKER, {});
   state.learnt = loadJson(KEY_LEARNT, {});
   state.notes = loadJson(KEY_NOTES, {});
+  state.todos = loadJson(KEY_TODOS, {});
+  state.coding = loadJson(KEY_CODING, { github: "", leetcode: "", filter2d: "all" });
   writeDevice(KEY_AUTH_SKIPPED, "1");
   updateGlobalNavProgress();
   updateAuthHeaderUI();
@@ -4131,15 +5589,36 @@ function handleLocalSignOutReset() {
 }
 
 async function signOutUser() {
-  if (syncTimer || syncSession?.running) {
-    clearTimeout(syncTimer);
-    syncTimer = null;
-    await upsertCloudProgressNow();
+  if (signingOut || !supabaseClient) return;
+  signingOut = true;
+  signOutError = "";
+  const generation = ++authGeneration;
+  const account = state.user;
+  const syncButton = document.getElementById("signout-button");
+  if (syncButton) syncButton.disabled = true;
+  try {
+    if (syncTimer || syncSession?.running) await upsertCloudProgressNow();
+    if (generation !== authGeneration || state.user !== account) return;
+    if (account && state.syncStatus === "error") {
+      const pending = [...pendingDevice.keys()].some(key => key.startsWith(getUserCacheKey(account.id)));
+      const warning = pending ? "Some progress is only in this tab and may be lost. Sign out anyway?"
+        : "Progress has not synced. Sign out and retry when you next sign in on this device?";
+      if (!confirm(warning)) return;
+    }
+    const result = await supabaseClient.auth.signOut();
+    if (result?.error) throw result.error;
+    if (generation === authGeneration && state.user === account) handleLocalSignOutReset();
+  } catch {
+    if (generation !== authGeneration) return;
+    reportIssue("logout");
+    signOutError = "Could not sign out. Check your connection and try again.";
+    if (recoveryUser) document.getElementById("recovery-feedback").textContent = signOutError;
+    else if (state.user) openAccountModal();
+  } finally {
+    signingOut = false;
+    const button = document.getElementById("signout-button");
+    if (button) button.disabled = false;
   }
-  if (supabaseClient) {
-    try { await supabaseClient.auth.signOut(); } catch {}
-  }
-  handleLocalSignOutReset();
 }
 
 function openAccountModal() {
@@ -4186,7 +5665,7 @@ function renderAccountModalBody() {
         <div class="mono">
           <span>${st.cut}/${st.total} Done (${st.pct}%)</span>
           <span style="color:var(--muted); margin-left:10px;">${subjLearnt}/${s.totalCards} Cards practised</span>
-          <span style="color:var(--accent); margin-left:10px;">${subjNotes} Notes</span>
+          <span style="color:var(--accent-ink); margin-left:10px;">${subjNotes} Notes</span>
         </div>
       </div>
     `;
@@ -4230,9 +5709,13 @@ function renderAccountModalBody() {
     </div>
     <div class="account-subj-list">${rowsHtml}</div>
 
-    <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-      <button class="btn-box" onclick="forceCloudSync()">↻ Sync Now</button>
-      <button class="btn-box btn-dark" onclick="signOutUser()">Sign Out</button>
+    <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:4px;">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn-box" onclick="forceCloudSync()">↻ Sync Now</button>
+        <button type="button" class="btn-box" onclick="closeAccountModal(); CodingArena.open()">&lt;/&gt; Coding Lab</button>
+      </div>
+      ${signOutError ? '<p role="alert" class="auth-feedback is-error">' + escHtml(signOutError) + '</p>' : ""}
+      <button id="signout-button" class="btn-box btn-dark" onclick="signOutUser()" ${signingOut ? "disabled" : ""}>Sign Out</button>
     </div>
   `;
   if (focusedAction) {
@@ -4258,7 +5741,7 @@ function pushUndo(subjId) {
 
 function persistTracker() {
   if (state.user) {
-    saveUserLocalCache();
+    recordProgressEdit();
     scheduleCloudSync();
   } else {
     saveJson(KEY_TRACKER, state.tracker);
@@ -4592,17 +6075,26 @@ function renderAuthView() {
           </button>
         </form>
 
-        <div class="auth-divider">or</div>
+        <div class="auth-divider">or continue with</div>
 
-        <button type="button" class="btn-box google-btn" id="google-auth-btn" onclick="handleGoogleSignIn()" ${state.authBusy ? "disabled" : ""}>
-          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-            <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.25-.95 2.31-2.02 3.02l3.27 2.54c1.91-1.76 3.01-4.35 3.01-7.43 0-.71-.06-1.4-.18-2.03H12z"/>
-            <path fill="#34A853" d="M12 22c2.7 0 4.96-.9 6.62-2.44l-3.27-2.54c-.9.6-2.06.96-3.35.96-2.58 0-4.77-1.74-5.55-4.08H3.07v2.61A10 10 0 0 0 12 22z"/>
-            <path fill="#4A90E2" d="M6.45 13.9a5.98 5.98 0 0 1 0-3.8V7.49H3.07a10 10 0 0 0 0 9.02l3.38-2.61z"/>
-            <path fill="#FBBC05" d="M12 6.02c1.47 0 2.79.51 3.83 1.5l2.87-2.87C16.95 3.02 14.7 2 12 2a10 10 0 0 0-8.93 5.49l3.38 2.61C7.23 7.76 9.42 6.02 12 6.02z"/>
-          </svg>
-          <span>Continue with Google</span>
-        </button>
+        <div class="oauth-grid">
+          <button type="button" class="btn-box google-btn" id="google-auth-btn" onclick="handleGoogleSignIn()" ${state.authBusy ? "disabled" : ""}>
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.25-.95 2.31-2.02 3.02l3.27 2.54c1.91-1.76 3.01-4.35 3.01-7.43 0-.71-.06-1.4-.18-2.03H12z"/>
+              <path fill="#34A853" d="M12 22c2.7 0 4.96-.9 6.62-2.44l-3.27-2.54c-.9.6-2.06.96-3.35.96-2.58 0-4.77-1.74-5.55-4.08H3.07v2.61A10 10 0 0 0 12 22z"/>
+              <path fill="#4A90E2" d="M6.45 13.9a5.98 5.98 0 0 1 0-3.8V7.49H3.07a10 10 0 0 0 0 9.02l3.38-2.61z"/>
+              <path fill="#FBBC05" d="M12 6.02c1.47 0 2.79.51 3.83 1.5l2.87-2.87C16.95 3.02 14.7 2 12 2a10 10 0 0 0-8.93 5.49l3.38 2.61C7.23 7.76 9.42 6.02 12 6.02z"/>
+            </svg>
+            <span>Google</span>
+          </button>
+
+          <button type="button" class="btn-box github-btn" id="github-auth-btn" onclick="handleGitHubSignIn()" ${state.authBusy ? "disabled" : ""}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+            </svg>
+            <span>GitHub</span>
+          </button>
+        </div>
 
         <button type="button" class="btn-box skip-btn" id="skip-auth-btn" onclick="skipAuth()">
           Continue as Guest (Save on Device) →
@@ -4679,7 +6171,10 @@ function renderHub() {
 
     <div class="section-heading-row">
       <h2>Semester 4 Subjects</h2>
-      <span class="mono" style="font-size:12px; color:var(--muted);">Overall Progress: ${totalCut}/${totalTopics} Topics Done</span>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <button type="button" class="mini-btn" id="hub-coding-pill" onclick="CodingArena.open()">&lt;/&gt; Coding Lab</button>
+        <span class="mono" style="font-size:12px; color:var(--muted);">Overall Progress: ${totalCut}/${totalTopics} Topics Done</span>
+      </div>
     </div>
 
     <div class="landing-grid">${cardsHtml}</div>
@@ -4697,7 +6192,7 @@ function renderSubjectWorkspace(s) {
     <div role="button" tabindex="0" class="note-preview-strip" style="margin:12px 0 0 0;" ${noteAttributes('subj:' + s.id, 'Subject Note', s.name, s.id)} title="Click to edit subject note">
       <span class="note-tag-pill">${escHtml(subjNote.tag || 'Note')}</span>
       <span class="note-preview-text">${escHtml(subjNote.text)}</span>
-      <span class="mono" style="font-size:11px; color:var(--accent); font-weight:700;">Edit</span>
+      <span class="mono" style="font-size:11px; color:var(--accent-ink); font-weight:700;">Edit</span>
     </div>
   ` : "";
 
@@ -4830,7 +6325,7 @@ function renderSyllabusTrackerHtml(s, st) {
     <div class="tracker-hint">
       <span><strong>Mark Done:</strong> Click any topic or <code>Strike</code> to cross it off.</span>
       <span><strong>Priority:</strong> Tap <code>★</code> to star important topics.</span>
-      <span><strong>History:</strong> Instant <strong>Undo / Redo</strong> synced to your profile.</span>
+      <span><strong>History:</strong> Undo and redo are available in this tab until reload.</span>
     </div>
 
     ${unitsHtml}
@@ -4951,7 +6446,7 @@ function renderQuestionCard(card, num) {
     <div role="button" tabindex="0" class="note-preview-strip" ${noteAttributes(qNoteKey, 'Question Note · #' + num, card.title, state.currentSubj)} title="Click to edit note">
       <span class="note-tag-pill">${escHtml(qNote.tag || 'Note')}</span>
       <span class="note-preview-text">${escHtml(qNote.text)}</span>
-      <span class="mono" style="font-size:11px; color:var(--accent); font-weight:700;">Edit</span>
+      <span class="mono" style="font-size:11px; color:var(--accent-ink); font-weight:700;">Edit</span>
     </div>
   ` : "";
 
@@ -4994,7 +6489,7 @@ function toggleQuestionLearnt(cardId) {
   if (state.learnt[cardId]) delete state.learnt[cardId];
   else state.learnt[cardId] = true;
   if (state.user) {
-    saveUserLocalCache();
+    recordProgressEdit();
     scheduleCloudSync();
   } else {
     saveJson(KEY_LEARNT, state.learnt);
@@ -5143,7 +6638,7 @@ const NOTE_TAGS = ["Note", "Formula", "Imp", "Trick", "Doubt"];
 
 function persistNotes() {
   if (state.user) {
-    saveUserLocalCache();
+    recordProgressEdit();
     scheduleCloudSync();
   } else {
     saveJson(KEY_NOTES, state.notes);
@@ -5707,8 +7202,8 @@ function mountVoiceCanvas(id, textareaId) {
 
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
     const cs = getComputedStyle(document.documentElement);
-    const col1 = (cs.getPropertyValue("--sparkle-1") || (isDark ? "244,244,246" : "59,76,202")).trim();
-    const col2 = (cs.getPropertyValue("--sparkle-2") || (isDark ? "184,188,198" : "14,116,144")).trim();
+    const col1 = (cs.getPropertyValue("--sparkle-1") || (isDark ? "255,255,255" : "59,76,202")).trim();
+    const col2 = (cs.getPropertyValue("--sparkle-2") || (isDark ? "236,3,3" : "14,116,144")).trim();
 
     // 1. Acoustic Glyph Shimmer Mound sitting cleanly on bottom edge above the HUD bar
     if (m.env > 0.01) {
@@ -5827,8 +7322,8 @@ function handleVoiceManualInput(id, ta) {
     activeVoice.editEpoch = (activeVoice.editEpoch || 0) + 1;
     activeVoice.minResultIdx = activeVoice.lastResultsLen || 0;
     setVoiceStreamHint(id, val.trim()
-      ? `<span style="color:var(--accent);font-weight:600;">Updated — continue speaking…</span>`
-      : `<span style="color:var(--accent);font-weight:600;">Cleared — ready for new voice input…</span>`);
+      ? `<span style="color:var(--accent-ink);font-weight:600;">Updated — continue speaking…</span>`
+      : `<span style="color:var(--accent-ink);font-weight:600;">Cleared — ready for new voice input…</span>`);
   }
 }
 
@@ -6273,7 +7768,7 @@ async function startOnDeviceMoonshineVoice(ses) {
           }
           syncVoiceTextarea(ses);
           setVoiceStreamHint(ses.targetId, isFinal
-            ? `<span style="color:var(--accent);font-weight:600;">Listening… keep speaking</span>`
+            ? `<span style="color:var(--accent-ink);font-weight:600;">Listening… keep speaking</span>`
             : `<span class="voice-interim-chip">${escHtml(clean)}</span>`);
         }
       } catch {
@@ -6620,7 +8115,7 @@ async function startWebSpeechVoice(ses) {
     if (interimChunk) {
       setVoiceStreamHint(ses.targetId, `<span class="voice-interim-chip">${escHtml(interimChunk)}</span>`);
     } else if (finalChunk) {
-      setVoiceStreamHint(ses.targetId, `<span style="color:var(--accent);font-weight:600;">Listening… keep speaking</span>`);
+      setVoiceStreamHint(ses.targetId, `<span style="color:var(--accent-ink);font-weight:600;">Listening… keep speaking</span>`);
     }
   };
 
@@ -7136,8 +8631,9 @@ function createShivParticleEngine(canvas) {
     lightSig *= mix(1.0, 0.38 + 0.14 * sin(uTime * 1.2), uSleep);
 
     float finalLight = mix(darkLight, lightSig, uLightMode);
-    float colorMix = clamp(glow * (0.78 + 0.22 * uLightMode) + near * 0.65 + (0.28 * rim * uLightMode), 0.0, 1.0);
-    vec3 accentShade = mix(uGlowColor, uRimColor, clamp(rim * 0.58, 0.0, 1.0));
+    float darkRimRed = rim * (0.44 * (1.0 - uLightMode));
+    float colorMix = clamp(glow * (0.78 + 0.22 * uLightMode) + near * 0.65 + (0.28 * rim * uLightMode) + darkRimRed, 0.0, 1.0);
+    vec3 accentShade = mix(uGlowColor, uRimColor, clamp(rim * 0.64, 0.0, 1.0));
     vColor = mix(uBaseColor, accentShade, colorMix);
 
     float lightSpread = mix(1.0, 1.36, uLightMode);
@@ -7347,9 +8843,9 @@ function createShivParticleEngine(canvas) {
     gl.uniform1f(uLightMode, isDarkTheme ? 0.0 : 1.0);
     gl.uniform1f(uFade, dispersing || fadeVal < 0.999 ? fadeVal : 1.0);
     if (isDarkTheme) {
-      gl.uniform3f(uBaseColor, 0.94, 0.94, 0.96);
-      gl.uniform3f(uGlowColor, 1.00, 1.00, 1.00);
-      gl.uniform3f(uRimColor, 0.78, 0.80, 0.86);
+      gl.uniform3f(uBaseColor, 0.96, 0.96, 0.98);
+      gl.uniform3f(uGlowColor, 0.93, 0.06, 0.10);
+      gl.uniform3f(uRimColor, 0.98, 0.18, 0.22);
     } else {
       gl.uniform3f(uBaseColor, 0.22, 0.31, 0.48);
       gl.uniform3f(uGlowColor, 0.25, 0.38, 0.92);
@@ -7498,7 +8994,7 @@ function spawnAiPortalBurst(sourceEl, isOpening) {
       ctrlY: (startY + endY) * 0.5 - (isOpening ? 70 : -50) + (Math.random() - 0.5) * 90,
       r: 1.2 + Math.random() * 2.1,
       delay: (idx % 12) * 0.012,
-      col: idx % 2 === 0 ? (isDark ? "244,244,246" : "59,76,202") : (isDark ? "184,188,198" : "14,116,144"),
+      col: idx % 2 === 0 ? (isDark ? "255,255,255" : "59,76,202") : (isDark ? "236,3,3" : "14,116,144"),
     };
   });
 
@@ -8297,7 +9793,591 @@ function renderShivAiDrawer() {
   applyAiScroll(prevTop);
 }
 
+const DailyTasks = (() => {
+  const el = id => document.getElementById("todo-" + id);
+  const modal = el("modal");
+  const keyOf = d => [String(d.getFullYear()).padStart(4,"0"), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-");
+  const today = () => keyOf(new Date());
+  const dateOf = key => new Date(key + "T12:00:00");
+  function shift(key, days) {
+    const d = dateOf(key);
+    d.setDate(d.getDate() + days);
+    return keyOf(d);
+  }
+  const dateLabel = key => dateOf(key).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+  const icons = {
+    edit:'<path d="M14 5l5 5M4 20l5-1L21 7a2 2 0 0 0-4-4L5 15z"/>',
+    remove:'<path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>'
+  };
+  let day = today(), lastToday = day, editing = null, removed = null;
+  function tasks() { return Object.values(state.todos || {}); }
+  function badge() {
+    const count = tasks().filter(t => t.date === today() && !t.done).length;
+    const dot = document.getElementById("dock-todo-cnt");
+    dot.style.display = count ? "inline-flex" : "none";
+    dot.textContent = count > 99 ? "99+" : count;
+    for (const id of ["dock-todo","mdock-todo"]) {
+      const btn = document.getElementById(id);
+      btn.classList.toggle("active",modal.open);
+      btn.setAttribute("aria-expanded",String(modal.open));
+    }
+  }
+  function status() {
+    if (!modal.open) return;
+    const key = state.user ? getUserCacheKey(state.user.id) : KEY_TODOS;
+    const pending = [...pendingDevice.keys()].some(k=>k === key || k.startsWith(key + ":edit:"));
+    el("storage").textContent = pending ? "Local save pending. Keep this tab open."
+      : !state.user ? "Guest · Saved on this device"
+      : state.syncStatus === "synced" ? "Cloud synced"
+      : state.syncStatus === "error" ? "Saved locally · Sync pending" : "Syncing…";
+  }
+  function commit(next) {
+    state.todos = next;
+    if (state.user) {
+      recordProgressEdit();
+      scheduleCloudSync();
+    } else saveJson(KEY_TODOS, next);
+    render();
+  }
+  function select(key) {
+    if (editing && !confirm("Discard this task edit?")) return;
+    editing = null;
+    day = key;
+    render();
+  }
+  function action(type, title, task, handler) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "todo-icon " + type;
+    btn.title = title;
+    btn.setAttribute("aria-label",title + " · " + task.text);
+    btn.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' + icons[type] + '</svg>';
+    btn.onclick = handler;
+    return btn;
+  }
+  function row(task) {
+    const li = document.createElement("li");
+    li.className = "todo-item";
+    li.dataset.id = task.id;
+    const label = document.createElement("label");
+    const box = document.createElement("input");
+    const text = document.createElement("span");
+    text.textContent = task.text;
+    box.type = "checkbox";
+    box.checked = task.done;
+    box.onchange = () => {
+      const current = state.todos[task.id];
+      if (!current) return render();
+      commit({...state.todos,[task.id]:{...current,done:box.checked}});
+      const updated = [...el("items").children].find(item => item.dataset.id === task.id);
+      updated?.querySelector("input")?.focus({preventScroll:true});
+    };
+    label.append(box,text);
+    li.append(label,action("edit","Edit or move task",task,()=>edit(task)),action("remove","Delete task",task,()=>{
+      removed = state.todos[task.id];
+      const next = {...state.todos};
+      delete next[task.id];
+      commit(next);
+      el("undo").focus({preventScroll:true});
+    }));
+    return li;
+  }
+  function edit(task) {
+    if (editing && !confirm("Discard this task edit?")) return;
+    const form = document.createElement("form");
+    form.className = "todo-edit";
+    form.innerHTML = '<input class="auth-input" type="text" required maxlength="600" aria-label="Edit task"><input class="auth-input" type="date" aria-label="Task date" required min="0001-01-01" max="9999-12-31"><button class="mini-btn" type="button">Cancel</button><button class="btn-box btn-accent">Save</button>';
+    const [text,date,cancel] = form.elements;
+    text.value = task.text;
+    date.value = task.date;
+    cancel.onclick = () => { editing = null; render(); };
+    form.onsubmit = e => {
+      e.preventDefault();
+      if (!text.value.trim()) return text.focus();
+      const current = state.todos[task.id];
+      if ((!current || current.text !== task.text || current.date !== task.date) &&
+          !confirm("This task changed elsewhere. Save your edit here?")) return;
+      editing = null;
+      day = date.value;
+      commit({...state.todos,[task.id]:{...(current || task),text:text.value.trim(),date:day}});
+    };
+    editing = {id:task.id,form};
+    render();
+    text.focus();
+  }
+  function render() {
+    badge();
+    if (!modal.open) return;
+    status();
+    const all = tasks();
+    const week = el("week");
+    week.replaceChildren();
+    const start = shift(day,-((dateOf(day).getDay()+6)%7));
+    const pending = new Set(all.filter(t=>!t.done).map(t=>t.date));
+    el("date-label").textContent = (day === today() ? "Today · " : "") + dateLabel(day);
+    el("today").hidden = day === today();
+    for (let i=0;i<7;i++) {
+      const key = shift(start,i);
+      const btn = document.createElement("button");
+      const date = dateOf(key);
+      btn.textContent = date.toLocaleDateString("en-GB",{weekday:"short"});
+      const number = document.createElement("b");
+      number.textContent = date.getDate();
+      btn.append(number);
+      if (key === today()) btn.setAttribute("aria-current","date");
+      btn.setAttribute("aria-pressed",String(key === day));
+      btn.setAttribute("aria-label",dateLabel(key)+(pending.has(key) ? ", pending tasks" : ""));
+      btn.classList.toggle("pending",pending.has(key));
+      btn.onclick = () => { select(key); week.querySelector('[aria-pressed="true"]').focus({preventScroll:true}); };
+      week.append(btn);
+    }
+    const list = all.filter(t=>t.date===day).sort((a,b)=>a.created-b.created);
+    const done = list.filter(t=>t.done).length;
+    el("summary").textContent = !list.length ? "Tasks" : done + " of " + list.length + " done" + (done===list.length ? " · All done!" : "");
+    el("progress").max = list.length || 1;
+    el("progress").value = done;
+    el("undo").hidden = !removed;
+    const items = el("items");
+    const nodes = list.map(row);
+    if (editing) {
+      let target = nodes.find(n=>n.dataset.id===editing.id);
+      if (!target) {target = document.createElement("li");nodes.unshift(target);}
+      target.className = "todo-item";
+      target.replaceChildren(editing.form);
+    }
+    items.replaceChildren(...nodes);
+    if (!nodes.length) items.innerHTML = '<li class="todo-empty"><strong>No tasks for this day</strong>Add a reminder, a study goal or a personal errand.</li>';
+  }
+  el("form").onsubmit = event => {
+    event.preventDefault();
+    const input = el("input");
+    const text = input.value.trim();
+    if (!text) return input.focus();
+    const id = crypto.randomUUID?.() || Date.now() + "-" + Math.random().toString(36).slice(2);
+    input.value = "";
+    commit({...state.todos,[id]:{id,date:day,text,done:false,created:Date.now()}});
+    el("items").scrollTop = el("items").scrollHeight;
+    input.focus();
+  };
+  el("undo").onclick = () => {
+    if (!removed) return;
+    const task = removed;
+    removed = null;
+    if (!editing) day = task.date;
+    commit({...state.todos,[task.id]:task});
+  };
+  el("prev").onclick = () => select(shift(day,-7));
+  el("next").onclick = () => select(shift(day,7));
+  el("today").onclick = () => select(today());
+  function reset() {
+    editing = removed = null;
+    el("input").value = "";
+    el("items").replaceChildren();
+    if (modal.open) hideDialog("todo-modal");
+    badge();
+  }
+  function close() {
+    if (editing && !confirm("Discard this task edit?")) return;
+    editing = null;
+    hideDialog("todo-modal");
+    badge();
+  }
+  function open() {
+    day = lastToday = today();
+    showDialog("todo-modal");
+    render();
+    if (state.user && !syncTimer) upsertCloudProgressNow();
+    if (matchMedia("(min-width: 768px)").matches) el("input").focus();
+  }
+  function refreshDay() {
+    const now = today();
+    if (now === lastToday) return;
+    if (day === lastToday && !editing && !el("input").value) day = now;
+    lastToday = now;
+    render();
+  }
+  document.addEventListener("visibilitychange",refreshDay);
+  setInterval(refreshDay,60000);
+  window.addEventListener("storage",e=>{
+    if (!state.user && e.key===KEY_TODOS) {
+      state.todos = loadJson(KEY_TODOS,{});
+      render();
+    }
+  });
+  return {open,close,reset,render,badge,status};
+})();
+
+const FocusTimer = (() => {
+  const BASE_TITLE = document.title;
+  const pop = () => document.getElementById("focus-setup-popover");
+  const hud = () => document.getElementById("focus-hud");
+  const todayKey = () => new Date().toLocaleDateString("en-CA");
+
+  const defaultData = () => ({
+    status: "idle", // "idle" | "running" | "paused" | "done"
+    presetMin: 25,
+    totalMs: 25 * 60000,
+    endAt: 0,
+    pausedRemMs: 25 * 60000,
+    startedAt: 0,
+    label: "Study Session",
+    sound: true,
+    compact: false,
+    todayKey: todayKey(),
+    todayMins: 0,
+    loggedRunMins: 0,
+  });
+
+  let data = { ...defaultData(), ...loadJson(KEY_FOCUS, {}) };
+  if (data.todayKey !== todayKey()) {
+    data.todayKey = todayKey();
+    data.todayMins = 0;
+  }
+  let popOpen = false;
+  let tickId = 0;
+
+  function save() {
+    writeDevice(KEY_FOCUS, JSON.stringify(data));
+  }
+
+  function currentContextLabel() {
+    if (state.viewMode === "subject" && state.currentSubj && DATA[state.currentSubj]) {
+      const s = DATA[state.currentSubj];
+      return `Focus · ${s.shortName}`;
+    }
+    const pendingList = state.todos?.[todayKey()] || [];
+    const nextTask = Array.isArray(pendingList) ? pendingList.find(t => !t.done && t.text) : null;
+    if (nextTask) return `Focus · ${nextTask.text.slice(0, 18)}`;
+    return "Focus · Sem 4";
+  }
+
+  function fmtMs(ms) {
+    const totalSec = Math.max(0, Math.ceil(ms / 1000));
+    const hrs = Math.floor(totalSec / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    if (hrs > 0) {
+      return `${hrs}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  }
+
+  function playChime() {
+    if (!data.sound) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      [587.33, 880].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        const t0 = ctx.currentTime + idx * 0.14;
+        gain.gain.setValueAtTime(0.001, t0);
+        gain.gain.exponentialRampToValueAtTime(0.11, t0 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.48);
+      });
+      setTimeout(() => { try { ctx.close(); } catch {} }, 900);
+    } catch {}
+  }
+
+  function remainingMs() {
+    if (data.status === "running") return Math.max(0, data.endAt - Date.now());
+    if (data.status === "paused") return Math.max(0, data.pausedRemMs || 0);
+    if (data.status === "done") return 0;
+    return Math.max(60000, (data.presetMin || 25) * 60000);
+  }
+
+  function logElapsedMinutes(msDone) {
+    if (data.todayKey !== todayKey()) {
+      data.todayKey = todayKey();
+      data.todayMins = 0;
+    }
+    const wholeMins = Math.floor(Math.max(0, msDone) / 60000);
+    const delta = wholeMins - (data.loggedRunMins || 0);
+    if (delta > 0) {
+      data.todayMins = (data.todayMins || 0) + delta;
+      data.loggedRunMins = wholeMins;
+    }
+  }
+
+  function syncNavState() {
+    const active = data.status !== "idle";
+    const dk = document.getElementById("dock-focus");
+    const mdk = document.getElementById("mdock-focus");
+    const badge = document.getElementById("dock-focus-badge");
+    if (dk) {
+      dk.classList.toggle("active", popOpen || active);
+      dk.setAttribute("aria-expanded", String(popOpen));
+    }
+    if (mdk) {
+      mdk.classList.toggle("active", popOpen || active);
+      mdk.setAttribute("aria-expanded", String(popOpen));
+    }
+    if (badge) {
+      const mins = data.todayKey === todayKey() ? (data.todayMins || 0) : 0;
+      badge.style.display = mins > 0 ? "inline-flex" : "none";
+      badge.textContent = mins > 999 ? "999m" : `${mins}m`;
+    }
+  }
+
+  function render() {
+    const isActive = data.status !== "idle";
+    document.body.classList.toggle("focus-mode-active", isActive);
+
+    const pEl = pop();
+    if (pEl) {
+      pEl.classList.toggle("open", popOpen);
+      pEl.setAttribute("aria-hidden", String(!popOpen));
+      document.querySelectorAll("#focus-presets .focus-preset-btn").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.min) === Number(data.presetMin));
+      });
+      const cinp = document.getElementById("focus-custom-min");
+      if (cinp && document.activeElement !== cinp) cinp.value = String(data.presetMin || 25);
+      const tpill = document.getElementById("focus-today-pill");
+      if (tpill) tpill.textContent = `Today: ${data.todayKey === todayKey() ? (data.todayMins || 0) : 0}m`;
+      const sbtn = document.getElementById("focus-sound-btn");
+      if (sbtn) {
+        sbtn.textContent = data.sound ? "🔔 Sound" : "🔕 Muted";
+        sbtn.classList.toggle("active-note", !!data.sound);
+      }
+      const ctxEl = document.getElementById("focus-ctx-label");
+      if (ctxEl) ctxEl.textContent = currentContextLabel().replace(/^Focus · /, "");
+    }
+
+    const hEl = hud();
+    if (hEl) {
+      hEl.classList.toggle("is-paused", data.status === "paused");
+      hEl.classList.toggle("is-done", data.status === "done");
+      hEl.classList.toggle("is-compact", !!data.compact);
+
+      const rem = remainingMs();
+      const total = Math.max(1000, data.totalMs || (data.presetMin * 60000));
+      const pct = data.status === "done" ? 100 : Math.max(0, Math.min(100, (rem / total) * 100));
+
+      const lbl = document.getElementById("focus-hud-label");
+      if (lbl) {
+        lbl.textContent = data.status === "done"
+          ? `Done · +${data.presetMin}m`
+          : data.status === "paused"
+            ? `Paused · ${String(data.label || "Study").replace(/^Focus · /, "")}`
+            : (data.label || "Focus");
+      }
+      const clk = document.getElementById("focus-hud-clock");
+      if (clk) clk.textContent = data.status === "done" ? "00:00" : fmtMs(rem);
+      const bar = document.getElementById("focus-hud-bar");
+      if (bar) bar.style.width = `${pct.toFixed(1)}%`;
+
+      const pBtn = document.getElementById("focus-pause-btn");
+      if (pBtn) pBtn.textContent = data.status === "done" ? "Restart" : data.status === "paused" ? "Resume" : "Pause";
+      const sBtn = document.getElementById("focus-stop-btn");
+      if (sBtn) sBtn.textContent = data.status === "done" ? "Done ✕" : "Stop ✕";
+      const cBtn = document.getElementById("focus-compact-btn");
+      if (cBtn) cBtn.textContent = data.compact ? "▴" : "▾";
+    }
+
+    if (data.status === "running") {
+      document.title = `[${fmtMs(remainingMs())}] ${BASE_TITLE}`;
+    } else if (data.status === "paused") {
+      document.title = `[Paused] ${BASE_TITLE}`;
+    } else if (document.title !== BASE_TITLE) {
+      document.title = BASE_TITLE;
+    }
+
+    syncNavState();
+  }
+
+  function step() {
+    if (data.status !== "running") {
+      clearInterval(tickId);
+      tickId = 0;
+      render();
+      return;
+    }
+    const rem = data.endAt - Date.now();
+    if (rem <= 0) {
+      clearInterval(tickId);
+      tickId = 0;
+      logElapsedMinutes(data.totalMs);
+      data.status = "done";
+      data.endAt = 0;
+      data.pausedRemMs = 0;
+      save();
+      render();
+      playChime();
+      return;
+    }
+    render();
+  }
+
+  function ensureTicker() {
+    if (tickId) clearInterval(tickId);
+    if (data.status === "running") {
+      tickId = setInterval(step, 500);
+    } else {
+      tickId = 0;
+    }
+  }
+
+  function togglePopover(force) {
+    if (data.status === "running" || data.status === "paused") {
+      popOpen = false;
+      data.compact = false;
+      render();
+      return;
+    }
+    popOpen = typeof force === "boolean" ? force : !popOpen;
+    render();
+  }
+
+  function setPreset(val, fromTyping) {
+    const num = Math.max(1, Math.min(180, parseInt(val, 10) || 25));
+    if (fromTyping && !String(val || "").trim()) return;
+    data.presetMin = num;
+    if (data.status === "idle") {
+      data.totalMs = num * 60000;
+      data.pausedRemMs = data.totalMs;
+    }
+    save();
+    render();
+  }
+
+  function toggleSound() {
+    data.sound = !data.sound;
+    save();
+    render();
+  }
+
+  function start(customMins) {
+    const mins = customMins ? Math.max(1, Math.min(180, parseInt(customMins, 10) || 25)) : (data.presetMin || 25);
+    data.presetMin = mins;
+    data.totalMs = mins * 60000;
+    data.startedAt = Date.now();
+    data.endAt = data.startedAt + data.totalMs;
+    data.pausedRemMs = data.totalMs;
+    data.loggedRunMins = 0;
+    data.label = currentContextLabel();
+    data.status = "running";
+    data.compact = false;
+    popOpen = false;
+    save();
+    ensureTicker();
+    render();
+  }
+
+  function togglePause() {
+    if (data.status === "done") {
+      start(data.presetMin);
+      return;
+    }
+    if (data.status === "running") {
+      data.pausedRemMs = Math.max(0, data.endAt - Date.now());
+      data.status = "paused";
+      data.endAt = 0;
+    } else if (data.status === "paused") {
+      const rem = Math.max(1000, data.pausedRemMs || 60000);
+      data.endAt = Date.now() + rem;
+      data.status = "running";
+    }
+    save();
+    ensureTicker();
+    render();
+  }
+
+  function addMinutes(m) {
+    const extra = Math.max(1, m) * 60000;
+    if (data.status === "done") {
+      start(m);
+      return;
+    }
+    data.totalMs += extra;
+    if (data.status === "running") {
+      data.endAt += extra;
+    } else if (data.status === "paused") {
+      data.pausedRemMs += extra;
+    }
+    save();
+    render();
+  }
+
+  function toggleCompact() {
+    data.compact = !data.compact;
+    save();
+    render();
+  }
+
+  function stop() {
+    if (data.status === "running" || data.status === "paused") {
+      const elapsed = Math.max(0, (data.totalMs || 0) - remainingMs());
+      logElapsedMinutes(elapsed);
+    }
+    if (tickId) { clearInterval(tickId); tickId = 0; }
+    data.status = "idle";
+    data.endAt = 0;
+    data.pausedRemMs = (data.presetMin || 25) * 60000;
+    data.totalMs = data.pausedRemMs;
+    data.loggedRunMins = 0;
+    data.compact = false;
+    popOpen = false;
+    save();
+    render();
+  }
+
+  function init() {
+    if (data.status === "running") {
+      if (data.endAt <= Date.now()) {
+        logElapsedMinutes(data.totalMs);
+        data.status = "done";
+        data.endAt = 0;
+        data.pausedRemMs = 0;
+        save();
+      }
+    }
+    ensureTicker();
+    render();
+
+    document.addEventListener("pointerdown", (ev) => {
+      if (!popOpen) return;
+      const t = ev.target;
+      if (!(t instanceof Element)) return;
+      if (t.closest("#focus-setup-popover, #dock-focus, #mdock-focus")) return;
+      popOpen = false;
+      render();
+    });
+
+    window.addEventListener("storage", (e) => {
+      if (e.key !== KEY_FOCUS) return;
+      data = { ...defaultData(), ...loadJson(KEY_FOCUS, {}) };
+      ensureTicker();
+      render();
+    });
+  }
+
+  return {
+    init,
+    togglePopover,
+    setPreset,
+    toggleSound,
+    start,
+    togglePause,
+    addMinutes,
+    toggleCompact,
+    stop,
+    syncNavState,
+    isPopoverOpen: () => popOpen,
+  };
+})();
+
 const dismissDialog = {
+  "todo-modal": DailyTasks.close,
+  "coding-modal": () => CodingArena.close(),
+  "feedback-modal": () => FeedbackModal.close(),
+  "password-modal": () => document.getElementById("password-modal").focus(),
   "note-modal": closeNoteModal, "notebook-modal": closeNotebookModal,
   "account-modal": closeAccountModal, "lightbox-modal": closeLightbox,
   "status-modal": () => hideDialog("status-modal"),
@@ -8311,6 +10391,10 @@ for (const modal of document.querySelectorAll("dialog.modal-backdrop")) {
 }
 
 document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && typeof FocusTimer !== "undefined" && FocusTimer.isPopoverOpen()) {
+    FocusTimer.togglePopover(false);
+    return;
+  }
   if (e.key === "Escape" && !document.querySelector("dialog[open]") && state.aiOpen) {
     toggleShivAi(false);
   }
@@ -8404,8 +10488,532 @@ document.addEventListener("error", event => {
   img.after(retry);
 }, true);
 
+const FeedbackModal = (() => {
+  const modal = () => document.getElementById("feedback-modal");
+  let selected = new Set();
+  let busy = false;
+  let guestSavedName = "";
+
+  function contextLabel() {
+    if (state.viewMode === "subject" && state.currentSubj && DATA[state.currentSubj]) {
+      const s = DATA[state.currentSubj];
+      return `${s.shortName} · ${state.activeTab || "syllabus"}`;
+    }
+    return state.viewMode === "auth" ? "Sign In / Sync" : "Subjects Hub";
+  }
+
+  function defaultAccountName() {
+    const u = state.user;
+    if (!u) return guestSavedName;
+    const metaName = u.user_metadata?.full_name || u.user_metadata?.name || "";
+    if (String(metaName).trim()) return String(metaName).trim();
+    if (u.email) return u.email.split("@")[0];
+    return "";
+  }
+
+  function showStatus(msg, kind) {
+    const box = document.getElementById("fb-status");
+    if (!box) return;
+    box.hidden = !msg;
+    box.className = "auth-feedback" + (kind ? ` ${kind}` : "");
+    box.textContent = msg || "";
+  }
+
+  function updateCount() {
+    const ta = document.getElementById("fb-message");
+    const cnt = document.getElementById("fb-char-cnt");
+    if (ta && cnt) cnt.textContent = `${ta.value.length} / 1500 · Context: ${contextLabel()}`;
+    if (ta && ta.value.trim()) showStatus("");
+  }
+
+  function syncIdentity() {
+    const dot = document.getElementById("fb-id-dot");
+    const mode = document.getElementById("fb-id-mode");
+    const emailEl = document.getElementById("fb-id-email");
+    const nameInp = document.getElementById("fb-name");
+    const signedIn = !!state.user;
+    if (dot) dot.classList.toggle("is-guest", !signedIn);
+    if (mode) mode.textContent = signedIn ? "Logged-In Account" : "Guest User";
+    if (emailEl) emailEl.textContent = signedIn && state.user.email ? state.user.email : "Guest session (name optional)";
+    if (nameInp) {
+      if (!nameInp.value.trim() || nameInp.dataset.autoPrefilled === "1") {
+        nameInp.value = defaultAccountName();
+        nameInp.dataset.autoPrefilled = "1";
+      }
+    }
+  }
+
+  function syncChips() {
+    document.querySelectorAll("#fb-issues-grid .fb-issue-chip").forEach(btn => {
+      const active = selected.has(btn.dataset.issue);
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+  }
+
+  function open(prefillIssue) {
+    if (prefillIssue) selected.add(prefillIssue);
+    showStatus("");
+    syncIdentity();
+    syncChips();
+    updateCount();
+    showDialog("feedback-modal");
+    updateDockState();
+    const ta = document.getElementById("fb-message");
+    if (ta) setTimeout(() => ta.focus(), 60);
+  }
+
+  function close() {
+    const m = modal();
+    if (!m || !m.open) return;
+    hideDialog("feedback-modal");
+    updateDockState();
+  }
+
+  async function submit(ev) {
+    if (ev) ev.preventDefault();
+    if (busy) return;
+
+    const nameInp = document.getElementById("fb-name");
+    const msgEl = document.getElementById("fb-message");
+    const btn = document.getElementById("fb-submit-btn");
+
+    const nameVal = (nameInp?.value || "").trim();
+    const msgVal = (msgEl?.value || "").trim();
+    const issuesList = [...selected];
+
+    if (!issuesList.length && !msgVal) {
+      showStatus("Select at least one issue pill or enter your feedback message.", "is-warn");
+      return;
+    }
+
+    if (!state.user && nameVal) guestSavedName = nameVal;
+
+    busy = true;
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Sending…";
+    }
+    showStatus("Submitting your feedback…", "");
+
+    try {
+      const resp = await fetch("/api/feedback", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-shiv-client": getShivClientId(),
+        },
+        body: JSON.stringify({
+          name: nameVal,
+          email: state.user?.email || "",
+          isGuest: !state.user,
+          issues: issuesList,
+          message: msgVal,
+          pageContext: contextLabel(),
+          theme: state.theme || "light",
+          tabErrors: Array.isArray(issues) ? issues.length : 0,
+        }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || !data.ok) {
+        throw new Error(data.error || "Could not send feedback right now.");
+      }
+      selected.clear();
+      syncChips();
+      if (msgEl) msgEl.value = "";
+      updateCount();
+      const mailNote = data.emailSent ? " Confirmation email sent to your inbox." : "";
+      showStatus(`✓ Your feedback is submitted successfully.${mailNote}`, "is-ok");
+    } catch (err) {
+      showStatus(err?.message || "Failed to send feedback. Please try again.", "is-error");
+    } finally {
+      busy = false;
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "Send Feedback →";
+      }
+    }
+  }
+
+  document.getElementById("fb-issues-grid")?.addEventListener("click", ev => {
+    const chip = ev.target.closest(".fb-issue-chip");
+    if (!chip) return;
+    const label = chip.dataset.issue;
+    if (!label) return;
+    if (selected.has(label)) selected.delete(label);
+    else selected.add(label);
+    if (selected.size) showStatus("");
+    syncChips();
+  });
+
+  document.getElementById("fb-name")?.addEventListener("input", ev => {
+    ev.target.dataset.autoPrefilled = "0";
+  });
+
+  return { open, close, submit, updateCount };
+})();
+
+/* ================= CODING LAB (PURE 2D GRAPHS & HEATMAPS) ================= */
+const CodingArena = (() => {
+  let profileData = null;
+
+  function modal() { return document.getElementById("coding-modal"); }
+
+  function persist() {
+    saveJson(KEY_CODING, state.coding);
+    if (state.user) {
+      recordProgressEdit();
+      scheduleCloudSync();
+    }
+  }
+
+  function msUntilUtcReset() {
+    const now = new Date();
+    const nextUtcMidnight = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 0);
+    const diff = Math.max(0, nextUtcMidnight - now.getTime());
+    const hrs = Math.floor(diff / 3600000);
+    const mins = Math.floor((diff % 3600000) / 60000);
+    return `${hrs}h ${mins}m left`;
+  }
+
+  function buildWeeklyBuckets(weeksCount) {
+    const ghMap = new Map((profileData?.github?.days84 || []).map((d) => [d.date, d.level || 0]));
+    const lcMap = new Map((profileData?.leetcode?.calendarDays || []).map((d) => [d.date, d.level || 0]));
+    const today = new Date();
+    const endUtcDay = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+    const totalDays = weeksCount * 7;
+    const startUtcDay = endUtcDay - (totalDays - 1) * 86400000;
+
+    const weeks = [];
+    for (let w = 0; w < weeksCount; w++) {
+      let ghSum = 0;
+      let lcSum = 0;
+      let activeDays = 0;
+      let startStr = "";
+      for (let d = 0; d < 7; d++) {
+        const dt = new Date(startUtcDay + (w * 7 + d) * 86400000).toISOString().slice(0, 10);
+        if (d === 0) startStr = dt;
+        const g = ghMap.get(dt) || 0;
+        const l = lcMap.get(dt) || 0;
+        ghSum += g;
+        lcSum += l;
+        if (g > 0 || l > 0) activeDays++;
+      }
+      weeks.push({
+        label: startStr.slice(5),
+        ghSum,
+        lcSum,
+        activeDays,
+      });
+    }
+    return weeks;
+  }
+
+  function renderCadenceChart() {
+    const el = document.getElementById("coding-2d-cadence");
+    if (!el) return;
+
+    const filter = state.coding?.filter2d === "gh" || state.coding?.filter2d === "lc" ? state.coding.filter2d : "all";
+    const hasData = Boolean(profileData?.github?.found || profileData?.leetcode?.found);
+    const weeks = buildWeeklyBuckets(12);
+    const totals = weeks.map((w) => (filter === "gh" ? w.ghSum : filter === "lc" ? w.lcSum : w.ghSum + w.lcSum));
+    const maxVal = Math.max(4, ...totals);
+    const activeWeeks = totals.filter((v) => v > 0).length;
+    const peakWeek = Math.max(0, ...totals);
+
+    const barsHtml = weeks
+      .map((w, idx) => {
+        let ghP = filter === "lc" || !w.ghSum ? 0 : Math.max(6, Math.round((w.ghSum / maxVal) * 90));
+        let lcP = filter === "gh" || !w.lcSum ? 0 : Math.max(6, Math.round((w.lcSum / maxVal) * 90));
+        const sumP = ghP + lcP;
+        if (sumP > 94) {
+          ghP = Math.round((ghP / sumP) * 94);
+          lcP = Math.round((lcP / sumP) * 94);
+        }
+        const title = `${w.label} · GitHub intensity ${w.ghSum}, LeetCode intensity ${w.lcSum} (${w.activeDays}/7 active days)`;
+        const showTick = idx === 0 || idx === 3 || idx === 7 || idx === 11;
+        return `
+          <div class="cadence-col" title="${escHtml(title)}">
+            <div class="cadence-stack">
+              ${ghP ? `<div class="cadence-seg-gh" style="height:${ghP}%;"></div>` : ""}
+              ${lcP ? `<div class="cadence-seg-lc" style="height:${lcP}%;"></div>` : ""}
+            </div>
+            <span class="cadence-lbl">${showTick ? escHtml(w.label) : ""}</span>
+          </div>
+        `;
+      })
+      .join("");
+
+    el.innerHTML = `
+      <div class="coding-cadence-hdr">
+        <div>
+          <div style="font-size:13.5px; font-weight:700; color:var(--ink);">12-Week 2D Coding Activity Graph</div>
+          <div class="mono" style="font-size:11px; color:var(--muted);">
+            ${hasData ? `${activeWeeks}/12 active weeks · Peak score ${peakWeek}` : "Link GitHub or LeetCode below to plot weekly activity"}
+          </div>
+        </div>
+        <div style="display:inline-flex; gap:5px; flex-wrap:wrap;">
+          <button type="button" class="mini-btn ${filter === "all" ? "active" : ""}" onclick="CodingArena.setFilter('all')">Combined</button>
+          <button type="button" class="mini-btn ${filter === "gh" ? "active" : ""}" onclick="CodingArena.setFilter('gh')">GitHub</button>
+          <button type="button" class="mini-btn ${filter === "lc" ? "active" : ""}" onclick="CodingArena.setFilter('lc')">LeetCode</button>
+        </div>
+      </div>
+      <div class="cadence-bars" aria-label="12-week 2D activity bar chart">${barsHtml}</div>
+      <div class="coding-legend-row">
+        <div style="display:inline-flex; align-items:center; gap:14px; flex-wrap:wrap;">
+          <span style="display:inline-flex; align-items:center; gap:5px;"><i class="cadence-seg-gh" style="display:inline-block;width:9px;height:9px;border-radius:2px;"></i> GitHub Commits</span>
+          <span style="display:inline-flex; align-items:center; gap:5px;"><i class="cadence-seg-lc" style="display:inline-block;width:9px;height:9px;border-radius:2px;"></i> LeetCode Submissions</span>
+        </div>
+        <span>Daily UTC Reset · ${msUntilUtcReset()}</span>
+      </div>
+    `;
+  }
+
+  function renderCalendarHeatmap(days, weeksCount) {
+    const byDate = new Map((Array.isArray(days) ? days : []).map((d) => [d.date, d.level || 0]));
+    const now = new Date();
+    const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    const dow = new Date(todayUtc).getUTCDay(); // 0=Sun..6=Sat
+    const endSaturday = todayUtc + (6 - dow) * 86400000;
+    const totalCells = weeksCount * 7;
+    const startSunday = endSaturday - (totalCells - 1) * 86400000;
+
+    const cells = [];
+    for (let i = 0; i < totalCells; i++) {
+      const ts = startSunday + i * 86400000;
+      const dStr = new Date(ts).toISOString().slice(0, 10);
+      const isFuture = ts > todayUtc;
+      const lv = isFuture ? 0 : (byDate.get(dStr) || 0);
+      const title = isFuture ? dStr : `${dStr} · activity level ${lv}`;
+      cells.push(
+        `<div class="heatmap-cell" data-lv="${lv}" style="${isFuture ? "opacity:0.28;" : ""}" title="${escHtml(title)}"></div>`
+      );
+    }
+
+    return `
+      <div class="heatmap-wrap">
+        <div class="heatmap-days" aria-hidden="true">
+          <span></span><span>M</span><span></span><span>W</span><span></span><span>F</span><span></span>
+        </div>
+        <div class="heatmap-grid">${cells.join("")}</div>
+      </div>
+      <div class="heatmap-foot">
+        <span>Last ${weeksCount} weeks</span>
+        <span class="heatmap-scale">
+          <span>Less</span>
+          <i class="heatmap-cell" data-lv="0"></i>
+          <i class="heatmap-cell" data-lv="1"></i>
+          <i class="heatmap-cell" data-lv="2"></i>
+          <i class="heatmap-cell" data-lv="3"></i>
+          <i class="heatmap-cell" data-lv="4"></i>
+          <span>More</span>
+        </span>
+      </div>
+    `;
+  }
+
+  function renderBody() {
+    const ghInput = document.getElementById("coding-gh-input");
+    const lcInput = document.getElementById("coding-lc-input");
+    const ghAuthNote = document.getElementById("coding-gh-auth-note");
+    const ghOAuthRow = document.getElementById("coding-gh-oauth-row");
+    const ghBody = document.getElementById("coding-gh-body");
+    const lcBody = document.getElementById("coding-lc-body");
+    const ghPill = document.getElementById("coding-gh-today-pill");
+    const lcPill = document.getElementById("coding-lc-today-pill");
+
+    renderCadenceChart();
+
+    if (ghInput && document.activeElement !== ghInput) ghInput.value = state.coding?.github || state.user?.githubHandle || "";
+    if (lcInput && document.activeElement !== lcInput) lcInput.value = state.coding?.leetcode || "";
+
+    const oauthGh = state.user?.githubHandle || "";
+    if (ghAuthNote) {
+      ghAuthNote.textContent = oauthGh
+        ? `Authenticated via GitHub OAuth (@${oauthGh})`
+        : "Public handle or connect via official GitHub OAuth";
+    }
+    if (ghOAuthRow) {
+      ghOAuthRow.innerHTML = oauthGh
+        ? `<span class="mono" style="font-size:11px; color:var(--cut-ink);">✓ Official GitHub identity linked</span>`
+        : state.backendConfigured
+          ? `<button type="button" class="mini-btn" onclick="CodingArena.close(); ${state.user ? "linkGitHubAccount()" : "handleGitHubSignIn()"}">Connect Official GitHub OAuth →</button>`
+          : "";
+    }
+
+    const gh = profileData?.github;
+    if (!gh || !gh.configured) {
+      if (ghPill) { ghPill.textContent = "Not linked"; ghPill.className = "streak-pill is-pending"; }
+      if (ghBody) {
+        ghBody.innerHTML = `<div class="mono" style="font-size:11.5px; color:var(--muted);">Enter your GitHub username (e.g. <strong>kartik-cs-redefine</strong>) to render your clean 2D contribution calendar and green-box status.</div>`;
+      }
+    } else if (!gh.found) {
+      if (ghPill) { ghPill.textContent = "Unavailable"; ghPill.className = "streak-pill is-pending"; }
+      if (ghBody) ghBody.innerHTML = `<div class="auth-feedback is-warn">${escHtml(gh.error || "Could not load GitHub profile.")}</div>`;
+    } else {
+      if (ghPill) {
+        ghPill.textContent = gh.todayActive ? "Green Box Done ✓" : `Pending · ${msUntilUtcReset()}`;
+        ghPill.className = gh.todayActive ? "streak-pill" : "streak-pill is-pending";
+      }
+      const reposHtml = (gh.repos || []).slice(0, 3).map((r) => `
+        <a class="repo-item" href="${escHtml(r.url)}" target="_blank" rel="noopener noreferrer">
+          <span style="font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escHtml(r.name)}</span>
+          <span class="mono" style="font-size:11px; color:var(--muted); flex-shrink:0;">${escHtml(r.language)} · ★${r.stars}</span>
+        </a>
+      `).join("");
+      if (ghBody) {
+        ghBody.innerHTML = `
+          <div class="coding-stat-row">
+            <div class="coding-stat-cell"><div class="coding-stat-num">${gh.currentStreak || 0}d</div><div class="coding-stat-lbl">Streak</div></div>
+            <div class="coding-stat-cell"><div class="coding-stat-num">${gh.publicRepos || 0}</div><div class="coding-stat-lbl">Repos</div></div>
+            <div class="coding-stat-cell"><div class="coding-stat-num">${gh.activeDaysLastYear || 0}</div><div class="coding-stat-lbl">Active Days</div></div>
+          </div>
+          <div>
+            <div class="mono" style="font-size:10.5px; color:var(--muted); margin-bottom:6px;">2D CONTRIBUTION GRAPH · <a href="${escHtml(gh.profileUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent-ink);">@${escHtml(gh.handle)}</a></div>
+            ${renderCalendarHeatmap(gh.days84, 12)}
+          </div>
+          ${reposHtml ? `<div class="repo-list">${reposHtml}</div>` : ""}
+        `;
+      }
+    }
+
+    const lc = profileData?.leetcode;
+    if (!lc || !lc.configured) {
+      if (lcPill) { lcPill.textContent = "Not linked"; lcPill.className = "streak-pill is-pending"; }
+      if (lcBody) {
+        lcBody.innerHTML = `<div class="mono" style="font-size:11.5px; color:var(--muted);">Paste your public LeetCode username or <strong>leetcode.com/u/handle</strong> link to auto-fetch Easy/Medium/Hard solved stats &amp; daily challenge.</div>`;
+      }
+    } else if (!lc.found) {
+      if (lcPill) { lcPill.textContent = "Unavailable"; lcPill.className = "streak-pill is-pending"; }
+      if (lcBody) {
+        lcBody.innerHTML = `
+          <div class="auth-feedback is-warn">${escHtml(lc.error || "Could not load LeetCode profile.")}</div>
+          ${lc.daily ? `<a class="repo-item" href="${escHtml(lc.daily.url)}" target="_blank" rel="noopener noreferrer"><span>Today's POTD: <strong>${escHtml(lc.daily.title)}</strong></span><span class="mono">${escHtml(lc.daily.difficulty)} ↗</span></a>` : ""}
+        `;
+      }
+    } else {
+      if (lcPill) {
+        lcPill.textContent = lc.todayActive ? "Solved Today ✓" : `POTD Reset · ${msUntilUtcReset()}`;
+        lcPill.className = lc.todayActive ? "streak-pill" : "streak-pill is-pending";
+      }
+      const total = Math.max(1, lc.solved?.all || 0);
+      const ePct = Math.round(((lc.solved?.easy || 0) / total) * 100);
+      const mPct = Math.round(((lc.solved?.medium || 0) / total) * 100);
+      const hPct = Math.max(0, 100 - ePct - mPct);
+      if (lcBody) {
+        lcBody.innerHTML = `
+          <div class="coding-stat-row">
+            <div class="coding-stat-cell"><div class="coding-stat-num">${lc.solved?.all || 0}</div><div class="coding-stat-lbl">Total Solved</div></div>
+            <div class="coding-stat-cell"><div class="coding-stat-num">${lc.streak || 0}d</div><div class="coding-stat-lbl">LC Streak</div></div>
+            <div class="coding-stat-cell"><div class="coding-stat-num">${lc.ranking ? "#" + lc.ranking.toLocaleString() : "—"}</div><div class="coding-stat-lbl">Global Rank</div></div>
+          </div>
+          <div class="diff-bar-wrap">
+            <div class="diff-bar-track" aria-label="Easy Medium Hard distribution">
+              <div class="diff-seg-e" style="width:${ePct}%;"></div>
+              <div class="diff-seg-m" style="width:${mPct}%;"></div>
+              <div class="diff-seg-h" style="width:${hPct}%;"></div>
+            </div>
+            <div class="mono" style="display:flex; justify-content:space-between; font-size:10.5px; color:var(--muted);">
+              <span>Easy: <strong style="color:var(--cut-ink);">${lc.solved?.easy || 0}</strong></span>
+              <span>Medium: <strong style="color:var(--hl-ink);">${lc.solved?.medium || 0}</strong></span>
+              <span>Hard: <strong style="color:var(--accent-ink);">${lc.solved?.hard || 0}</strong></span>
+            </div>
+          </div>
+          <div>
+            <div class="mono" style="font-size:10.5px; color:var(--muted); margin-bottom:6px;">2D SUBMISSION GRAPH · <a href="${escHtml(lc.profileUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent-ink);">u/${escHtml(lc.handle)}</a></div>
+            ${renderCalendarHeatmap(lc.calendarDays, 10)}
+          </div>
+          ${lc.daily ? `<a class="repo-item" href="${escHtml(lc.daily.url)}" target="_blank" rel="noopener noreferrer"><span>Daily Challenge: <strong>${escHtml(lc.daily.title)}</strong></span><span class="mono">${escHtml(lc.daily.difficulty)} ↗</span></a>` : ""}
+        `;
+      }
+    }
+  }
+
+  async function fetchProfiles(forceRefresh) {
+    const gh = (state.coding?.github || state.user?.githubHandle || "").trim();
+    const lc = (state.coding?.leetcode || "").trim();
+    if (!gh && !lc) {
+      profileData = null;
+      renderBody();
+      return;
+    }
+    const btn = document.getElementById("coding-refresh-btn");
+    if (btn) { btn.disabled = true; btn.textContent = "Syncing…"; }
+    try {
+      const qs = new URLSearchParams();
+      if (gh) qs.set("github", gh);
+      if (lc) qs.set("leetcode", lc);
+      if (forceRefresh) qs.set("refresh", "1");
+      const resp = await fetch(`/api/coding-profile?${qs.toString()}`);
+      const data = await resp.json().catch(() => ({}));
+      if (resp.ok && data.ok) {
+        profileData = data;
+      } else {
+        profileData = {
+          github: gh ? { configured: true, found: false, error: data.error || "Invalid GitHub handle." } : { configured: false },
+          leetcode: lc ? { configured: true, found: false, error: data.error || "Invalid LeetCode handle." } : { configured: false },
+        };
+      }
+    } catch {
+      // Keep last cached view cleanly
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "↻ Refresh Stats"; }
+      renderBody();
+    }
+  }
+
+  function saveHandles(ev) {
+    if (ev) ev.preventDefault();
+    const ghRaw = (document.getElementById("coding-gh-input")?.value || "").trim();
+    const lcRaw = (document.getElementById("coding-lc-input")?.value || "").trim();
+    state.coding = {
+      ...(state.coding || {}),
+      github: ghRaw,
+      leetcode: lcRaw,
+    };
+    persist();
+    fetchProfiles(true);
+  }
+
+  function setFilter(next) {
+    state.coding = {
+      ...(state.coding || {}),
+      filter2d: next === "gh" || next === "lc" ? next : "all",
+    };
+    persist();
+    renderCadenceChart();
+  }
+
+  function refreshTheme() {
+    if (modal()?.open) renderCadenceChart();
+  }
+
+  function open() {
+    showDialog("coding-modal");
+    updateDockState();
+    renderBody();
+    if ((state.coding?.github || state.user?.githubHandle || state.coding?.leetcode) && !profileData) {
+      fetchProfiles(false);
+    }
+  }
+
+  function close() {
+    const m = modal();
+    if (!m || !m.open) return;
+    hideDialog("coding-modal");
+    updateDockState();
+  }
+
+  return { open, close, saveHandles, fetchProfiles, setFilter, refreshTheme };
+})();
+
 function initApp() {
   statusReady = true;
+  if (new URLSearchParams(location.hash.slice(1)).has("error_description")) {
+    clearAuthCallback();
+    setRoute("auth", true);
+    state.authError = "This sign-in link is invalid or expired. Request a fresh link.";
+  }
   if (!navigator.onLine) reportIssue("offline");
   if (typeof ProgressSync === "undefined" || !SUBJECT_ORDER.every(id => DATA[id]?.unitMap && DATA[id]?.units)) {
     startupFailed = true;
@@ -8421,6 +11029,7 @@ function initApp() {
   state.animateRoute = "view";
   readRoute();
   renderCurrentView();
+  FocusTimer.init();
   syncAuthLightfallState();
   initAuthBackend();
 
@@ -8842,7 +11451,7 @@ function createAuthLightfallController(container) {
   const isOverAuthCardOrChrome = (ev) => {
     const t = ev?.target;
     if (!(t instanceof Element)) return false;
-    return !!t.closest(".auth-info-panel, .auth-card, .topbar, .shiv-dock, .mobile-dock, .site-footer, .shiv-ai-fab, .shiv-ai-drawer, dialog");
+    return !!t.closest(".auth-info-panel, .auth-card, .hero-box, .subj-card, .subj-hero, .q-card, .syl-unit-card, .tracker-bar, .filter-bar, .paper-index-strip, .topbar, .shiv-dock, .mobile-dock, .site-footer, .shiv-ai-fab, .shiv-ai-drawer, .focus-hud, .focus-popover, dialog");
   };
 
   const locate = (event) => {
@@ -9084,9 +11693,7 @@ function createAuthLightfallController(container) {
 function syncAuthLightfallState() {
   const host = document.getElementById("auth-lightfall-bg");
   if (!host) return;
-  const shouldRun =
-    document.documentElement.getAttribute("data-theme") === "dark" &&
-    document.body.classList.contains("is-auth-view");
+  const shouldRun = document.documentElement.getAttribute("data-theme") === "dark";
   if (shouldRun && !authLightfallCtrl) {
     authLightfallCtrl = createAuthLightfallController(host);
   }
