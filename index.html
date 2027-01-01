@@ -4926,6 +4926,106 @@ html[data-theme="dark"] .tour-prog-fill {
   font-size: 11px;
   padding: 4px 8px;
 }
+
+/* ================= ARCHIVE COLLEGE & SEMESTER DROPDOWN SELECTORS ================= */
+.section-heading-row {
+  align-items: center;
+  flex-wrap: wrap;
+}
+.archive-select-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+.archive-kicker-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--border);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  white-space: nowrap;
+}
+.archive-select-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+.archive-select-wrap::after {
+  content: "";
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -5px;
+  border-right: 2px solid var(--ink-2);
+  border-bottom: 2px solid var(--ink-2);
+  transform: rotate(45deg);
+  pointer-events: none;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+.archive-select-wrap:hover::after {
+  border-color: var(--accent-ink);
+}
+.archive-select {
+  appearance: none;
+  -webkit-appearance: none;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  background: var(--surface-solid);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  padding: 6px 30px 6px 11px;
+  min-height: 34px;
+  cursor: pointer;
+  color-scheme: light;
+  box-shadow: var(--glass-shine);
+  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+html[data-theme="dark"] .archive-select {
+  color-scheme: dark;
+  background: rgba(16, 16, 21, 0.94);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+.archive-select:hover {
+  border-color: var(--accent);
+}
+.archive-select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .archive-select-bar {
+    width: 100%;
+    gap: 6px;
+  }
+  .archive-kicker-tag {
+    width: 100%;
+    text-align: left;
+  }
+  .archive-select-wrap {
+    flex: 1 1 135px;
+    min-width: 0;
+  }
+  .archive-select {
+    width: 100%;
+    font-size: 13px;
+    padding: 6px 26px 6px 9px;
+    text-overflow: ellipsis;
+  }
+}
 </style>
 </head>
 <body>
@@ -7100,9 +7200,46 @@ function getStudentSubjectNote(s) {
   return s.note || "";
 }
 
+const ARCHIVE_CATALOG = [
+  {
+    id: "psit-aktu",
+    label: "PSIT Kanpur (AKTU)",
+    semesters: [
+      {
+        id: "btech-cse-sem4",
+        label: "B.Tech CSE · Sem 4",
+        subjects: null, // uses SUBJECT_ORDER; add future college/semester archives cleanly here
+      },
+    ],
+  },
+];
+
+function getActiveArchiveSelection() {
+  const college = ARCHIVE_CATALOG.find(c => c.id === state.selectedCollege) || ARCHIVE_CATALOG[0];
+  const sem = college.semesters.find(s => s.id === state.selectedSemester) || college.semesters[0];
+  state.selectedCollege = college.id;
+  state.selectedSemester = sem.id;
+  return { college, sem, subjectIds: Array.isArray(sem.subjects) && sem.subjects.length ? sem.subjects : SUBJECT_ORDER };
+}
+
+function setArchiveCollege(collegeId) {
+  const college = ARCHIVE_CATALOG.find(c => c.id === collegeId) || ARCHIVE_CATALOG[0];
+  state.selectedCollege = college.id;
+  state.selectedSemester = college.semesters[0].id;
+  renderHub();
+}
+
+function setArchiveSemester(semId) {
+  const college = ARCHIVE_CATALOG.find(c => c.id === state.selectedCollege) || ARCHIVE_CATALOG[0];
+  const sem = college.semesters.find(s => s.id === semId) || college.semesters[0];
+  state.selectedSemester = sem.id;
+  renderHub();
+}
+
 function renderHub() {
+  const { college, sem, subjectIds } = getActiveArchiveSelection();
   let totalPapers = 0, totalQs = 0, totalTopics = 0, totalCut = 0;
-  SUBJECT_ORDER.forEach(k => {
+  subjectIds.forEach(k => {
     const s = DATA[k];
     if (!s) return;
     totalPapers += s.papers.length;
@@ -7112,7 +7249,14 @@ function renderHub() {
     totalCut += st.cut;
   });
 
-  const cardsHtml = SUBJECT_ORDER.map((k, idx) => {
+  const collegeOpts = ARCHIVE_CATALOG.map(c =>
+    `<option value="${escHtml(c.id)}" ${c.id === college.id ? "selected" : ""}>${escHtml(c.label)}</option>`
+  ).join("");
+  const semOpts = college.semesters.map(s =>
+    `<option value="${escHtml(s.id)}" ${s.id === sem.id ? "selected" : ""}>${escHtml(s.label)}</option>`
+  ).join("");
+
+  const cardsHtml = subjectIds.map((k, idx) => {
     const s = DATA[k];
     if (!s) return "";
     const st = getSyllabusStats(k);
@@ -7149,14 +7293,26 @@ function renderHub() {
         <p>Track syllabus topics unit-by-unit, practise verified Past Exam Questions with Shiv AI explanations, link Email &amp; Telegram streak reminders, or request content for your own college &amp; semester.</p>
       </div>
       <div class="hero-metrics">
-        <div class="metric-cell"><div class="metric-num">${SUBJECT_ORDER.length}</div><div class="metric-lbl">Subjects</div></div>
+        <div class="metric-cell"><div class="metric-num">${subjectIds.length}</div><div class="metric-lbl">Subjects</div></div>
         <div class="metric-cell"><div class="metric-num">${totalPapers}</div><div class="metric-lbl">Papers</div></div>
         <div class="metric-cell"><div class="metric-num">${totalQs}</div><div class="metric-lbl">Past Qs</div></div>
       </div>
     </div>
 
     <div class="section-heading-row">
-      <h2>Available Archive · B.Tech CSE Sem 4</h2>
+      <div class="archive-select-bar" role="group" aria-label="Select College and Semester Archive">
+        <span class="archive-kicker-tag">Active Archive</span>
+        <div class="archive-select-wrap">
+          <select id="archive-college-select" class="archive-select" aria-label="Select College" onchange="setArchiveCollege(this.value)">
+            ${collegeOpts}
+          </select>
+        </div>
+        <div class="archive-select-wrap">
+          <select id="archive-semester-select" class="archive-select" aria-label="Select Semester" onchange="setArchiveSemester(this.value)">
+            ${semOpts}
+          </select>
+        </div>
+      </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <button type="button" class="mini-btn" id="hub-coding-pill" onclick="CodingArena.open()">&lt;/&gt; Coding Lab</button>
         <button type="button" class="mini-btn" id="hub-alerts-pill" onclick="AlertsModal.open()">🔔 Alerts</button>
