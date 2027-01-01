@@ -3,11 +3,21 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="SHIV · Academic Excellence — Structured study hub for PSIT Kanpur (Autonomous) B.Tech syllabi, verified Past Exam Questions (PYQs), Shiv AI tutor, study notes, and coding streak alerts." />
+<meta name="theme-color" content="#ebeff4" id="meta-theme-color" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="SHIV · Academic Excellence" />
+<meta property="og:title" content="SHIV · Academic Excellence — Study &amp; Exam Hub" />
+<meta property="og:description" content="Unit-wise syllabus tracker, 1,000+ verified Past Exam Questions, instant PDF downloads, Shiv AI Tutor, and streak reminders." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="SHIV · Academic Excellence" />
+<meta name="twitter:description" content="Syllabi, verified PYQs, study notes, Coding Lab, and Shiv AI exam tutor." />
 <title>SHIV · Academic Excellence — Multi-College Study &amp; Exam Hub</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+<noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
 <script src="progress-sync.js"></script>
 <script src="sem4-data.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
@@ -52,7 +62,7 @@
   --r-sm: 2px;
   --r-xs: 2px;
   --ai-drawer-w: 420px;
-  --font-display: "Bricolage Grotesque", "Space Grotesk", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
   --font-sans: "Manrope", "Segoe UI", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", Consolas, monospace;
 }
@@ -228,7 +238,7 @@ body.focus-mode-active .app-workspace {
   border-radius: var(--r-sm);
   background: rgba(255, 255, 255, 0.13);
   color: #ffffff;
-  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-family: var(--font-display);
   font-weight: 800;
   font-size: 9.5px;
   letter-spacing: 0.04em;
@@ -333,10 +343,6 @@ body.focus-mode-active .app-workspace {
   justify-content: center;
 }
 
-.mobile-dock {
-  display: none;
-}
-
 /* Main Workspace Wrapper (Calibrated for Dock + Split AI Slider) */
 .app-workspace {
   position: relative;
@@ -393,56 +399,6 @@ html[data-theme="dark"] .auth-card {
   .app-workspace {
     margin-left: 0;
     width: 100%;
-    padding-bottom: calc(var(--mobile-bar-h) + 4px);
-  }
-  .mobile-dock {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: var(--mobile-bar-h);
-    z-index: 85;
-    background: var(--dock-bg);
-    color: var(--dock-ink);
-    border-top: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.18);
-    display: grid;
-    grid-template-columns: repeat(7,minmax(0,1fr));
-    padding: 4px 6px;
-    gap: 4px;
-  }
-  .mobile-dock-btn {
-    border: 1px solid transparent;
-    border-radius: var(--r-sm);
-    background: transparent;
-    color: var(--dock-ink);
-    opacity: 0.78;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    font-size: 10.5px;
-    font-weight: 600;
-    padding: 3px 2px;
-    transition: opacity 0.15s ease, background-color 0.15s ease;
-  }
-  .mobile-dock-btn.active {
-    opacity: 1;
-    background: rgba(255, 255, 255, 0.14);
-    border-color: rgba(255, 255, 255, 0.18);
-  }
-  html[data-theme="dark"] .mobile-dock-btn.active {
-    background: rgba(236, 3, 3, 0.18);
-    border-color: rgba(236, 3, 3, 0.42);
-    color: #ffffff;
-  }
-  body.ai-split-open .mobile-dock,
-  body.focus-mode-active .mobile-dock {
-    transform: translateY(100%);
-    pointer-events: none;
-  }
-  body.focus-mode-active .app-workspace {
     padding-bottom: 14px;
   }
 }
@@ -1781,8 +1737,11 @@ dialog.modal-backdrop::backdrop { background: transparent; }
   .brand-sub {
     display: none;
   }
-  .topbar-left:has(#back-btn[style*="inline-flex"]) .brand-meta {
+  .topbar-left:has(#back-btn[style*="inline-flex"]) .brand-mark {
     display: none;
+  }
+  .topbar-left:has(#back-btn[style*="inline-flex"]) .brand-title {
+    font-size: 12px;
   }
   .topbar .btn-box {
     padding: 5px 8px;
@@ -2906,7 +2865,7 @@ body.ai-resizing .shiv-ai-drawer {
   box-shadow: var(--glass-shine);
   border-radius: var(--r-sm);
   padding: 7px 12px;
-  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-family: var(--font-display);
   font-size: 12.5px;
   font-weight: 700;
   display: inline-flex;
@@ -3028,7 +2987,7 @@ html[data-theme="dark"] .shiv-ai-hdr {
 }
 
 .shiv-ai-title {
-  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-family: var(--font-display);
   font-size: 14px;
   font-weight: 800;
   display: flex;
@@ -3357,7 +3316,7 @@ html[data-theme="dark"] .shiv-ai-input-bar .voice-shell {
   .modal-backdrop.open .lightbox-box, .modal-backdrop.open .dl-box,
   .modal-backdrop.open .account-box, .modal-backdrop.open .note-studio-box,
   .modal-backdrop.open .notebook-box, .is-clicking, .ai-reply-enter,
-  .voice-interim-chip, .voice-status-dot, .v-dots span, .shiv-agent-dot {
+  .voice-interim-chip, .voice-status-dot, .v-dots span {
     animation: none !important;
   }
   *, *::before, *::after {
@@ -3389,6 +3348,13 @@ html[data-theme="dark"] .shiv-ai-input-bar .voice-shell {
   margin-top: auto;
 }
 
+#note-save-error:not(:empty) {
+  color: var(--danger);
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
 .footer-inner {
   max-width: 1240px;
   margin: 0 auto;
@@ -3398,13 +3364,6 @@ html[data-theme="dark"] .shiv-ai-input-bar .voice-shell {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-}
-
-.footer-right {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
 }
 
 .footer-meta {
@@ -4170,9 +4129,6 @@ html[data-theme="dark"] .mobile-drawer {
 }
 
 @media (max-width: 1023.98px) {
-  .mobile-dock {
-    display: none !important;
-  }
   .app-workspace {
     margin-left: 0 !important;
     width: 100% !important;
@@ -4215,8 +4171,11 @@ html[data-theme="dark"] .mobile-drawer {
     min-width: 0 !important;
     overflow: hidden;
   }
+  .topbar-left:has(#back-btn[style*="inline-flex"]) .brand-mark {
+    display: none !important;
+  }
   .brand-title {
-    font-size: 13px !important;
+    font-size: 12.5px !important;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -4235,13 +4194,16 @@ html[data-theme="dark"] .mobile-drawer {
     min-height: 30px;
   }
   #back-btn {
-    padding: 5px 7px !important;
+    padding: 5px 8px !important;
     font-size: 11px !important;
+    flex: 0 0 auto;
   }
   #auth-btn {
-    max-width: 84px;
+    max-width: 78px;
+    white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    justify-content: flex-start;
   }
   #theme-toggle {
     width: 32px !important;
@@ -5114,7 +5076,7 @@ html[data-theme="dark"] .coding-box [data-level="4"] { background:color-mix(in s
     <button type="button" class="hamburger-btn" id="hamburger-btn" onclick="toggleMobileDrawer()" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-drawer">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
     </button>
-    <button id="back-btn" class="btn-box" style="display:none;" onclick="goHome()">← Subjects</button>
+    <button type="button" id="back-btn" class="btn-box" style="display:none;" onclick="goHome()" aria-label="Back to Subjects">←<span class="hide-sm"> Subjects</span></button>
     <button type="button" class="brand-mark" id="brand-home-btn" onclick="goHome()" title="Go to Home Page" aria-label="Go to SHIV Home Page">SHIV</button>
     <div class="brand-meta">
       <div class="brand-title" id="nav-title">SHIV · Academic Excellence</div>
@@ -5124,8 +5086,8 @@ html[data-theme="dark"] .coding-box [data-level="4"] { background:color-mix(in s
   <div class="topbar-right">
     <div class="stat-pill hide-sm hide-md" id="nav-progress-pill">Syllabus: 0% Done</div>
     <div class="sync-pill hide-sm" id="sync-pill" title="Storage sync status">Local Guest</div>
-    <button class="btn-box btn-accent" id="auth-btn" onclick="handleAuthHeaderClick()">Sign In</button>
-    <button class="btn-box" id="theme-toggle" onclick="toggleTheme(this, event)" aria-label="Toggle color theme"><span class="theme-ico">🌙</span><span class="theme-lbl"> Dark</span></button>
+    <button type="button" class="btn-box btn-accent" id="auth-btn" onclick="handleAuthHeaderClick()">Sign In</button>
+    <button type="button" class="btn-box" id="theme-toggle" onclick="toggleTheme(this, event)" aria-label="Toggle color theme"><span class="theme-ico">🌙</span><span class="theme-lbl"> Dark</span></button>
     <button type="button" class="btn-box shiv-ai-fab" id="shiv-ai-fab" onclick="toggleShivAi(undefined, this)" aria-label="Open Shiv AI Tutor">
       <svg class="trishul-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 2.5v19"/>
@@ -5157,15 +5119,15 @@ html[data-theme="dark"] .coding-box [data-level="4"] { background:color-mix(in s
   <div class="footer-inner">
     <div class="footer-meta">SHIV · Academic Excellence · Multi-College Study &amp; Exam Hub</div>
     <div class="footer-actions">
-      <button type="button" class="mini-btn" id="status-button" onclick="openStatus()">App status</button>
       <button type="button" class="mini-btn" id="footer-alerts-btn" onclick="AlertsModal.open()">🔔 Alerts</button>
       <button type="button" class="mini-btn" id="footer-request-btn" onclick="RequestContentModal.open()">＋ Request Syllabus</button>
       <button type="button" class="mini-btn" id="footer-tour-btn" onclick="ShivGuider.start(true)">◈ Guide</button>
       <button type="button" class="mini-btn" id="footer-feedback-btn" onclick="FeedbackModal.open()">💬 Feedback</button>
+      <button type="button" class="mini-btn" id="status-button" onclick="openStatus()">Sync &amp; Diagnostics</button>
     </div>
     <div class="footer-credit">
-      <span>Built by</span>
-      <a class="footer-git-link" id="footer-github-link" href="https://github.com/kartik-cs-redefine" target="_blank" rel="noopener noreferrer" aria-label="Visit kartik-cs-redefine on GitHub">
+      <span>Open-Source</span>
+      <a class="footer-git-link" id="footer-github-link" href="https://github.com/kartik-cs-redefine" target="_blank" rel="noopener noreferrer" aria-label="Visit SHIV on GitHub">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
         <span>kartik-cs-redefine</span>
         <span aria-hidden="true">↗</span>
@@ -5236,7 +5198,7 @@ html[data-theme="dark"] .coding-box [data-level="4"] { background:color-mix(in s
         </button>
         <button type="button" class="mdrawer-item" id="mdrawer-request" onclick="toggleMobileDrawer(false); RequestContentModal.open()">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
-          <span>Request College Syllabus</span>
+          <span>Request Syllabus</span>
         </button>
       </div>
     </div>
@@ -5264,29 +5226,29 @@ html[data-theme="dark"] .coding-box [data-level="4"] { background:color-mix(in s
     </div>
   </div>
   <div class="mdrawer-foot">
-    <button type="button" class="mini-btn" onclick="toggleMobileDrawer(false); openStatus()">App Status</button>
-    <span class="mono" style="font-size:10px; color:var(--muted);">Wing 01 · Academics</span>
+    <button type="button" class="mini-btn" onclick="toggleMobileDrawer(false); openStatus()">Sync &amp; Diagnostics</button>
+    <span class="mono" style="font-size:10px; color:var(--muted);">SHIV · Academic Hub</span>
   </div>
 </aside>
 
 <dialog id="status-modal" aria-labelledby="status-title" class="modal-backdrop" onclick="if(event.target===this) hideDialog(this.id)">
   <section class="account-box">
     <div class="account-hdr">
-      <h2 id="status-title">App status</h2>
-      <button class="btn-box" onclick="hideDialog('status-modal')">Close</button>
+      <h2 id="status-title">Sync &amp; Diagnostics</h2>
+      <button type="button" class="btn-box" onclick="hideDialog('status-modal')">Close</button>
     </div>
     <p id="device-status" role="status"></p>
     <div class="recovery-actions">
-      <button class="btn-box" id="retry-device" onclick="retryDevice()">Retry local save</button>
-      <button class="btn-box" id="retry-cloud" onclick="forceCloudSync()">Sync now</button>
-      <button class="btn-box" id="retry-auth" onclick="retryConnection()">Retry connection</button>
+      <button type="button" class="btn-box" id="retry-device" onclick="retryDevice()">Retry local save</button>
+      <button type="button" class="btn-box" id="retry-cloud" onclick="forceCloudSync()">Sync now</button>
+      <button type="button" class="btn-box" id="retry-auth" onclick="retryConnection()">Retry connection</button>
     </div>
     <h3>Recent issues</h3>
     <p>Only this tab keeps this list. Reloading clears it.</p>
     <ol id="issue-list"></ol>
     <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-      <button class="mini-btn" onclick="issues.length = 0; updateStatus()">Clear history</button>
-      <button class="mini-btn" onclick="hideDialog('status-modal'); FeedbackModal.open()">💬 Report / Send Feedback</button>
+      <button type="button" class="mini-btn" onclick="issues.length = 0; updateStatus()">Clear history</button>
+      <button type="button" class="mini-btn" onclick="hideDialog('status-modal'); FeedbackModal.open()">💬 Report / Send Feedback</button>
     </div>
   </section>
 </dialog>
@@ -5381,7 +5343,7 @@ html[data-theme="dark"] .coding-box [data-level="4"] { background:color-mix(in s
 
       <div class="auth-field">
         <label for="fb-message">Feedback Details</label>
-        <textarea id="fb-message" class="note-textarea" style="min-height:110px;" maxlength="1500" placeholder="Describe the issue, question number, or share any idea directly with Kartik..." oninput="FeedbackModal.updateCount()"></textarea>
+        <textarea id="fb-message" class="note-textarea" style="min-height:110px;" maxlength="1500" placeholder="Describe an issue, question number, or share a suggestion..." oninput="FeedbackModal.updateCount()"></textarea>
       </div>
 
       <div id="fb-status" class="auth-feedback" role="status" hidden></div>
@@ -5417,9 +5379,16 @@ html[data-theme="dark"] .coding-box [data-level="4"] { background:color-mix(in s
 
     <form id="al-form" class="auth-form" onsubmit="AlertsModal.save(event)">
       <div class="al-grid">
+        <div id="al-auth-gate" class="auth-feedback is-warn" hidden style="grid-column:1 / -1; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <div style="font-size:12.5px; line-height:1.45;">
+            <strong>Sign in required for Email &amp; Telegram Alerts</strong><br/>
+            <span>Log in to save schedules and connect Telegram or email notifications. Guests can still run live streak checks below.</span>
+          </div>
+          <button type="button" class="btn-box btn-accent" id="al-signin-btn" onclick="beginAuthForFeature('alerts')">Sign In to Enable Alerts →</button>
+        </div>
         <div class="al-card">
           <div class="al-card-hdr">
-            <strong style="font-size:13.5px;">1. Email Alerts (Gmail)</strong>
+            <strong style="font-size:13.5px;">1. Email Reminders</strong>
             <label class="al-check-row" style="padding:4px 8px; font-size:11.5px;">
               <input type="checkbox" id="al-email-enabled" />
               <span>Enable</span>
@@ -5431,7 +5400,7 @@ html[data-theme="dark"] .coding-box [data-level="4"] { background:color-mix(in s
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <button type="button" class="mini-btn" id="al-test-email-btn" onclick="AlertsModal.testEmail()">Send Test Email</button>
-            <span class="mono" id="al-email-note" style="font-size:10.5px; color:var(--muted);">Uses verified SHIV mailer</span>
+            <span class="mono" id="al-email-note" style="font-size:10.5px; color:var(--muted);">Email delivery ready on sign-in</span>
           </div>
         </div>
 
@@ -5445,7 +5414,7 @@ html[data-theme="dark"] .coding-box [data-level="4"] { background:color-mix(in s
             <div style="flex:1; min-width:165px; display:flex; flex-direction:column; gap:7px;">
               <div style="font-size:12px; color:var(--ink-2); line-height:1.5;">Scan QR or tap Open in Telegram, press <strong>Start</strong>, then click Verify.</div>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <a class="mini-btn" id="al-tg-link" href="#" target="_blank" rel="noopener noreferrer">Open Telegram ↗</a>
+                <a class="mini-btn" id="al-tg-link" href="#" target="_blank" rel="noopener noreferrer" onclick="if(!state.user){event.preventDefault();beginAuthForFeature('alerts');}">Open Telegram ↗</a>
                 <button type="button" class="mini-btn active-hl" id="al-tg-verify-btn" onclick="AlertsModal.verifyTelegram()">Verify Link ✓</button>
               </div>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -5461,16 +5430,16 @@ html[data-theme="dark"] .coding-box [data-level="4"] { background:color-mix(in s
       <div class="al-grid">
         <div class="auth-field" style="margin:0;">
           <label for="al-gh-handle">GitHub Handle</label>
-          <input id="al-gh-handle" class="auth-input" type="text" maxlength="100" placeholder="e.g. kartik-cs-redefine" autocomplete="off" />
+          <input id="al-gh-handle" class="auth-input" type="text" maxlength="100" placeholder="e.g. octocat or github.com/username" autocomplete="off" />
         </div>
         <div class="auth-field" style="margin:0;">
           <label for="al-lc-handle">LeetCode Username</label>
-          <input id="al-lc-handle" class="auth-input" type="text" maxlength="100" placeholder="e.g. kartik_lc" autocomplete="off" />
+          <input id="al-lc-handle" class="auth-input" type="text" maxlength="100" placeholder="e.g. leetcode.com/u/username" autocomplete="off" />
         </div>
       </div>
 
       <div class="al-rule-list">
-        <label class="al-check-row"><input type="checkbox" id="al-rule-gh6" checked /><span>GitHub warning 6h before reset</span></label>
+        <label class="al-check-row"><input type="checkbox" id="al-rule-gh6" checked /><span>GitHub reminder 6h before reset</span></label>
         <label class="al-check-row"><input type="checkbox" id="al-rule-gh1" checked /><span>GitHub final alert 1h before reset</span></label>
         <label class="al-check-row"><input type="checkbox" id="al-rule-lc6" checked /><span>LeetCode check 6h before reset</span></label>
         <label class="al-check-row"><input type="checkbox" id="al-rule-lc1" checked /><span>LeetCode final alert 1h before reset</span></label>
@@ -5482,7 +5451,7 @@ html[data-theme="dark"] .coding-box [data-level="4"] { background:color-mix(in s
           <span>My To-Do pending evening alert</span>
         </label>
         <div style="display:flex; align-items:center; gap:6px;">
-          <span class="mono" style="font-size:11px; color:var(--muted);">Send after (IST):</span>
+          <label for="al-todo-hour" class="mono" style="font-size:11px; color:var(--muted);">Send after (IST):</label>
           <select id="al-todo-hour" class="auth-input" style="width:auto; padding:4px 8px; font-size:12px;">
             <option value="18">6:00 PM</option>
             <option value="19">7:00 PM</option>
@@ -5527,7 +5496,7 @@ html[data-theme="dark"] .coding-box [data-level="4"] { background:color-mix(in s
         </div>
         <div class="auth-field" style="margin:0;">
           <label for="req-college">College / University *</label>
-          <input id="req-college" class="auth-input" type="text" maxlength="140" required placeholder="e.g. AKTU, DTU, VIT, NIT..." />
+          <input id="req-college" class="auth-input" type="text" maxlength="140" required placeholder="e.g. DTU, VIT, NIT, IIIT..." />
         </div>
       </div>
       <div class="req-grid-2">
@@ -5589,13 +5558,13 @@ html[data-theme="dark"] .coding-box [data-level="4"] { background:color-mix(in s
   <section class="account-box todo-sheet">
     <header class="todo-line">
       <h2 id="todo-title">My To-Do</h2>
-      <button class="todo-icon" aria-label="Close to-do list" onclick="DailyTasks.close()">✕</button>
+      <button type="button" class="todo-icon" aria-label="Close to-do list" onclick="DailyTasks.close()">✕</button>
     </header>
     <div class="todo-line todo-date">
       <strong id="todo-date-label"></strong>
-      <button class="mini-btn" id="todo-today">Today</button>
-      <button class="todo-icon" id="todo-prev" aria-label="Previous week">‹</button>
-      <button class="todo-icon" id="todo-next" aria-label="Next week">›</button>
+      <button type="button" class="mini-btn" id="todo-today">Today</button>
+      <button type="button" class="todo-icon" id="todo-prev" aria-label="Previous week">‹</button>
+      <button type="button" class="todo-icon" id="todo-next" aria-label="Next week">›</button>
     </div>
     <div id="todo-week" aria-label="Week" role="group"></div>
     <form id="todo-form">
@@ -5609,7 +5578,7 @@ html[data-theme="dark"] .coding-box [data-level="4"] { background:color-mix(in s
     <ul id="todo-items"></ul>
     <div class="todo-line todo-foot">
       <span id="todo-storage" role="status"></span>
-      <button class="mini-btn" id="todo-undo" hidden>Undo delete</button>
+      <button type="button" class="mini-btn" id="todo-undo" hidden>Undo delete</button>
     </div>
   </section>
 </dialog>
@@ -5619,7 +5588,7 @@ html[data-theme="dark"] .coding-box [data-level="4"] { background:color-mix(in s
   <div class="lightbox-box">
     <div class="lightbox-hdr">
       <div class="mono" style="font-size:12.5px; font-weight:700;" id="lightbox-caption">Question Preview</div>
-      <button class="btn-box btn-dark" onclick="closeLightbox()">✕ Close</button>
+      <button type="button" class="btn-box btn-dark" onclick="closeLightbox()">✕ Close</button>
     </div>
     <div class="lightbox-body">
       <img id="lightbox-img" src="" alt="Full resolution question preview" />
@@ -5652,8 +5621,8 @@ html[data-theme="dark"] .coding-box [data-level="4"] { background:color-mix(in s
     <div class="dl-bar-outer"><div class="dl-bar-fill" id="dl-fill"></div></div>
     <div class="dl-pct" id="dl-pct">0%</div>
     <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
-      <button class="btn-box" id="dl-close" onclick="cancelDownload()">Cancel</button>
-      <button class="btn-box btn-accent" id="dl-retry" hidden>Retry</button>
+      <button type="button" class="btn-box" id="dl-close" onclick="cancelDownload()">Cancel</button>
+      <button type="button" class="btn-box btn-accent" id="dl-retry" hidden>Retry</button>
     </div>
   </div>
 </dialog>
@@ -5682,7 +5651,7 @@ html[data-theme="dark"] .coding-box [data-level="4"] { background:color-mix(in s
     <span>Session Tag</span>
     <strong class="mono" id="focus-ctx-label" style="color:var(--ink);">Study Session</strong>
   </div>
-  <button type="button" class="btn-box btn-accent" id="focus-start-btn" style="width:100%;" onclick="FocusTimer.start()">▶ Start Focus &amp; Hide Rail</button>
+  <button type="button" class="btn-box btn-accent" id="focus-start-btn" style="width:100%;" onclick="FocusTimer.start()">▶ Start Focus Session</button>
 </aside>
 
 <aside id="focus-hud" class="focus-hud" role="timer" aria-live="off" aria-label="Active Focus Timer">
@@ -5798,29 +5767,37 @@ const CodingArena = (() => {
     </g>`;
   }
 
+  let skylinePref = "auto";
   function drawSkyline() {
     const lc = data?.leetcode?.found && Array.isArray(data.leetcode.calendarDays);
     const gh = data?.github?.days84?.length;
     const sample = !lc && !gh;
-    const source = lc || sample ? "leetcode" : "github";
+    const both = Boolean(lc && gh);
+    const source = sample ? "leetcode"
+      : (both ? (skylinePref === "github" ? "github" : "leetcode") : (lc ? "leetcode" : "github"));
     const n = compact.matches ? 7 : 14;
     const width = n * 64;
     const rows = series(source, n);
     if (sample) rows.forEach((row, i) => row.value = [1,3,5,2,0,4,7,3,1,6,4,8,2,5][14-n+i]);
     const max = source === "github" ? 4 : Math.max(1, ...rows.map(d => d.value || 0));
     const last = rows[n-1];
-    const label = lc ? "LeetCode submissions" : "GitHub activity";
+    const label = source === "leetcode" ? "LeetCode submissions" : "GitHub activity";
     const empty = !handles().github && !handles().leetcode;
     const title = sample ? (empty ? "Your daily activity" : pending ? "Loading activity…" : "Activity unavailable") : label;
     const detail = sample ? (empty ? "Enter a profile below to see your daily stats." : "Daily stats will appear here.") :
       `${pretty(rows[0].date)} – ${pretty(last.date)} · UTC`;
+    const toggleHtml = both ? `<div style="display:inline-flex; gap:4px; margin-left:8px;">
+      <button type="button" class="mini-btn ${source === 'leetcode' ? 'active-hl' : ''}" data-skyline-src="leetcode">LeetCode</button>
+      <button type="button" class="mini-btn ${source === 'github' ? 'active-hl' : ''}" data-skyline-src="github">GitHub</button>
+    </div>` : "";
     const figure = byId("lab-skyline");
+    if (!figure) return;
     figure.className = "lab-" + source + (sample ? " lab-sample" : "");
     figure.innerHTML = `<figcaption>
-      <div><h3>${title}</h3><span>${detail}</span></div>
+      <div><h3>${title}${toggleHtml}</h3><span>${detail}</span></div>
       ${sample ? '<span class="lab-example">Example</span>' :
-        `<div class="lab-today"><strong>${lc ? last.value ?? "–" : last.value == null ? "–" : last.value+"/4"}</strong>
-        <span>${lc ? "Today" : "Level today"}<small id="lab-reset"></small></span></div>`}
+        `<div class="lab-today"><strong>${source === "leetcode" ? last.value ?? "–" : last.value == null ? "–" : last.value+"/4"}</strong>
+        <span>${source === "leetcode" ? "Today" : "Level today"}<small id="lab-reset"></small></span></div>`}
     </figcaption>
     <svg viewBox="0 0 ${width} 187" role="img" aria-label="${sample ? "Example skyline" : rows.map(d => pretty(d.date)+": "+d.label).join(", ")}" focusable="false">
       <defs>
@@ -5832,6 +5809,9 @@ const CodingArena = (() => {
       <rect y="136" width="${width}" height="24" fill="url(#lab-grid)" opacity=".12"/>
       ${rows.map((d,i) => tower(d,i,max,i === n-1)).join("")}
     </svg>`;
+    figure.querySelectorAll("[data-skyline-src]").forEach(btn => {
+      btn.onclick = () => { skylinePref = btn.dataset.skylineSrc; drawSkyline(); };
+    });
     tick();
   }
 
@@ -5861,9 +5841,10 @@ const CodingArena = (() => {
     const output = panel.querySelector("output");
     function select(cell) {
       if (!cell?.matches("button")) return;
-      grid.querySelector('[tabindex="0"]').tabIndex = -1;
+      const cur = grid.querySelector('[tabindex="0"]');
+      if (cur) cur.tabIndex = -1;
       cell.tabIndex = 0;
-      output.value = cell.getAttribute("aria-label");
+      if (output) output.value = cell.getAttribute("aria-label") || "";
     }
     grid.addEventListener("focusin", e => select(e.target));
     grid.onclick = e => select(e.target);
@@ -5943,7 +5924,7 @@ const CodingArena = (() => {
 
   function render() {
     const input = document.activeElement;
-    const field = input.closest("#coding-modal input") && input.id;
+    const field = input?.closest?.("#coding-modal input") && input.id;
     const pos = field && input.selectionStart;
     renderedDay = dateKey(0);
     drawSkyline();
@@ -5953,8 +5934,10 @@ const CodingArena = (() => {
       byId(field).focus({preventScroll:true});
       byId(field).setSelectionRange(pos,pos);
     }
-    byId("coding-refresh-btn").disabled = !!pending || !Object.values(handles()).some(Boolean);
-    byId("lab-updated").textContent = pending ? "Updating…" : data?.fetchedAt ?
+    const refreshBtn = byId("coding-refresh-btn");
+    if (refreshBtn) refreshBtn.disabled = !!pending || !Object.values(handles()).some(Boolean);
+    const updatedEl = byId("lab-updated");
+    if (updatedEl) updatedEl.textContent = pending ? "Updating…" : data?.fetchedAt ?
       "Updated "+new Date(data.fetchedAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}) : "";
   }
 
@@ -5963,7 +5946,7 @@ const CodingArena = (() => {
     else editing.add(source);
     renderPanel(source);
     const panel = byId(source === "github" ? "lab-gh" : "lab-lc");
-    panel.querySelector(cancel ? ".lab-edit" : "input")?.focus();
+    panel?.querySelector(cancel ? ".lab-edit" : "input")?.focus();
   }
 
   function save(e, source) {
@@ -5971,10 +5954,14 @@ const CodingArena = (() => {
     const input = e.target.querySelector("input");
     if (!input.value.trim() && !handles()[source]) { input.value = ""; input.reportValidity(); return; }
     state.coding = {...state.coding, [source]:input.value.trim()};
-    saveJson(KEY_CODING, state.coding);
     if (state.user) {
       recordProgressEdit();
       scheduleCloudSync();
+      if (state.alerts?.emailEnabled || state.alerts?.telegramEnabled) {
+        AlertsModal?.syncServerSub?.();
+      }
+    } else {
+      saveJson(KEY_CODING, state.coding);
     }
     editing.delete(source);
     input.value = handles()[source];
@@ -6209,6 +6196,100 @@ function getShivClientId() {
   return cid;
 }
 
+const KEY_AI_RETURN = "sem4_pending_ai_return_v1";
+
+async function getSupabaseAccessToken() {
+  if (!supabaseClient || !state.user) return "";
+  try {
+    const { data } = await supabaseClient.auth.getSession();
+    return data?.session?.access_token || "";
+  } catch {
+    return "";
+  }
+}
+
+function savePendingFeatureReturn(target, extra = {}) {
+  try {
+    const payload = {
+      target: String(target || "ai"),
+      viewMode: state.viewMode,
+      currentSubj: state.currentSubj || null,
+      activeTab: state.activeTab || "syllabus",
+      searchQuery: state.searchQuery || "",
+      marksFilter: state.marksFilter || "all",
+      statusFilter: state.statusFilter || "all",
+      activeInstanceIdx: { ...(state.activeInstanceIdx || {}) },
+      scrollY: Number(window.scrollY || 0),
+      aiDraft: typeof extra.aiDraft === "string" ? extra.aiDraft : (state.aiDraft || ""),
+      aiContext: extra.aiContext !== undefined ? extra.aiContext : (state.aiContext || null),
+      questionCall: extra.questionCall || state.aiPendingQuestionCall || null,
+      ts: Date.now(),
+    };
+    sessionStorage.setItem(KEY_AI_RETURN, JSON.stringify(payload));
+  } catch {}
+}
+
+function consumePendingFeatureReturn() {
+  try {
+    const raw = sessionStorage.getItem(KEY_AI_RETURN);
+    sessionStorage.removeItem(KEY_AI_RETURN);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return null;
+    if (Date.now() - Number(parsed.ts || 0) > 30 * 60 * 1000) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function restorePendingFeatureWorkspace(pendingReturn, triggerFeature) {
+  if (!pendingReturn) return false;
+  state.searchQuery = String(pendingReturn.searchQuery || "");
+  state.marksFilter = pendingReturn.marksFilter || "all";
+  state.statusFilter = pendingReturn.statusFilter || "all";
+  if (pendingReturn.activeInstanceIdx && typeof pendingReturn.activeInstanceIdx === "object") {
+    state.activeInstanceIdx = { ...pendingReturn.activeInstanceIdx };
+  }
+  const hasSubj = pendingReturn.viewMode === "subject" && pendingReturn.currentSubj && DATA[pendingReturn.currentSubj];
+  if (hasSubj) {
+    state.currentSubj = pendingReturn.currentSubj;
+    state.activeTab = pendingReturn.activeTab || "syllabus";
+    setRoute(`subject/${state.currentSubj}/${state.activeTab}`, true);
+    navigateToView("subject", "forward");
+  } else {
+    setRoute("subjects", true);
+    navigateToView("hub", "forward");
+  }
+  const y = Number(pendingReturn.scrollY || 0);
+  if (y > 0) setTimeout(() => window.scrollTo(0, y), 60);
+  if (!triggerFeature) return true;
+  if (pendingReturn.questionCall?.cardId) {
+    const qc = pendingReturn.questionCall;
+    state.aiPendingQuestionCall = null;
+    setTimeout(() => openShivAiForQuestion(qc.cardId, qc.num, qc.paperIndex), 90);
+  } else if (pendingReturn.target === "ai" || pendingReturn.target === "ai_transcribe") {
+    state.aiDraft = String(pendingReturn.aiDraft || "");
+    if (pendingReturn.aiContext) state.aiContext = pendingReturn.aiContext;
+    setTimeout(() => toggleShivAi(true), 90);
+  } else if (pendingReturn.target === "alerts") {
+    setTimeout(() => AlertsModal.open(), 90);
+  }
+  return true;
+}
+
+function beginAuthForFeature(target, extra = {}) {
+  savePendingFeatureReturn(target, extra);
+  if (state.aiOpen) toggleShivAi(false);
+  if (document.getElementById("alerts-modal")?.classList.contains("open")) {
+    try { AlertsModal.close(); } catch {}
+  }
+  const msg = target === "alerts"
+    ? "Sign in to configure Email & Telegram reminders — you'll return right to your alerts settings."
+    : "Please log in first to use Shiv AI & cloud voice features — your current topic & question are saved.";
+  openAuthView({ msg });
+}
+
 let supabaseClient = null;
 let syncTimer = null;
 let viewTransitionTimer = null;
@@ -6252,6 +6333,7 @@ let state = {
   })(), // "english" | "learning" | "both"
   aiBusy: false,
   aiContext: null, // { cardId, num, title, marks, subjectName, subjectCode, unit }
+  aiPendingQuestionCall: null,
   aiMessages: [],  // [{ role: 'user'|'model', text, langMode, ctxSnapshot }]
   aiDraft: "",
   aiRemaining: null,
@@ -6306,6 +6388,8 @@ function applyTheme(t, skipSync) {
   state.theme = t;
   document.documentElement.setAttribute("data-theme", t);
   writeDevice(KEY_THEME, t);
+  const metaTheme = document.getElementById("meta-theme-color");
+  if (metaTheme) metaTheme.setAttribute("content", t === "dark" ? "#050506" : "#ebeff4");
   const btn = document.getElementById("theme-toggle");
   if (btn) btn.innerHTML = t === "dark"
     ? '<span class="theme-ico">☀️</span><span class="theme-lbl"> Light</span>'
@@ -6472,7 +6556,8 @@ function openDockSyllabus() {
     switchTab("syllabus");
     window.scrollTo({ top: 0, behavior: "smooth" });
   } else {
-    openSubject("coa", "syllabus");
+    const firstSubj = getActiveArchiveSelection().subjectIds[0] || SUBJECT_ORDER[0];
+    openSubject(firstSubj, "syllabus");
   }
 }
 
@@ -6774,15 +6859,23 @@ async function applyAuthenticatedUser(rawUser, opts = {}) {
   Object.assign(state, ProgressSync.replay(cached?.local || base, readEdits(prefix)));
   state.coding = { github: "", leetcode: "", filter2d: "all", ...(state.coding || {}) };
   state.alerts = { ...DEFAULT_ALERTS, ...(state.alerts || {}) };
-  if (state.user.email && !state.alerts.email) state.alerts.email = state.user.email;
-  if (state.user.githubHandle && !state.coding.github) {
-    state.coding.github = state.user.githubHandle;
-  }
   applyTheme(state.theme, true);
   const session = syncSession = {user:state.user, base, canCache, key, prefix, previous:snapshot(), failures:0,
     guest:cached?.base ? cached.guest : (legacy ? {...empty,...cached} : guest)};
+  let autoFilled = false;
+  if (state.user.email && !state.alerts.email) {
+    state.alerts.email = state.user.email;
+    autoFilled = true;
+  }
+  if (state.user.githubHandle && !state.coding.github) {
+    state.coding.github = state.user.githubHandle;
+    autoFilled = true;
+  }
+  if (autoFilled) recordProgressEdit();
   await upsertCloudProgressNow();
   if (session !== syncSession) return;
+  const pendingReturn = (!recoveryUser && opts.navigateAfter) ? consumePendingFeatureReturn() : null;
+  if (pendingReturn && restorePendingFeatureWorkspace(pendingReturn, true)) return;
   if (opts.navigateAfter && state.viewMode === "auth" && !recoveryUser) {
     setRoute("subjects", true);
     navigateToView("hub", "forward");
@@ -6864,9 +6957,9 @@ function handleAuthHeaderClick() {
   }
 }
 
-function openAuthView() {
-  state.authError = "";
-  state.authMsg = "";
+function openAuthView(opts = {}) {
+  state.authError = String(opts.error || "");
+  state.authMsg = String(opts.msg || "");
   setRoute("auth");
   navigateToView("auth", state.viewMode === "hub" ? "back" : "view");
 }
@@ -6875,6 +6968,11 @@ function skipAuth() {
   writeDevice(KEY_AUTH_SKIPPED, "1");
   state.authError = "";
   state.authMsg = "";
+  const pendingReturn = consumePendingFeatureReturn();
+  if (pendingReturn && pendingReturn.viewMode === "subject" && pendingReturn.currentSubj && DATA[pendingReturn.currentSubj]) {
+    restorePendingFeatureWorkspace(pendingReturn, false);
+    return;
+  }
   setRoute("subjects");
   navigateToView("hub", "forward");
 }
@@ -6926,14 +7024,21 @@ function handleGoogleSignIn() { return handleOAuthSignIn("google"); }
 function handleGitHubSignIn() { return handleOAuthSignIn("github"); }
 
 async function linkGitHubAccount() {
-  if (!state.backendConfigured || !supabaseClient) return;
+  if (!state.backendConfigured || !supabaseClient || !state.user) return;
+  if (!confirm("You'll be redirected to GitHub to link your GitHub account with this profile so your handle auto-syncs into Coding Lab. Continue?")) {
+    return;
+  }
   try {
+    if (syncTimer || syncSession?.running) await upsertCloudProgressNow();
     if (typeof supabaseClient.auth.linkIdentity === "function") {
       const { error } = await supabaseClient.auth.linkIdentity({
         provider: "github",
         options: { redirectTo: window.location.origin },
       });
       if (!error) return;
+      if (!confirm(`Direct account linking returned: ${error.message || "link unavailable"}. Sign in with GitHub instead? (This will switch your active session to the GitHub account.)`)) {
+        return;
+      }
     }
     await supabaseClient.auth.signInWithOAuth({
       provider: "github",
@@ -7028,7 +7133,7 @@ function clearAccountWorkspace() {
   aiIsClosing = false;
   aiAgentTransient = null;
   Object.assign(state, {aiBusy:false, aiOpen:false, aiMessages:[], aiContext:null,
-    aiDraft:"", aiRemaining:null, aiImageCache:{}, aiScrollTarget:null,
+    aiPendingQuestionCall:null, aiDraft:"", aiRemaining:null, aiImageCache:{}, aiScrollTarget:null,
     authBusy:false, authMode:"signin", authError:"", authMsg:"", authShowPass:false});
   document.body.classList.remove("ai-split-open");
   const drawer = document.getElementById("shiv-ai-drawer");
@@ -7064,6 +7169,7 @@ function handleLocalSignOutReset() {
   state.coding = loadJson(KEY_CODING, { github: "", leetcode: "", filter2d: "all" });
   state.alerts = { ...DEFAULT_ALERTS, ...loadJson(KEY_ALERTS, {}) };
   writeDevice(KEY_AUTH_SKIPPED, "1");
+  consumePendingFeatureReturn();
   updateGlobalNavProgress();
   updateAuthHeaderUI();
   closeAccountModal();
@@ -7183,7 +7289,7 @@ function renderAccountModalBody() {
       </div>
       <div class="account-stat-cell">
         <div class="account-stat-val">${totalLearnt}/${totalQs}</div>
-        <div class="account-stat-lbl">Question cards practised</div>
+        <div class="account-stat-lbl">PYQs Done</div>
       </div>
     </div>
 
@@ -7233,12 +7339,21 @@ function persistTracker() {
 }
 
 function toggleTopicCut(subjId, topicId) {
+  const activeEl = document.activeElement;
+  const focusCls = activeEl?.classList?.contains("topic-main-btn")
+    ? "topic-main-btn"
+    : activeEl?.closest?.(".topic-row-btns button") ? "strike" : "";
   pushUndo(subjId);
   const tr = getSubjTracker(subjId);
   if (tr.cut[topicId]) delete tr.cut[topicId];
   else tr.cut[topicId] = true;
   persistTracker();
   renderCurrentView();
+  if (focusCls) {
+    const row = document.querySelector(`.topic-row[data-topic-id="${CSS.escape(topicId)}"]`);
+    const target = focusCls === "topic-main-btn" ? row?.querySelector(".topic-main-btn") : row?.querySelector(".topic-row-btns button:last-child");
+    target?.focus({ preventScroll: true });
+  }
 }
 
 function toggleTopicHighlight(subjId, topicId) {
@@ -7410,7 +7525,7 @@ function renderCurrentView() {
   if (state.viewMode === "auth") {
     document.body.classList.add("is-auth-view");
     backBtn.style.display = "inline-flex";
-    backBtn.textContent = "← Subjects";
+    backBtn.innerHTML = '←<span class="hide-sm"> Subjects</span>';
     hub.style.display = "none";
     subView.style.display = "none";
     authView.style.display = "flex";
@@ -7422,11 +7537,11 @@ function renderCurrentView() {
     document.body.classList.remove("is-auth-view");
     const s = DATA[state.currentSubj];
     backBtn.style.display = "inline-flex";
-    backBtn.textContent = "← Subjects";
+    backBtn.innerHTML = '←<span class="hide-sm"> Subjects</span>';
     authView.style.display = "none";
     hub.style.display = "none";
     subView.style.display = "block";
-    navTitle.textContent = `${s.name} (${s.code})`;
+    navTitle.textContent = window.innerWidth <= 640 ? `${s.shortName} · ${s.code.split(" / ")[0]}` : `${s.name} (${s.code})`;
     navSub.textContent = `${s.papers.length} Exam Papers · ${s.totalQuestions} Questions`;
     renderSubjectWorkspace(s);
     if (animMode === "tab") triggerAnim(document.getElementById("tab-content"), state.tabAnimDir === "prev" ? "tab-enter-prev" : "tab-enter-next");
@@ -7478,7 +7593,7 @@ function renderAuthView() {
     <div class="auth-shell">
       <div class="auth-info-panel">
         <div>
-          <span class="auth-kicker">SHIV Organization · Wing 01: Academic Excellence</span>
+          <span class="auth-kicker">SHIV · Academic Excellence</span>
           <h1>Academic Excellence, Organized for Every Semester</h1>
           <p>An open study ecosystem under <strong>SHIV</strong> to master autonomous college syllabi, verified Past Exam Questions, coding streaks, and notes across branches &amp; semesters—starting with our flagship PSIT Kanpur (Autonomous) B.Tech CSE Sem 4 archive.</p>
         </div>
@@ -7522,7 +7637,7 @@ function renderAuthView() {
           ${isSignup ? `
             <div class="auth-field">
               <label for="auth-name">Full Name</label>
-              <input class="auth-input" id="auth-name" type="text" placeholder="e.g. Kartik Kumar" autocomplete="name" />
+              <input class="auth-input" id="auth-name" type="text" placeholder="e.g. Aarav Verma" autocomplete="name" />
             </div>
           ` : ""}
 
@@ -7737,7 +7852,7 @@ function renderHub(animateGrid) {
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <button type="button" class="mini-btn" id="hub-coding-pill" onclick="CodingArena.open()">&lt;/&gt; Coding Lab</button>
         <button type="button" class="mini-btn" id="hub-alerts-pill" onclick="AlertsModal.open()">🔔 Alerts</button>
-        <button type="button" class="mini-btn" id="hub-request-pill" onclick="RequestContentModal.open()">＋ Request Semester</button>
+        <button type="button" class="mini-btn" id="hub-request-pill" onclick="RequestContentModal.open()">＋ Request Syllabus</button>
         <button type="button" class="mini-btn" id="hub-tour-pill" onclick="ShivGuider.start(true)">◈ Guide</button>
         <span class="mono" style="font-size:12px; color:var(--muted);">Track Progress: ${totalCut}/${totalTopics} Done</span>
       </div>
@@ -8073,8 +8188,10 @@ function toggleQuestionLearnt(cardId) {
   const done = !!state.learnt[cardId];
   node.classList.toggle("is-learnt", done);
   const button = node.querySelector(".btn-learnt");
-  button.classList.toggle("active", done);
-  button.textContent = done ? "✓ Done" : "Mark Done";
+  if (button) {
+    button.classList.toggle("active", done);
+    button.textContent = done ? "✓ Done" : "Mark Done";
+  }
 }
 
 let searchTimer = null;
@@ -8110,6 +8227,9 @@ function hideDialog(id) {
   const modal = document.getElementById(id);
   modal.close();
   modal.classList.remove("open");
+  if (id !== "bg-error-modal" && typeof BgSubmit !== "undefined" && !document.querySelector("dialog[open]")) {
+    BgSubmit.flushQueue?.();
+  }
 }
 
 function openLightbox(src, caption) {
@@ -8235,8 +8355,10 @@ function openNoteModal(noteKey, scopeLabel, targetTitle, subjId) {
   renderNoteModalBody();
   showDialog("note-modal");
   const ta = document.getElementById("note-editor-textarea");
-  ta.focus();
-  ta.setSelectionRange(ta.value.length, ta.value.length);
+  if (ta) {
+    ta.focus();
+    ta.setSelectionRange(ta.value.length, ta.value.length);
+  }
 }
 
 function noteHasChanges() {
@@ -8411,7 +8533,7 @@ function renderNoteModalBody() {
     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:10px; flex-wrap:wrap;">
       <span class="mono" style="font-size:11.5px; color:var(--muted);" id="note-char-count">${ed.text.length} chars · Ctrl+Enter to save · ${state.user ? "Cloud + Device" : "Saved on Device"}</span>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        ${ed.hasExisting ? `<button type="button" class="btn-box" style="color:#e11d48; border-color:#e11d48;" onclick="deleteCurrentNote()">🗑 Delete</button>` : ""}
+        ${ed.hasExisting ? `<button type="button" class="btn-box" style="color:var(--danger); border-color:var(--danger);" onclick="deleteCurrentNote()">🗑 Delete</button>` : ""}
         <button type="button" class="btn-box" onclick="closeNoteModal()">Cancel</button>
         <button type="button" class="btn-box btn-accent" onclick="saveCurrentNote()">✓ Save Note</button>
       </div>
@@ -8461,14 +8583,15 @@ function renderNotebookModalBody(subjId) {
     </div>
   `;
 
+  const activeSem = getActiveArchiveSelection().sem;
   box.innerHTML = `
     <div class="account-hdr" style="margin-bottom:12px;">
       <div>
-        <div class="auth-kicker" style="margin-bottom:6px;">${s ? `${escHtml(s.code)} · Study Notebook` : "Semester 4 · Study Notebook"}</div>
-        <h2 style="margin:0; font-size:19px;">${s ? `${escHtml(s.name)} — My Notes` : "All Semester 4 Notes"}</h2>
+        <div class="auth-kicker" style="margin-bottom:6px;">${s ? `${escHtml(s.code)} · Study Notebook` : `${escHtml(activeSem.label)} · Study Notebook`}</div>
+        <h2 style="margin:0; font-size:19px;">${s ? `${escHtml(s.name)} — My Notes` : `All Saved Notes (${escHtml(activeSem.label)})`}</h2>
       </div>
       <div style="display:flex; gap:8px; align-items:center;">
-        ${isAll ? `<button type="button" class="btn-box" onclick="closeNotebookModal();openNoteModal('general:sem4','General Note','Semester 4 Study Note','')">+ Quick Note</button>` : ""}
+        ${isAll ? `<button type="button" class="btn-box" onclick="closeNotebookModal();openNoteModal('general:sem4','General Note','${escHtml(activeSem.label)} Study Note','')">+ Quick Note</button>` : ""}
         <button type="button" class="btn-box btn-dark" onclick="closeNotebookModal()">✕ Close</button>
       </div>
     </div>
@@ -9026,7 +9149,9 @@ function warmLocalSpeechWorker() {
   try {
     const blobUrl = URL.createObjectURL(new Blob([workerSrc], { type: "text/javascript" }));
     moonshineWorker = new Worker(blobUrl, { type: "module" });
+    URL.revokeObjectURL(blobUrl);
   } catch {
+    moonshineWorker = null;
     moonshineState = "failed";
     return Promise.resolve(false);
   }
@@ -9034,7 +9159,8 @@ function warmLocalSpeechWorker() {
   return new Promise(resolve => {
     const startup = setTimeout(() => {
       if (moonshineState !== "loading") return;
-      moonshineWorker.terminate();
+      try { moonshineWorker?.terminate(); } catch {}
+      moonshineWorker = null;
       moonshineState = "failed";
       moonshineInitWaiters.splice(0).forEach(fn => fn(false));
     }, 45000);
@@ -9072,6 +9198,8 @@ function warmLocalSpeechWorker() {
     moonshineWorker.onerror = () => {
       for (const pending of moonshinePending.values()) pending.reject(new Error("Voice worker stopped"));
       moonshinePending.clear();
+      try { moonshineWorker?.terminate(); } catch {}
+      moonshineWorker = null;
       if (moonshineState === "ready") {
         moonshineState = "failed";
         if (activeVoice?.engine === "moonshine") voiceFailure(activeVoice, "Speech engine stopped. Restart dictation.");
@@ -9459,6 +9587,10 @@ function voiceFailure(ses, message) {
 async function sendAudioBlobToTranscribe(ses, blob, mimeType, reqEpoch) {
   if (!blob || blob.size < 1600) return;
   if (!activeVoice || activeVoice !== ses || (ses.editEpoch || 0) !== reqEpoch) return;
+  if (!state.user) {
+    voiceFailure(ses, "Please sign in first to use cloud voice transcription.");
+    return;
+  }
   try {
     const reader = new FileReader();
     const b64 = await new Promise((resolve, reject) => {
@@ -9468,12 +9600,14 @@ async function sendAudioBlobToTranscribe(ses, blob, mimeType, reqEpoch) {
     });
     if (!b64) return;
     if (!activeVoice || activeVoice !== ses || (ses.editEpoch || 0) !== reqEpoch) return;
+    const token = await getSupabaseAccessToken();
     const resp = await fetch("/api/ai", {
       method: "POST",
       signal: AbortSignal.any([ses.cloudController.signal, AbortSignal.timeout(20000)]),
       headers: {
         "Content-Type": "application/json",
         "x-shiv-client": getShivClientId(),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: JSON.stringify({
         action: "transcribe",
@@ -9481,6 +9615,7 @@ async function sendAudioBlobToTranscribe(ses, blob, mimeType, reqEpoch) {
       }),
     });
     const data = await resp.json();
+    if (resp.status === 401) throw new Error(data.error || "Session expired — please sign in again.");
     if (!resp.ok) throw new Error(data.error || "Voice service unavailable.");
     if (!activeVoice || activeVoice !== ses || (ses.editEpoch || 0) !== reqEpoch) return;
     const txt = String(data?.text || "").trim();
@@ -9502,8 +9637,13 @@ async function startMediaRecorderVoice(ses) {
   if (activeVoice !== ses || ses.phase !== "listening") return;
   stopVoiceResources(ses);
   ses.handingOff = false;
-  if (!confirm("Local speech recognition is unavailable. Send microphone audio to the cloud transcription service for this session?")) {
+  if (!state.user) {
     stopVoiceDictation(true);
+    if (ses.targetId === "note") {
+      setVoiceStreamHint(ses.targetId, `<span style="color:var(--hl-ink);font-weight:600;">Local browser speech is unavailable — <button type="button" class="mini-btn" style="padding:2px 8px;margin-left:4px;" onclick="beginAuthForFeature('ai_transcribe')">Sign In</button> to use cloud voice transcription.</span>`);
+    } else {
+      setVoiceStreamHint(ses.targetId, `<span style="color:var(--hl-ink);font-weight:600;">Please sign in first to use cloud voice transcription.</span>`);
+    }
     return;
   }
   ses.engine = "media-ai";
@@ -9735,6 +9875,13 @@ async function startWebSpeechVoice(ses) {
 }
 
 async function toggleVoiceDictation(targetId) {
+  if (targetId === "ai" && !state.user) {
+    beginAuthForFeature("ai");
+    return;
+  }
+  if (typeof warmLocalSpeechWorker === "function" && moonshineState === "idle") {
+    warmLocalSpeechWorker();
+  }
   const textareaId = targetId === "note" ? "note-editor-textarea" : "shiv-ai-input";
   if (activeVoice && activeVoice.targetId === targetId) {
     if (activeVoice.phase === "listening") stopVoiceDictation(false);
@@ -10627,6 +10774,7 @@ function attachShivParticleStage(wrapEl, hasMessages) {
       shivParticleEngine?.setPointer(0, 0, false);
     });
     if (typeof ResizeObserver !== "undefined") {
+      wrapEl._shivRo?.disconnect();
       const ro = new ResizeObserver(() => {
         const r = shivParticleStageEl?.getBoundingClientRect();
         if (r && r.width && r.height) {
@@ -10635,6 +10783,7 @@ function attachShivParticleStage(wrapEl, hasMessages) {
         }
       });
       ro.observe(shivParticleStageEl);
+      wrapEl._shivRo = ro;
     }
   }
 
@@ -10819,15 +10968,17 @@ function toggleShivAi(forceOpen, triggerEl) {
     spawnAiPortalBurst(triggerEl, true);
     renderShivAiDrawer();
     drawer.classList.add("open");
-    if (typeof warmLocalSpeechWorker === "function") warmLocalSpeechWorker();
-    fetchAiCapabilities();
+    if (state.user) fetchAiCapabilities();
     if (shivParticleEngine) {
       shivParticleEngine.setActive(true);
       shivParticleEngine.scatterIn();
       startAmbientAgentCycle();
       syncShivAgentState(false);
     }
-    setTimeout(() => document.getElementById("shiv-ai-input")?.focus(), 90);
+    setTimeout(() => {
+      if (state.user) document.getElementById("shiv-ai-input")?.focus();
+      else document.getElementById("shiv-ai-signin-btn")?.focus();
+    }, 90);
   } else {
     if (!state.aiOpen && !drawer.classList.contains("open")) return;
     if (activeVoice?.targetId === "ai") stopVoiceDictation(true);
@@ -10933,6 +11084,7 @@ function setAiProvider(provider) {
   state.aiProvider = provider;
   writeDevice(KEY_AI_PROVIDER, provider);
   renderShivAiDrawer();
+  if (!state.user) return;
   if (provider !== prev && state.aiOpen && !state.aiBusy && state.aiMessages.length > 0 && state.aiProvidersReady[provider]) {
     let lastUserPrompt = "";
     for (let i = state.aiMessages.length - 1; i >= 0; i--) {
@@ -10971,6 +11123,13 @@ function openShivAiForQuestion(cardId, num, paperIndex = state.activeInstanceIdx
     unit: unitMeta ? `${unitMeta.short} — ${unitMeta.title}` : unitKey,
     imgUrl,
   };
+  if (!state.user) {
+    state.aiPendingQuestionCall = { cardId, num, paperIndex };
+    state.aiDraft = "";
+    toggleShivAi(true);
+    return;
+  }
+  state.aiPendingQuestionCall = null;
   const useSearch = card.instances.length === 1 && cleanSearch && cleanSearch.length > cleanTitle.length + 12 && !cleanSearch.toLowerCase().startsWith(cleanTitle.toLowerCase().slice(0, 20));
   const qText = useSearch ? `${cleanTitle}\n(${cleanSearch})` : cleanTitle;
   const autoPrompt = `Write a comprehensive ${marks}-Mark exam answer for PSIT Kanpur (Autonomous):\n${qText}${imgUrl ? "\n(Read the exact question & code/diagram from the attached exam paper image.)" : ""}`;
@@ -11157,6 +11316,11 @@ function saveAiReplyToNote(idx) {
 
 async function sendShivAiMessage(customText, opts = {}) {
   if (state.aiBusy) return;
+  if (!state.user) {
+    const inpDraft = document.getElementById("shiv-ai-input")?.value || "";
+    beginAuthForFeature("ai", { aiDraft: customText !== undefined ? customText : (inpDraft || state.aiDraft) });
+    return;
+  }
   if (activeVoice?.targetId === "ai" && activeVoice.engine === "media-ai" && !await finishCloudDictation("ai")) return;
   if (activeVoice && activeVoice.targetId === "ai") stopVoiceDictation(true);
   const inp = document.getElementById("shiv-ai-input");
@@ -11169,7 +11333,7 @@ async function sendShivAiMessage(customText, opts = {}) {
     subjectCode: activeSubj.code,
     subjId: activeSubj.id,
     marks: "7/10",
-  } : { subjectName: "PSIT Kanpur (Autonomous) · Semester 4", marks: "Exam" });
+  } : { subjectName: "PSIT Kanpur (Autonomous) · Academic Hub", marks: "Exam" });
 
   state.aiMessages.push({
     role: "user",
@@ -11192,22 +11356,36 @@ async function sendShivAiMessage(customText, opts = {}) {
   syncShivAgentState(true);
 
   let reqErrored = false;
+  let authExpired = false;
   try {
+    const token = await getSupabaseAccessToken();
+    if (!token) {
+      authExpired = true;
+      throw new Error("Your session has expired. Please sign in again to continue.");
+    }
     const imageData = ctx.imgUrl ? await captureQuestionImageBase64(ctx.imgUrl, signal) : null;
     signal.throwIfAborted();
     const resp = await fetch("/api/ai", {
       method: "POST", signal,
-      headers: {"Content-Type":"application/json", "x-shiv-client":getShivClientId()},
+      headers: {
+        "Content-Type": "application/json",
+        "x-shiv-client": getShivClientId(),
+        Authorization: `Bearer ${token}`,
+      },
       body: JSON.stringify({provider:aiProvider, prompt, langMode:aiLangMode,
         context:ctx, imageData, history:completedAiHistory()}),
     });
-    const data = await resp.json();
+    const data = await resp.json().catch(() => ({}));
     if (request !== aiRequest) return;
     if (typeof data.remaining === "number") state.aiRemaining = data.remaining;
+    if (resp.status === 401 || data.code === "AUTH_REQUIRED") {
+      authExpired = true;
+      throw new Error(data.error || "Sign in required to use Shiv AI.");
+    }
     if (!resp.ok || !data.reply?.trim()) throw new Error(data.error || "No answer received. Please retry.");
     state.aiMessages.push({
       role: "model",
-      text: ctx.imgUrl && !data.usedVision ? "Text-only answer. The paper image was not read.\n\n" + data.reply : data.reply,
+      text: ctx.imgUrl && !data.usedVision ? "Answered from extracted question text (attached paper image could not be processed for this reply).\n\n" + data.reply : data.reply,
       langMode: aiLangMode,
       provider: data.provider || aiProvider,
       modelUsed: data.model || "",
@@ -11222,6 +11400,7 @@ async function sendShivAiMessage(customText, opts = {}) {
       role: "model",
       text: `⚠ **Shiv AI Notice:** ${signal.aborted ? "Request timed out. Please retry." : err?.message || "Could not reach AI service."}`,
       isError: true,
+      needsAuth: authExpired,
     });
   } finally {
     clearTimeout(timer);
@@ -11234,12 +11413,31 @@ async function sendShivAiMessage(customText, opts = {}) {
   }
 }
 
+function askStarterPrompt(kind) {
+  const s = state.currentSubj && DATA[state.currentSubj] ? DATA[state.currentSubj] : null;
+  const subj = s ? s.shortName : "this subject";
+  if (kind === "summary") {
+    prefillShivAiPrompt(`Explain the core concepts and exam key points for ${subj}: `);
+    return;
+  }
+  if (kind === "format") {
+    sendShivAiMessage(`Give a concise 7-mark structured exam answer format with diagram headings for ${subj}.`);
+    return;
+  }
+  sendShivAiMessage(`List high-yield formulas, definitions, and expected exam questions for ${subj}.`);
+}
+
 function renderShivAiDrawer() {
   const drawer = document.getElementById("shiv-ai-drawer");
   if (!drawer) return;
   const prevBox = document.getElementById("shiv-ai-msgs");
   const prevTop = prevBox ? prevBox.scrollTop : 0;
+  const prevInp = document.getElementById("shiv-ai-input");
+  const wasFocused = prevInp && document.activeElement === prevInp;
+  const selStart = wasFocused ? prevInp.selectionStart : null;
+  const selEnd = wasFocused ? prevInp.selectionEnd : null;
 
+  const isLocked = !state.user;
   const ctxBar = state.aiContext ? `
     <div class="shiv-ai-ctx">
       <div style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
@@ -11249,7 +11447,34 @@ function renderShivAiDrawer() {
     </div>
   ` : "";
 
-  const msgsHtml = state.aiMessages.length ? state.aiMessages.map((m, idx) => {
+  const lockedHtml = isLocked ? `
+    <div class="ai-msg bot" id="shiv-ai-auth-gate" style="margin-top:auto; backdrop-filter:blur(12px);">
+      <div class="auth-kicker" style="margin-bottom:6px;">Member Access · Shiv AI</div>
+      <h3 style="margin:0 0 6px; font-size:16px;">Please log in first to use Shiv AI</h3>
+      <p style="margin:0 0 10px; font-size:12.5px; color:var(--ink-2); line-height:1.55;">
+        Sign in to ask exam doubts, analyze PYQ diagrams, use Hinglish tutor mode, and access cloud voice solver.${state.aiContext ? ` Your active question <strong>Q#${escHtml(state.aiContext.num)}</strong> will open automatically once you sign in.` : " Your active workspace is saved."}
+      </p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <button type="button" class="btn-box btn-accent" id="shiv-ai-signin-btn" onclick="beginAuthForFeature('ai')">Sign In to Unlock Shiv AI →</button>
+      </div>
+      <div style="font-size:11.5px; color:var(--muted); border-top:1px solid var(--border); padding-top:8px;">
+        Always free for Guests: Syllabus Tracker, PYQs, PDF downloads, Study Notes, To-Do, Focus Timer &amp; Coding Lab.
+      </div>
+    </div>
+  ` : "";
+
+  const starterHtml = (!isLocked && !state.aiMessages.length && !state.aiBusy) ? `
+    <div class="ai-msg bot" style="margin-top:auto; padding:12px 13px;">
+      <div style="font-size:12px; font-weight:700; margin-bottom:6px;">Quick Exam Prompts</div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px;">
+        <button type="button" class="mini-btn" onclick="askStarterPrompt('summary')">📘 Unit Summary</button>
+        <button type="button" class="mini-btn" onclick="askStarterPrompt('format')">✍️ 7-Mark Format</button>
+        <button type="button" class="mini-btn" onclick="askStarterPrompt('revision')">⚡ Quick Revision</button>
+      </div>
+    </div>
+  ` : "";
+
+  const msgsHtml = isLocked ? lockedHtml : (state.aiMessages.length ? state.aiMessages.map((m, idx) => {
     if (m.role === "user") {
       return `<div class="ai-msg user">${escHtml(m.text)}</div>`;
     }
@@ -11261,28 +11486,29 @@ function renderShivAiDrawer() {
           <div class="ai-msg-actions">
             <button type="button" class="mini-btn" id="ai-copy-${idx}" onclick="copyAiReply(${idx})">📋 Copy</button>
             <button type="button" class="mini-btn" onclick="saveAiReplyToNote(${idx})">📝 Save to Note</button>
-            ${m.modelUsed ? `<span class="mono" style="font-size:10px; color:var(--muted); margin-left:auto;">${escHtml(m.provider || 'gemini')}${m.usedVision ? ' · Vision' : ''}</span>` : ""}
+            ${m.modelUsed ? `<span class="mono" style="font-size:10px; color:var(--muted); margin-left:auto;">${escHtml(m.provider === 'groq' ? 'Groq Fast' : 'Gemini Vision')}${m.usedVision ? ' · Vision' : ''}</span>` : ""}
           </div>
         ` : `
           <div class="ai-msg-actions">
-            <button type="button" class="mini-btn" ${isLatestBot ? "" : "hidden"} onclick="retryLastAiPrompt()">↻ Retry</button>
+            ${m.needsAuth ? `<button type="button" class="btn-box btn-accent" onclick="beginAuthForFeature('ai')">Sign In →</button>` : ""}
+            <button type="button" class="mini-btn" ${isLatestBot && !m.needsAuth ? "" : "hidden"} onclick="retryLastAiPrompt()">↻ Retry</button>
           </div>
         `}
       </div>
     `;
-  }).join("") : "";
+  }).join("") : starterHtml);
 
   const typingHtml = state.aiBusy
     ? `<div class="ai-msg bot" style="color:var(--muted); display:flex; align-items:center; gap:9px;">
          ${TRISHUL_SVG}
-         <span>Preparing ${state.aiLangMode === "english" ? "exam answer" : state.aiLangMode === "learning" ? "learning breakdown" : "English + Learning modes"}…</span>
+         <span>Preparing ${state.aiLangMode === "english" ? "exam answer" : state.aiLangMode === "learning" ? "Hinglish breakdown" : "English + Hinglish modes"}…</span>
          <span class="v-dots" style="margin-left:auto;" aria-hidden="true"><span></span><span></span><span></span></span>
        </div>`
     : "";
 
   const agents = [
-    { id: "gemini", label: "Gemini 3.5 Vision" },
-    { id: "groq", label: "Groq GPT-OSS / Qwen" },
+    { id: "gemini", label: "Gemini Vision (Images + Text)" },
+    { id: "groq", label: "Groq Fast (Text)" },
   ];
   const agentOptionsHtml = agents.map(a => {
     const ready = !!state.aiProvidersReady[a.id];
@@ -11306,16 +11532,16 @@ function renderShivAiDrawer() {
       </div>
       <div style="display:flex; gap:6px; align-items:center;">
         <button type="button" class="mini-btn hide-sm" id="ai-expand-btn" onclick="toggleAiExpand()" title="${isExpanded ? 'Compact width' : 'Expand slider'}">${isExpanded ? "⤡ Compact" : "⤢ Expand"}</button>
-        ${state.aiMessages.length ? `<button type="button" class="mini-btn" onclick="clearShivAiChat()">Clear</button>` : ""}
+        ${!isLocked && state.aiMessages.length ? `<button type="button" class="mini-btn" onclick="clearShivAiChat()">Clear</button>` : ""}
         <button type="button" class="mini-btn" onclick="toggleShivAi(false, this)" aria-label="Close Shiv AI">✕</button>
       </div>
     </div>
 
     <div class="shiv-ai-lang-bar">
       <span class="shiv-ai-lang-label">Mode:</span>
-      <button type="button" class="shiv-ai-lang-pill ${state.aiLangMode === 'english' ? 'active' : ''}" onclick="setAiLangMode('english')">Only English</button>
-      <button type="button" class="shiv-ai-lang-pill ${state.aiLangMode === 'learning' ? 'active' : ''}" onclick="setAiLangMode('learning')">Learning Mode</button>
-      <button type="button" class="shiv-ai-lang-pill ${state.aiLangMode === 'both' ? 'active' : ''}" onclick="setAiLangMode('both')">Both</button>
+      <button type="button" class="shiv-ai-lang-pill ${state.aiLangMode === 'english' ? 'active' : ''}" onclick="setAiLangMode('english')" ${isLocked ? "disabled" : ""} title="Formal university exam English answer">Exam English</button>
+      <button type="button" class="shiv-ai-lang-pill ${state.aiLangMode === 'learning' ? 'active' : ''}" onclick="setAiLangMode('learning')" ${isLocked ? "disabled" : ""} title="Easy Hinglish (Hindi + English) conceptual breakdown">Hinglish Tutor</button>
+      <button type="button" class="shiv-ai-lang-pill ${state.aiLangMode === 'both' ? 'active' : ''}" onclick="setAiLangMode('both')" ${isLocked ? "disabled" : ""} title="Side-by-side Exam English and Hinglish summary">Both</button>
     </div>
 
     ${ctxBar}
@@ -11327,40 +11553,56 @@ function renderShivAiDrawer() {
       </div>
     </div>
 
-    <div class="shiv-ai-input-bar">
-      <div class="shiv-ai-input-row">
-        ${renderVoiceComposerHtml({
-          id: "ai",
-          textareaId: "shiv-ai-input",
-          cls: "shiv-ai-textarea",
-          placeholder: "Ask any Sem 4 topic, formula, or question…",
-          value: state.aiDraft,
-          hint: "Tap mic to speak",
-          onInput: "handleVoiceManualInput('ai', this);",
-          onKeyDown: "if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendShivAiMessage();}if(event.altKey&&event.key.toLowerCase()==='m'){event.preventDefault();toggleVoiceDictation('ai');}",
-          sendBtnHtml: sendBtn
-        })}
+    ${isLocked ? `
+      <div class="shiv-ai-input-bar" style="padding:10px 14px; text-align:center;">
+        <span class="mono" style="font-size:11px; color:var(--muted);">Locked in Guest Mode · Free Syllabus, PYQs, Notes &amp; PDFs stay open</span>
       </div>
-      <div class="shiv-ai-input-meta">
-        <div class="shiv-ai-agent-wrap">
-          <select id="shiv-ai-agent-select" class="shiv-ai-select" aria-label="Select AI Model" onchange="setAiProvider(this.value)">
-            ${agentOptionsHtml}
-          </select>
+    ` : `
+      <div class="shiv-ai-input-bar">
+        <div class="shiv-ai-input-row">
+          ${renderVoiceComposerHtml({
+            id: "ai",
+            textareaId: "shiv-ai-input",
+            cls: "shiv-ai-textarea",
+            placeholder: "Ask any topic, formula, or PYQ question…",
+            value: state.aiDraft,
+            hint: "Tap mic to speak",
+            onInput: "handleVoiceManualInput('ai', this);",
+            onKeyDown: "if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendShivAiMessage();}if(event.altKey&&event.key.toLowerCase()==='m'){event.preventDefault();toggleVoiceDictation('ai');}",
+            sendBtnHtml: sendBtn
+          })}
         </div>
-        <span class="mono" style="font-size:10.5px; color:var(--muted);">${state.aiRemaining !== null ? `${state.aiRemaining} asks left/hr` : "Enter to ask · Mic ready"}</span>
+        <div class="shiv-ai-input-meta">
+          <div class="shiv-ai-agent-wrap">
+            <select id="shiv-ai-agent-select" class="shiv-ai-select" aria-label="Select AI Model" onchange="setAiProvider(this.value)">
+              ${agentOptionsHtml}
+            </select>
+          </div>
+          <span class="mono" style="font-size:10.5px; color:var(--muted);">${state.aiRemaining !== null ? `${state.aiRemaining} asks left/hr` : "Enter to ask · Mic ready"}</span>
+        </div>
       </div>
-    </div>
+    `}
   `;
   const msgsWrapEl = document.getElementById("shiv-ai-msgs-wrap");
-  attachShivParticleStage(msgsWrapEl, !!(state.aiMessages.length || state.aiBusy));
-  const aiInpEl = document.getElementById("shiv-ai-input");
-  if (aiInpEl && !aiInpEl.dataset.agentFocusBound) {
-    aiInpEl.dataset.agentFocusBound = "1";
-    aiInpEl.addEventListener("pointerdown", () => { aiUserEngagedInput = true; syncShivAgentState(false); });
-    aiInpEl.addEventListener("blur", () => { aiUserEngagedInput = false; syncShivAgentState(false); });
+  attachShivParticleStage(msgsWrapEl, !!(isLocked || state.aiMessages.length || state.aiBusy));
+  if (!isLocked) {
+    const aiInpEl = document.getElementById("shiv-ai-input");
+    if (aiInpEl && !aiInpEl.dataset.agentFocusBound) {
+      aiInpEl.dataset.agentFocusBound = "1";
+      aiInpEl.addEventListener("pointerdown", () => { aiUserEngagedInput = true; syncShivAgentState(false); });
+      aiInpEl.addEventListener("blur", () => { aiUserEngagedInput = false; syncShivAgentState(false); });
+    }
+    if (wasFocused && aiInpEl) {
+      aiInpEl.focus({ preventScroll: true });
+      if (selStart !== null && selEnd !== null) {
+        try { aiInpEl.setSelectionRange(selStart, selEnd); } catch {}
+      }
+    }
+    mountVoiceCanvas("ai", "shiv-ai-input");
+  } else {
+    unmountVoiceCanvas("ai");
   }
   syncShivAgentState(false);
-  mountVoiceCanvas("ai", "shiv-ai-input");
   applyAiScroll(prevTop);
 }
 
@@ -11380,18 +11622,20 @@ const DailyTasks = (() => {
     edit:'<path d="M14 5l5 5M4 20l5-1L21 7a2 2 0 0 0-4-4L5 15z"/>',
     remove:'<path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>'
   };
-  let day = today(), lastToday = day, editing = null, removed = null;
+  let day = today(), lastToday = day, editing = null, removed = null, alertSyncTimer = null;
   function tasks() { return Object.values(state.todos || {}); }
   function badge() {
     const count = tasks().filter(t => t.date === today() && !t.done).length;
     const dot = document.getElementById("dock-todo-cnt");
-    dot.style.display = count ? "inline-flex" : "none";
-    dot.textContent = count > 99 ? "99+" : count;
+    if (dot) {
+      dot.style.display = count ? "inline-flex" : "none";
+      dot.textContent = count > 99 ? "99+" : count;
+    }
     for (const id of ["dock-todo","mdrawer-todo"]) {
       const btn = document.getElementById(id);
       if (!btn) continue;
-      btn.classList.toggle("active",modal.open);
-      btn.setAttribute("aria-expanded",String(modal.open));
+      btn.classList.toggle("active", Boolean(modal?.open));
+      btn.setAttribute("aria-expanded", String(Boolean(modal?.open)));
     }
   }
   function status() {
@@ -11408,6 +11652,14 @@ const DailyTasks = (() => {
     if (state.user) {
       recordProgressEdit();
       scheduleCloudSync();
+      if (state.alerts?.emailEnabled || state.alerts?.telegramEnabled) {
+        clearTimeout(alertSyncTimer);
+        alertSyncTimer = setTimeout(() => {
+          if (state.user && (state.alerts?.emailEnabled || state.alerts?.telegramEnabled)) {
+            AlertsModal?.syncServerSub?.();
+          }
+        }, 1800);
+      }
     } else saveJson(KEY_TODOS, next);
     render();
   }
@@ -11500,7 +11752,7 @@ const DailyTasks = (() => {
       btn.setAttribute("aria-pressed",String(key === day));
       btn.setAttribute("aria-label",dateLabel(key)+(pending.has(key) ? ", pending tasks" : ""));
       btn.classList.toggle("pending",pending.has(key));
-      btn.onclick = () => { select(key); week.querySelector('[aria-pressed="true"]').focus({preventScroll:true}); };
+      btn.onclick = () => { select(key); week.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true}); };
       week.append(btn);
     }
     const list = all.filter(t=>t.date===day).sort((a,b)=>a.created-b.created);
@@ -11617,10 +11869,11 @@ const FocusTimer = (() => {
       const s = DATA[state.currentSubj];
       return `Focus · ${s.shortName}`;
     }
-    const pendingList = state.todos?.[todayKey()] || [];
-    const nextTask = Array.isArray(pendingList) ? pendingList.find(t => !t.done && t.text) : null;
-    if (nextTask) return `Focus · ${nextTask.text.slice(0, 18)}`;
-    return "Focus · Sem 4";
+    const today = todayKey();
+    const pendingList = Object.values(state.todos || {}).filter(t => t && !t.done && t.text && t.date === today);
+    const nextTask = pendingList.find(Boolean) || Object.values(state.todos || {}).find(t => t && !t.done && t.text);
+    if (nextTask) return `Focus · ${String(nextTask.text).slice(0, 18)}`;
+    return "Focus · Study Session";
   }
 
   function fmtMs(ms) {
@@ -11693,7 +11946,7 @@ const FocusTimer = (() => {
       mdk.setAttribute("aria-expanded", String(popOpen));
     }
     if (mLbl) {
-      mLbl.textContent = active ? "Live" : `${data.presetMins || 25}m`;
+      mLbl.textContent = active ? "Live" : `${data.presetMin || 25}m`;
     }
     if (badge) {
       const mins = data.todayKey === todayKey() ? (data.todayMins || 0) : 0;
@@ -12051,7 +12304,7 @@ function readRoute() {
 window.addEventListener("hashchange", () => {
   clearTimeout(viewTransitionTimer);
   if (!noteHasChanges()) {
-    for (const modal of [...document.querySelectorAll("dialog[open]")].reverse()) dismissDialog[modal.id]();
+    for (const modal of [...document.querySelectorAll("dialog[open]")].reverse()) dismissDialog[modal.id]?.();
   }
   document.querySelectorAll(".view-leave").forEach(el => el.classList.remove("view-leave"));
   readRoute();
@@ -12079,7 +12332,7 @@ document.addEventListener("error", event => {
 const BgSubmit = (() => {
   let inflight = 0;
   let hideTimer = null;
-  let lastFailed = null;
+  let failedQueue = [];
   const pill = () => document.getElementById("bg-task-pill");
   const pillText = () => document.getElementById("bg-task-text");
 
@@ -12106,16 +12359,24 @@ const BgSubmit = (() => {
     }
   }
 
-  function showFailureModal(job, errMsg) {
-    lastFailed = job;
-    if (typeof job.onFailHideSource === "function") job.onFailHideSource();
+  function renderCurrentFailure() {
+    const entry = failedQueue[0];
+    if (!entry) return;
+    const { job, errMsg } = entry;
     const msgEl = document.getElementById("bg-err-msg");
     const prevEl = document.getElementById("bg-err-preview");
     const restoreBtn = document.getElementById("bg-err-restore-btn");
-    if (msgEl) msgEl.textContent = `${job.kindLabel} could not be sent in the background (${errMsg}). Your text is preserved below.`;
+    const more = failedQueue.length > 1 ? ` (${failedQueue.length} pending retries)` : "";
+    if (msgEl) msgEl.textContent = `${job.kindLabel} could not be sent in the background (${errMsg}). Your text is preserved below.${more}`;
     if (prevEl) prevEl.textContent = job.previewText || "(Submitted item)";
     if (restoreBtn) restoreBtn.style.display = typeof job.onRestore === "function" ? "inline-flex" : "none";
     showDialog("bg-error-modal");
+  }
+
+  function showFailureModal(job, errMsg) {
+    failedQueue.push({ job, errMsg });
+    if (typeof job.onFailHideSource === "function") job.onFailHideSource();
+    renderCurrentFailure();
   }
 
   function closeError() {
@@ -12127,10 +12388,12 @@ const BgSubmit = (() => {
     inflight++;
     setPill("busy", `Delivering ${job.kindLabel} in background…`);
     try {
+      const headers = { "Content-Type": "application/json", "x-shiv-client": getShivClientId() };
+      if (job.authToken) headers.Authorization = `Bearer ${job.authToken}`;
       const resp = await fetch(job.endpoint, {
         method: "POST",
         keepalive: true,
-        headers: { "Content-Type": "application/json", "x-shiv-client": getShivClientId() },
+        headers,
         body: JSON.stringify(job.payload),
       });
       const data = await resp.json().catch(() => ({}));
@@ -12152,18 +12415,32 @@ const BgSubmit = (() => {
   }
 
   function retry() {
-    const job = lastFailed;
+    const entry = failedQueue.shift();
     closeError();
-    if (job) execute(job);
+    if (failedQueue.length) setTimeout(renderCurrentFailure, 40);
+    if (entry?.job) execute(entry.job);
   }
 
   function restore() {
-    const job = lastFailed;
+    const entry = failedQueue.shift();
     closeError();
-    if (job && typeof job.onRestore === "function") job.onRestore();
+    if (entry?.job && typeof entry.job.onRestore === "function") entry.job.onRestore();
+    else if (failedQueue.length) setTimeout(renderCurrentFailure, 40);
   }
 
-  return { enqueue, retry, restore, closeError };
+  function dismiss() {
+    failedQueue.shift();
+    closeError();
+    if (failedQueue.length) setTimeout(renderCurrentFailure, 40);
+  }
+
+  function flushQueue() {
+    if (failedQueue.length && !document.querySelector("dialog[open]")) {
+      setTimeout(renderCurrentFailure, 40);
+    }
+  }
+
+  return { enqueue, retry, restore, dismiss, flushQueue, closeError: dismiss };
 })();
 
 const FeedbackModal = (() => {
@@ -12184,6 +12461,7 @@ const FeedbackModal = (() => {
   function defaultAccountName() {
     const u = state.user;
     if (!u) return guestSavedName;
+    if (u.displayName && String(u.displayName).trim()) return String(u.displayName).trim();
     const metaName = u.user_metadata?.full_name || u.user_metadata?.name || "";
     if (String(metaName).trim()) return String(metaName).trim();
     if (u.email) return u.email.split("@")[0];
@@ -12254,64 +12532,70 @@ const FeedbackModal = (() => {
   async function submit(ev) {
     if (ev) ev.preventDefault();
     if (busy) return;
+    busy = true;
+    try {
+      const nameInp = document.getElementById("fb-name");
+      const msgEl = document.getElementById("fb-message");
 
-    const nameInp = document.getElementById("fb-name");
-    const msgEl = document.getElementById("fb-message");
+      const nameVal = (nameInp?.value || "").trim();
+      const msgVal = (msgEl?.value || "").trim();
+      const issuesList = [...selected];
 
-    const nameVal = (nameInp?.value || "").trim();
-    const msgVal = (msgEl?.value || "").trim();
-    const issuesList = [...selected];
+      if (!issuesList.length && !msgVal) {
+        showStatus("Select at least one issue pill or enter your feedback message.", "is-warn");
+        return;
+      }
 
-    if (!issuesList.length && !msgVal) {
-      showStatus("Select at least one issue pill or enter your feedback message.", "is-warn");
-      return;
+      if (!state.user && nameVal) guestSavedName = nameVal;
+
+      const payload = {
+        name: nameVal,
+        email: state.user?.email || "",
+        isGuest: !state.user,
+        issues: issuesList,
+        message: msgVal,
+        pageContext: contextLabel(),
+        theme: state.theme || "light",
+        tabErrors: typeof issues !== "undefined" && Array.isArray(issues) ? issues.length : 0,
+      };
+      const authToken = state.user ? await getSupabaseAccessToken() : "";
+
+      // Instant Thank-You UX: clear fields right away while delivering asynchronously
+      selected.clear();
+      syncChips();
+      if (msgEl) msgEl.value = "";
+      updateCount();
+      showStatus("✓ Thank you! Your feedback has been received — syncing in background.", "is-ok");
+      clearTimeout(autoCloseTimer);
+      autoCloseTimer = setTimeout(() => { if (!document.getElementById("bg-error-modal")?.open) close(); }, 850);
+
+      BgSubmit.enqueue({
+        kindLabel: "Feedback",
+        endpoint: "/api/feedback",
+        authToken,
+        payload,
+        previewText: [issuesList.length ? `Topics: ${issuesList.join(", ")}` : "", msgVal].filter(Boolean).join("\n"),
+        onFailHideSource: () => close(),
+        onRestore: () => {
+          clearTimeout(autoCloseTimer);
+          selected = new Set(issuesList);
+          open();
+          if (nameInp) nameInp.value = nameVal;
+          if (msgEl) msgEl.value = msgVal;
+          updateCount();
+          showStatus("Draft restored — edit and retry whenever ready.", "is-warn");
+        },
+        onDelivered: (data) => {
+          const m = modal();
+          if (m && m.open) {
+            const mailNote = data.emailSent ? " Confirmation email sent." : "";
+            showStatus(`✓ Thank you! Delivered.${mailNote}`, "is-ok");
+          }
+        },
+      });
+    } finally {
+      busy = false;
     }
-
-    if (!state.user && nameVal) guestSavedName = nameVal;
-
-    const payload = {
-      name: nameVal,
-      email: state.user?.email || "",
-      isGuest: !state.user,
-      issues: issuesList,
-      message: msgVal,
-      pageContext: contextLabel(),
-      theme: state.theme || "light",
-      tabErrors: Array.isArray(issues) ? issues.length : 0,
-    };
-
-    // Instant Thank-You UX: clear fields right away while delivering asynchronously
-    selected.clear();
-    syncChips();
-    if (msgEl) msgEl.value = "";
-    updateCount();
-    showStatus("✓ Thank you! Your feedback has been received — syncing in background.", "is-ok");
-    clearTimeout(autoCloseTimer);
-    autoCloseTimer = setTimeout(() => { if (!document.getElementById("bg-error-modal")?.open) close(); }, 850);
-
-    BgSubmit.enqueue({
-      kindLabel: "Feedback",
-      endpoint: "/api/feedback",
-      payload,
-      previewText: [issuesList.length ? `Topics: ${issuesList.join(", ")}` : "", msgVal].filter(Boolean).join("\n"),
-      onFailHideSource: () => close(),
-      onRestore: () => {
-        clearTimeout(autoCloseTimer);
-        selected = new Set(issuesList);
-        open();
-        if (nameInp) nameInp.value = nameVal;
-        if (msgEl) msgEl.value = msgVal;
-        updateCount();
-        showStatus("Draft restored — edit and retry whenever ready.", "is-warn");
-      },
-      onDelivered: (data) => {
-        const m = modal();
-        if (m && m.open) {
-          const mailNote = data.emailSent ? " Confirmation email sent." : "";
-          showStatus(`✓ Thank you! Delivered.${mailNote}`, "is-ok");
-        }
-      },
-    });
   }
 
   document.getElementById("fb-issues-grid")?.addEventListener("click", ev => {
@@ -12345,14 +12629,44 @@ const AlertsModal = (() => {
 
   function ensureAlertsState() {
     state.alerts = { ...DEFAULT_ALERTS, ...(state.alerts || {}) };
-    if (!state.alerts.telegramToken) {
-      state.alerts.telegramToken = randomToken();
-      saveJson(KEY_ALERTS, state.alerts);
-    }
-    if (!state.alerts.email && state.user?.email) {
-      state.alerts.email = state.user.email;
+    if (state.user) {
+      if (!state.alerts.telegramToken) {
+        state.alerts.telegramToken = randomToken();
+      }
+      if (!state.alerts.email && state.user.email) {
+        state.alerts.email = state.user.email;
+      }
     }
     return state.alerts;
+  }
+
+  function applyAuthGateState() {
+    const signedIn = Boolean(state.user);
+    const gate = document.getElementById("al-auth-gate");
+    if (gate) gate.hidden = signedIn;
+    for (const id of [
+      "al-email-enabled",
+      "al-email-input",
+      "al-test-email-btn",
+      "al-tg-verify-btn",
+      "al-tg-test-btn",
+      "al-tg-unlink-btn",
+      "al-rule-gh6",
+      "al-rule-gh1",
+      "al-rule-lc6",
+      "al-rule-lc1",
+      "al-rule-todo",
+      "al-todo-hour",
+      "al-save-btn",
+    ]) {
+      const el = document.getElementById(id);
+      if (el) el.disabled = !signedIn;
+    }
+    const tgLink = document.getElementById("al-tg-link");
+    if (tgLink && !signedIn) {
+      tgLink.setAttribute("aria-disabled", "true");
+      tgLink.style.opacity = "0.55";
+    }
   }
 
   function countPendingTodos() {
@@ -12386,7 +12700,7 @@ const AlertsModal = (() => {
     if (unlinkBtn) unlinkBtn.style.display = linked ? "inline-flex" : "none";
     if (verifyBtn) verifyBtn.textContent = linked ? "Re-verify Link ✓" : "Verify Link ✓";
 
-    const deepUrl = botInfo.deepLinkBase ? `${botInfo.deepLinkBase}?start=${encodeURIComponent(al.telegramToken)}` : "";
+    const deepUrl = state.user && botInfo.deepLinkBase ? `${botInfo.deepLinkBase}?start=${encodeURIComponent(al.telegramToken)}` : "";
     if (linkEl) {
       if (deepUrl) {
         linkEl.href = deepUrl;
@@ -12399,12 +12713,16 @@ const AlertsModal = (() => {
       }
     }
     if (hint) {
-      hint.textContent = deepUrl
-        ? `Token: /start ${al.telegramToken} · Bot: @${botInfo.botUsername}`
-        : "Telegram bot token pending server config — QR ready once configured.";
+      hint.textContent = !state.user
+        ? "Sign in to generate your private Telegram pairing QR & link."
+        : deepUrl
+          ? `Bot: @${botInfo.botUsername} · Press Start inside Telegram, then click Verify.`
+          : "Telegram pairing unavailable right now — check back shortly.";
     }
     if (qrBox) {
-      if (deepUrl && typeof qrcode === "function") {
+      if (!state.user) {
+        qrBox.innerHTML = `<span class="mono" style="font-size:10px;text-align:center;color:#0f172a;line-height:1.35;">Sign In<br/>To Pair</span>`;
+      } else if (deepUrl && typeof qrcode === "function") {
         try {
           const qr = qrcode(0, "M");
           qr.addData(deepUrl);
@@ -12414,7 +12732,7 @@ const AlertsModal = (() => {
           qrBox.innerHTML = `<span class="mono" style="font-size:10px;text-align:center;color:#0f172a;">Scan / Tap<br/>Open Link</span>`;
         }
       } else {
-        qrBox.innerHTML = `<span class="mono" style="font-size:10px;text-align:center;color:#0f172a;line-height:1.35;">${deepUrl ? "Tap Open<br/>Telegram ↗" : "QR Ready<br/>With Bot"}</span>`;
+        qrBox.innerHTML = `<span class="mono" style="font-size:10px;text-align:center;color:#0f172a;line-height:1.35;">${deepUrl ? "Tap Open<br/>Telegram ↗" : "QR Ready<br/>Soon"}</span>`;
       }
     }
   }
@@ -12424,7 +12742,7 @@ const AlertsModal = (() => {
     const ghVal = (state.coding?.github || state.user?.githubHandle || "").trim();
     const lcVal = (state.coding?.leetcode || "").trim();
     document.getElementById("al-email-enabled").checked = !!al.emailEnabled;
-    document.getElementById("al-email-input").value = al.email || "";
+    document.getElementById("al-email-input").value = state.user ? (al.email || "") : "";
     document.getElementById("al-gh-handle").value = ghVal;
     document.getElementById("al-lc-handle").value = lcVal;
     document.getElementById("al-rule-gh6").checked = al.alertGh6h !== false;
@@ -12436,6 +12754,7 @@ const AlertsModal = (() => {
     const todoPill = document.getElementById("al-todo-pill");
     if (todoPill) todoPill.textContent = `My To-Do: ${countPendingTodos()} pending`;
     renderQrAndTelegramState();
+    applyAuthGateState();
   }
 
   async function fetchBotInfo() {
@@ -12449,8 +12768,9 @@ const AlertsModal = (() => {
           resetPill.textContent = `UTC Reset in ${data.countdown.label} (${data.countdown.istResetTime})`;
         }
         const emailNote = document.getElementById("al-email-note");
-        if (emailNote) emailNote.textContent = data.emailReady ? "Gmail SMTP Ready ✓" : "Email mailer not configured";
+        if (emailNote) emailNote.textContent = !state.user ? "Sign in to enable email delivery" : (data.emailReady ? "Email delivery ready ✓" : "Email alerts unavailable right now");
         renderQrAndTelegramState();
+        applyAuthGateState();
       }
     } catch {}
   }
@@ -12502,26 +12822,35 @@ const AlertsModal = (() => {
   }
 
   async function verifyTelegram() {
+    if (!state.user) { beginAuthForFeature("alerts"); return; }
     const al = ensureAlertsState();
     const btn = document.getElementById("al-tg-verify-btn");
     if (btn) { btn.disabled = true; btn.textContent = "Checking…"; }
     showStatus("");
     try {
+      const token = await getSupabaseAccessToken();
+      if (!token) throw new Error("Session expired — please sign in again.");
       const resp = await fetch("/api/alerts", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "x-shiv-client": getShivClientId() },
+        headers: {
+          "Content-Type": "application/json",
+          "x-shiv-client": getShivClientId(),
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({ action: "verify_telegram", token: al.telegramToken }),
       });
       const data = await resp.json().catch(() => ({}));
+      if (resp.status === 401) throw new Error(data.error || "Sign in required to link Telegram.");
       if (!resp.ok) throw new Error(data.error || "Could not verify Telegram link.");
       if (data.linked && data.chatId) {
         state.alerts.telegramChatId = data.chatId;
         state.alerts.telegramUsername = data.telegramUsername || "";
         state.alerts.telegramEnabled = true;
-        saveJson(KEY_ALERTS, state.alerts);
         renderQrAndTelegramState();
         updateDockState();
-        if (state.user) { recordProgressEdit(); scheduleCloudSync(); await syncServerSub(); }
+        recordProgressEdit();
+        scheduleCloudSync();
+        await syncServerSub();
         showStatus(`✓ Connected Telegram (${data.telegramUsername || "chat verified"}). Welcome message sent!`, "is-ok");
       } else {
         showStatus(data.message || "Open the Telegram link/QR and tap Start first, then click Verify Link again.", "is-warn");
@@ -12529,11 +12858,12 @@ const AlertsModal = (() => {
     } catch (err) {
       showStatus(err?.message || "Verification failed.", "is-error");
     } finally {
-      if (btn) { btn.disabled = false; btn.textContent = state.alerts?.telegramChatId ? "Re-verify Link ✓" : "Verify Link ✓"; }
+      if (btn) { btn.disabled = !state.user; btn.textContent = state.alerts?.telegramChatId ? "Re-verify Link ✓" : "Verify Link ✓"; }
     }
   }
 
   function unlinkTelegram() {
+    if (!state.user) { beginAuthForFeature("alerts"); return; }
     state.alerts = {
       ...ensureAlertsState(),
       telegramChatId: "",
@@ -12541,22 +12871,30 @@ const AlertsModal = (() => {
       telegramEnabled: false,
       telegramToken: randomToken(),
     };
-    saveJson(KEY_ALERTS, state.alerts);
     renderQrAndTelegramState();
     updateDockState();
-    if (state.user) { recordProgressEdit(); scheduleCloudSync(); syncServerSub(); }
+    recordProgressEdit();
+    scheduleCloudSync();
+    syncServerSub();
     showStatus("Telegram alerts unlinked. Scan the new QR code anytime to reconnect.", "");
   }
 
   async function testEmail() {
-    const email = (document.getElementById("al-email-input")?.value || "").trim();
+    if (!state.user) { beginAuthForFeature("alerts"); return; }
+    const email = (document.getElementById("al-email-input")?.value || state.user.email || "").trim();
     const btn = document.getElementById("al-test-email-btn");
-    if (!email) { showStatus("Enter an email address first to send a test email.", "is-warn"); return; }
+    if (!email) { showStatus("Enter your account email first to send a test alert.", "is-warn"); return; }
     if (btn) { btn.disabled = true; btn.textContent = "Sending…"; }
     try {
+      const token = await getSupabaseAccessToken();
+      if (!token) throw new Error("Session expired — please sign in again.");
       const resp = await fetch("/api/alerts", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "x-shiv-client": getShivClientId() },
+        headers: {
+          "Content-Type": "application/json",
+          "x-shiv-client": getShivClientId(),
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({
           action: "test_email",
           email,
@@ -12568,33 +12906,42 @@ const AlertsModal = (() => {
         }),
       });
       const data = await resp.json().catch(() => ({}));
+      if (resp.status === 401) throw new Error(data.error || "Sign in required.");
       if (!resp.ok || !data.ok) throw new Error(data.error || "Could not send test email.");
-      showStatus(`✓ Test alert sent to ${email}.`, "is-ok");
+      showStatus(`✓ Test alert sent to ${data.sentTo || email}.`, "is-ok");
     } catch (err) {
       showStatus(err?.message || "Test email failed.", "is-error");
     } finally {
-      if (btn) { btn.disabled = false; btn.textContent = "Send Test Email"; }
+      if (btn) { btn.disabled = !state.user; btn.textContent = "Send Test Email"; }
     }
   }
 
   async function testTelegram() {
+    if (!state.user) { beginAuthForFeature("alerts"); return; }
     const chatId = state.alerts?.telegramChatId || "";
     const btn = document.getElementById("al-tg-test-btn");
     if (!chatId) { showStatus("Link Telegram first before testing.", "is-warn"); return; }
     if (btn) { btn.disabled = true; btn.textContent = "Sending…"; }
     try {
+      const token = await getSupabaseAccessToken();
+      if (!token) throw new Error("Session expired — please sign in again.");
       const resp = await fetch("/api/alerts", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "x-shiv-client": getShivClientId() },
+        headers: {
+          "Content-Type": "application/json",
+          "x-shiv-client": getShivClientId(),
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({ action: "test_telegram", chatId }),
       });
       const data = await resp.json().catch(() => ({}));
+      if (resp.status === 401) throw new Error(data.error || "Sign in required.");
       if (!resp.ok || !data.ok) throw new Error(data.error || "Could not send Telegram test.");
       showStatus("✓ Test reminder sent to your Telegram.", "is-ok");
     } catch (err) {
       showStatus(err?.message || "Telegram test failed.", "is-error");
     } finally {
-      if (btn) { btn.disabled = false; btn.textContent = "Test Telegram"; }
+      if (btn) { btn.disabled = !state.user; btn.textContent = "Test Telegram"; }
     }
   }
 
@@ -12627,6 +12974,10 @@ const AlertsModal = (() => {
 
   async function save(ev) {
     if (ev) ev.preventDefault();
+    if (!state.user) {
+      beginAuthForFeature("alerts");
+      return;
+    }
     if (busy) return;
     busy = true;
     const btn = document.getElementById("al-save-btn");
@@ -12634,7 +12985,7 @@ const AlertsModal = (() => {
     try {
       const al = ensureAlertsState();
       al.emailEnabled = !!document.getElementById("al-email-enabled")?.checked;
-      al.email = (document.getElementById("al-email-input")?.value || "").trim();
+      al.email = (document.getElementById("al-email-input")?.value || state.user.email || "").trim();
       al.alertGh6h = !!document.getElementById("al-rule-gh6")?.checked;
       al.alertGh1h = !!document.getElementById("al-rule-gh1")?.checked;
       al.alertLc6h = !!document.getElementById("al-rule-lc6")?.checked;
@@ -12646,26 +12997,20 @@ const AlertsModal = (() => {
       const gh = (document.getElementById("al-gh-handle")?.value || "").trim();
       const lc = (document.getElementById("al-lc-handle")?.value || "").trim();
       state.coding = { ...(state.coding || {}), github: gh, leetcode: lc };
-      saveJson(KEY_CODING, state.coding);
-      saveJson(KEY_ALERTS, al);
       updateDockState();
 
-      if (state.user) {
-        recordProgressEdit();
-        scheduleCloudSync();
-        const srv = await syncServerSub();
-        if (srv.cloudSynced) {
-          showStatus("✓ Alert preferences & handles saved and synced to cloud scheduler.", "is-ok");
-        } else {
-          showStatus("✓ Saved locally & synced to your workspace. (Background cron table sync pending Supabase schema.)", "is-ok");
-        }
+      recordProgressEdit();
+      scheduleCloudSync();
+      const srv = await syncServerSub();
+      if (srv.cloudSynced) {
+        showStatus("✓ Alert preferences & handles saved cleanly.", "is-ok");
       } else {
-        showStatus("✓ Saved on this device. Sign in anytime to enable background scheduled cron alerts.", "is-ok");
+        showStatus("✓ Saved to your profile. Cloud scheduler sync will retry shortly.", "is-ok");
       }
       checkStreaksNow();
     } finally {
       busy = false;
-      if (btn) { btn.disabled = false; btn.textContent = "Save Alert Rules ✓"; }
+      if (btn) { btn.disabled = !state.user; btn.textContent = "Save Alert Rules ✓"; }
     }
   }
 
@@ -12724,54 +13069,61 @@ const RequestContentModal = (() => {
   async function submit(ev) {
     if (ev) ev.preventDefault();
     if (busy) return;
-    const payload = {
-      name: (document.getElementById("req-name")?.value || "").trim(),
-      college: (document.getElementById("req-college")?.value || "").trim(),
-      course: (document.getElementById("req-course")?.value || "").trim(),
-      semester: (document.getElementById("req-semester")?.value || "").trim(),
-      subjects: (document.getElementById("req-subjects")?.value || "").trim(),
-      pyqYears: (document.getElementById("req-pyqs")?.value || "").trim(),
-      contact: (document.getElementById("req-contact")?.value || "").trim(),
-      email: state.user?.email || "",
-      isGuest: !state.user,
-    };
-    if (payload.college.length < 2 || !payload.semester || payload.subjects.length < 3) {
-      showStatus("Please fill College, Semester, and Subjects needed.", "is-warn");
-      return;
+    busy = true;
+    try {
+      const payload = {
+        name: (document.getElementById("req-name")?.value || "").trim(),
+        college: (document.getElementById("req-college")?.value || "").trim(),
+        course: (document.getElementById("req-course")?.value || "").trim(),
+        semester: (document.getElementById("req-semester")?.value || "").trim(),
+        subjects: (document.getElementById("req-subjects")?.value || "").trim(),
+        pyqYears: (document.getElementById("req-pyqs")?.value || "").trim(),
+        contact: (document.getElementById("req-contact")?.value || "").trim(),
+        email: state.user?.email || "",
+        isGuest: !state.user,
+      };
+      if (payload.college.length < 2 || !payload.semester || payload.subjects.length < 3) {
+        showStatus("Please fill College, Semester, and Subjects needed.", "is-warn");
+        return;
+      }
+      const authToken = state.user ? await getSupabaseAccessToken() : "";
+
+      // Instant Thank-You UX while dispatching asynchronously in background
+      document.getElementById("req-subjects").value = "";
+      document.getElementById("req-pyqs").value = "";
+      showStatus("✓ Thank you! Your syllabus request is queued — delivering in background.", "is-ok");
+      clearTimeout(autoCloseTimer);
+      autoCloseTimer = setTimeout(() => { if (!document.getElementById("bg-error-modal")?.open) close(); }, 850);
+
+      BgSubmit.enqueue({
+        kindLabel: "Syllabus Request",
+        endpoint: "/api/request-content",
+        authToken,
+        payload,
+        previewText: `${payload.college} · ${payload.semester}\nSubjects: ${payload.subjects}`,
+        onFailHideSource: () => close(),
+        onRestore: () => {
+          clearTimeout(autoCloseTimer);
+          open();
+          document.getElementById("req-name").value = payload.name;
+          document.getElementById("req-college").value = payload.college;
+          document.getElementById("req-course").value = payload.course;
+          document.getElementById("req-semester").value = payload.semester;
+          document.getElementById("req-subjects").value = payload.subjects;
+          document.getElementById("req-pyqs").value = payload.pyqYears;
+          document.getElementById("req-contact").value = payload.contact;
+          showStatus("Draft restored — edit and retry whenever ready.", "is-warn");
+        },
+        onDelivered: (data) => {
+          const m = modal();
+          if (m && m.open) {
+            showStatus(`✓ Request queued (Reference: ${data.referenceCode || "SAVED"}). Thank you!`, "is-ok");
+          }
+        },
+      });
+    } finally {
+      busy = false;
     }
-
-    // Instant Thank-You UX while dispatching asynchronously in background
-    document.getElementById("req-subjects").value = "";
-    document.getElementById("req-pyqs").value = "";
-    showStatus("✓ Thank you! Your syllabus request is queued — delivering in background.", "is-ok");
-    clearTimeout(autoCloseTimer);
-    autoCloseTimer = setTimeout(() => { if (!document.getElementById("bg-error-modal")?.open) close(); }, 850);
-
-    BgSubmit.enqueue({
-      kindLabel: "Syllabus Request",
-      endpoint: "/api/request-content",
-      payload,
-      previewText: `${payload.college} · ${payload.semester}\nSubjects: ${payload.subjects}`,
-      onFailHideSource: () => close(),
-      onRestore: () => {
-        clearTimeout(autoCloseTimer);
-        open();
-        document.getElementById("req-name").value = payload.name;
-        document.getElementById("req-college").value = payload.college;
-        document.getElementById("req-course").value = payload.course;
-        document.getElementById("req-semester").value = payload.semester;
-        document.getElementById("req-subjects").value = payload.subjects;
-        document.getElementById("req-pyqs").value = payload.pyqYears;
-        document.getElementById("req-contact").value = payload.contact;
-        showStatus("Draft restored — edit and retry whenever ready.", "is-warn");
-      },
-      onDelivered: (data) => {
-        const m = modal();
-        if (m && m.open) {
-          showStatus(`✓ Request queued (Reference: ${data.referenceCode || "SAVED"}). Thank you!`, "is-ok");
-        }
-      },
-    });
   }
 
   return { open, close, submit };
@@ -12812,17 +13164,17 @@ const ShivGuider = (() => {
       {
         id: "subjects",
         title: "Subject Cards & PYQ Workspace",
-        desc: "Open any subject card to track topics unit-by-unit (Done / Important), browse past exam questions (2022–2025) by marks or status, and preview/download official PDFs.",
+        desc: "Open any subject card to track topics unit-by-unit (Done / Priority), browse past exam questions (2017–2026) by marks or status, and preview or download official PDFs.",
         where: "Subject Grid Card · Open Subject →",
-        whatHappens: "Switches to the subject workspace with Syllabus checkboxes, Unit tabs, Bonus notes, Search, and PDF previews.",
+        whatHappens: "Switches to the subject workspace with Syllabus checkboxes, Unit tabs, Extra Topics, Search, and instant PDF downloads.",
         beforeEnter: () => toggleMobileDrawer(false),
         getTarget: () => document.querySelector("#hub-view .subj-card") || document.getElementById("hub-view") || document.querySelector(".container"),
       },
       {
         id: "ai",
         title: "Shiv AI Tutor (Split-Screen + Voice)",
-        desc: "Meet Shiv AI — your context-aware engineering & exam tutor powered by Gemini + Groq failover with real-time on-device voice dictation and liquid-glass split view.",
-        where: "🔱 Shiv AI button (top-right) · also in sidebar & inside every PYQ card",
+        desc: "Meet Shiv AI — your context-aware engineering & exam tutor with vision analysis of PYQ papers, Hinglish mode, and voice dictation (Sign in to unlock).",
+        where: "Shiv AI button (top-right) · also in sidebar & inside every PYQ card",
         whatHappens: "Slides open the AI drawer beside your work; tapping 'Ask Shiv AI' inside any question card preloads that question for instant step-by-step answers.",
         beforeEnter: () => toggleMobileDrawer(false),
         getTarget: () => document.getElementById("shiv-ai-fab") || document.getElementById("dock-ai"),
@@ -12830,7 +13182,7 @@ const ShivGuider = (() => {
       {
         id: "study-tools",
         title: "My To-Do, Focus Timer & Voice Notes",
-        desc: "Plan daily study targets in My To-Do, run distraction-free Focus Timer sessions (which neatly collapse the dock into a live corner timer), and dictate revision notes.",
+        desc: "Plan daily study targets in My To-Do, run distraction-free Focus Timer sessions (which neatly collapse the rail into a live corner timer), and dictate revision notes.",
         where: desk ? "Dock Icons: My Notes · My To-Do · Focus Timer" : "Inside Slide-Out Drawer → Study Workspace",
         whatHappens: "Opens lightweight overlays without losing your reading position, and syncs notes & To-Dos automatically when signed in.",
         beforeEnter: () => {
@@ -12840,10 +13192,10 @@ const ShivGuider = (() => {
       },
       {
         id: "coding",
-        title: "2D Coding Lab (GitHub + LeetCode)",
-        desc: "Connect your GitHub handle & LeetCode username to visualize daily activity cadence, 2D heatmaps, difficulty breakdown, and daily LeetCode challenges.",
+        title: "Coding Lab (GitHub + LeetCode)",
+        desc: "Connect your GitHub handle & LeetCode username to visualize daily activity cadence, activity heatmaps, difficulty breakdown, and daily LeetCode challenges.",
         where: desk ? "Dock Icon: </> Coding Lab" : "Inside Slide-Out Drawer → Coding Lab",
-        whatHappens: "Opens the pure-2D coding dashboard with live GitHub & LeetCode streak status.",
+        whatHappens: "Opens the clean Coding Lab dashboard with live GitHub & LeetCode streak status.",
         beforeEnter: () => {
           if (!desk) { openedDrawerByTour = true; toggleMobileDrawer(true); }
         },
@@ -12852,9 +13204,9 @@ const ShivGuider = (() => {
       {
         id: "alerts",
         title: "Deadline Alerts & Syllabus Requests",
-        desc: "Link Gmail alerts or scan the Telegram QR code for streak reset & To-Do reminders, or request your college & semester pack right beside it.",
+        desc: "Sign in to link email alerts or scan the Telegram QR code for streak reset & To-Do reminders, or request your college & semester pack anytime.",
         where: desk ? "Dock Icons: 🔔 Deadline Alerts & 📋 Request Syllabus" : "Inside Slide-Out Drawer → Alerts & Requests",
-        whatHappens: "Sets up Email/Telegram study alerts or queues your college branch & semester request.",
+        whatHappens: "Sets up Email/Telegram study alerts (signed-in) or queues your college branch & semester request.",
         beforeEnter: () => {
           if (!desk) { openedDrawerByTour = true; toggleMobileDrawer(true); }
         },
@@ -13003,8 +13355,35 @@ const ShivGuider = (() => {
     if (card) card.style.transition = "";
     if (beacon) beacon.style.transition = "";
     el.classList.add("open");
-    requestAnimationFrame(() => positionCurrentStep());
+    requestAnimationFrame(() => {
+      positionCurrentStep();
+      document.getElementById("tour-next-btn")?.focus({ preventScroll: true });
+    });
   }
+
+  function handleTourKeydown(ev) {
+    if (!active) return;
+    if (ev.key === "Escape") {
+      ev.preventDefault();
+      skip();
+      return;
+    }
+    if (ev.key !== "Tab") return;
+    const card = document.getElementById("tour-card");
+    if (!card) return;
+    const focusables = [...card.querySelectorAll("button:not([disabled])")];
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (ev.shiftKey && document.activeElement === first) {
+      ev.preventDefault();
+      last.focus();
+    } else if (!ev.shiftKey && document.activeElement === last) {
+      ev.preventDefault();
+      first.focus();
+    }
+  }
+  document.addEventListener("keydown", handleTourKeydown);
 
   function next() {
     const steps = getSteps();

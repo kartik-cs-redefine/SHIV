@@ -43,12 +43,75 @@ function escHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
+function parseJsonBody(req) {
+  let body = req?.body;
+  if (typeof body === "string") {
+    try { body = JSON.parse(body); } catch { body = {}; }
+  }
+  return body && typeof body === "object" ? body : {};
+}
+
+async function resolveSupabaseUser(req, bodyObj = null) {
+  const url = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").trim().replace(/\/+$/, "");
+  const anonKey = (process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "").trim();
+  const bearerHeader = String(req?.headers?.authorization || "").replace(/^Bearer\s+/i, "").trim();
+  const accessToken = bearerHeader || cleanStr(bodyObj?.accessToken, 4096);
+  if (!url || !anonKey || !accessToken) return null;
+  try {
+    const resp = await fetch(`${url}/auth/v1/user`, {
+      headers: { apikey: anonKey, Authorization: `Bearer ${accessToken}` },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!resp.ok) return null;
+    const u = await resp.json().catch(() => null);
+    if (!u || !u.id) return null;
+    const meta = u.user_metadata || {};
+    const name = String(meta.full_name || meta.name || meta.user_name || (u.email ? u.email.split("@")[0] : "")).trim();
+    return {
+      id: String(u.id),
+      email: cleanStr(u.email || "", 140),
+      name: cleanStr(name, 80),
+      accessToken,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function truncateTelegramHtml(htmlText, maxLen = 4000) {
+  const str = String(htmlText || "");
+  if (str.length <= maxLen) return str;
+  const lines = str.split("\n");
+  const out = [];
+  let len = 0;
+  for (const line of lines) {
+    if (len + line.length + 1 > maxLen - 40) break;
+    out.push(line);
+    len += line.length + 1;
+  }
+  const openTags = [];
+  const joined = out.join("\n");
+  for (const m of joined.matchAll(/<\/?(b|i|code|pre)>/g)) {
+    const tag = m[1];
+    if (m[0].startsWith("</")) {
+      const idx = openTags.lastIndexOf(tag);
+      if (idx >= 0) openTags.splice(idx, 1);
+    } else {
+      openTags.push(tag);
+    }
+  }
+  const closing = openTags.reverse().map(t => `</${t}>`).join("");
+  return joined + (joined ? "\n" : "") + "…" + closing;
+}
+
 function cleanStr(val, maxLen) {
   return String(val || "").replace(/\r\n/g, "\n").trim().slice(0, maxLen);
 }
 
 function isValidEmail(email) {
-  return /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(String(email || "").trim());
+  const s = String(email || "").trim();
+  if (!s || s.length > 254 || /[;,()'"\\\s<>]/.test(s)) return false;
+  return /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/.test(s);
 }
 
 function stripCtl(str) {
@@ -114,12 +177,15 @@ async function sendGmailSmtp({
       else resolve(result);
     };
 
-    const socket = tls.connect({
-      host,
-      port,
-      ...(net.isIP(host) ? {} : { servername: host }),
-      rejectUnauthorized,
-    });
+    let socket = Number(port) === 587
+      ? net.connect({ host, port })
+      : tls.connect({
+          host,
+          port,
+          ...(net.isIP(host) ? {} : { servername: host }),
+          rejectUnauthorized,
+        });
+    let isTlsSocket = Number(port) !== 587;
 
     const timer = setTimeout(() => {
       const err = new Error("SMTP connection timed out.");
@@ -157,23 +223,29 @@ async function sendGmailSmtp({
       }
     };
 
-    socket.on("data", (chunk) => {
-      buf += chunk.toString("utf8");
-      onLineBatch();
-    });
+    const attachSocketListeners = (sock) => {
+      sock.on("data", (chunk) => {
+        if (sock !== socket) return;
+        buf += chunk.toString("utf8");
+        onLineBatch();
+      });
 
-    socket.on("error", (err) => {
-      err.smtpNote = "network_error";
-      finish(err);
-    });
-
-    socket.on("close", () => {
-      if (!settled) {
-        const err = new Error("SMTP socket closed unexpectedly.");
-        err.smtpNote = "socket_closed";
+      sock.on("error", (err) => {
+        if (sock !== socket) return;
+        err.smtpNote = "network_error";
         finish(err);
-      }
-    });
+      });
+
+      sock.on("close", () => {
+        if (sock !== socket) return;
+        if (!settled) {
+          const err = new Error("SMTP socket closed unexpectedly.");
+          err.smtpNote = "socket_closed";
+          finish(err);
+        }
+      });
+    };
+    attachSocketListeners(socket);
 
     const readReply = () =>
       new Promise((res, rej) => {
@@ -201,10 +273,29 @@ async function sendGmailSmtp({
       return reply;
     };
 
-    socket.once("secureConnect", async () => {
+    const runSmtpSession = async () => {
       try {
         await cmd(null, [220]);
         await cmd("EHLO shiv-portal.local", [250]);
+        if (!isTlsSocket) {
+          await cmd("STARTTLS", [220]);
+          await new Promise((resTls, rejTls) => {
+            const upgraded = tls.connect({
+              socket,
+              ...(net.isIP(host) ? {} : { servername: host }),
+              rejectUnauthorized,
+            });
+            upgraded.once("error", rejTls);
+            upgraded.once("secureConnect", () => {
+              upgraded.removeListener("error", rejTls);
+              socket = upgraded;
+              isTlsSocket = true;
+              attachSocketListeners(upgraded);
+              resTls();
+            });
+          });
+          await cmd("EHLO shiv-portal.local", [250]);
+        }
         await cmd("AUTH LOGIN", [334]);
         await cmd(Buffer.from(cleanUser, "utf8").toString("base64"), [334]);
         await cmd(Buffer.from(cleanPass, "utf8").toString("base64"), [235]);
@@ -214,8 +305,10 @@ async function sendGmailSmtp({
 
         const boundary = `shiv_${Date.now()}_${crypto.randomBytes(6).toString("hex")}`;
         const msgId = `<${crypto.randomBytes(10).toString("hex")}.${Date.now()}@gmail.com>`;
+        const encodedFrom = encodeMimeHeader(safeFromName);
+        const fromHeader = encodedFrom.startsWith("=?") ? `${encodedFrom} <${cleanUser}>` : `"${safeFromName}" <${cleanUser}>`;
         const mimeBody = [
-          `From: "${safeFromName}" <${cleanUser}>`,
+          `From: ${fromHeader}`,
           `To: <${cleanTo}>`,
           `Reply-To: <${cleanUser}>`,
           `Subject: ${encodeMimeHeader(cleanSubj)}`,
@@ -252,7 +345,9 @@ async function sendGmailSmtp({
       } catch (err) {
         finish(err);
       }
-    });
+    };
+
+    socket.once(isTlsSocket ? "secureConnect" : "connect", runSmtpSession);
   });
 }
 
@@ -389,8 +484,7 @@ function buildFeedbackReplyEmail({ name, email, issues, message, pageContext, th
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr>
                   <td align="left" valign="top" style="font-size:12px;line-height:1.5;color:${p.muted};">
-                    <strong style="color:${p.ink};font-weight:600;">SHIV Study Portal</strong> · Built by
-                    <a href="https://github.com/kartik-cs-redefine" style="color:${p.accentText};text-decoration:none;font-weight:600;">Kartik Kumar (@kartik-cs-redefine)</a>
+                    <strong style="color:${p.ink};font-weight:600;">SHIV · Academic Excellence</strong> · Study &amp; Exam Workspace
                   </td>
                 </tr>
                 <tr>
@@ -422,9 +516,9 @@ function buildFeedbackReplyEmail({ name, email, issues, message, pageContext, th
     message || "(Selected feedback tag(s) submitted without extra text)",
     "",
     "---",
-    "SHIV · Academic Excellence Portal",
-    "Built by Kartik Kumar (https://github.com/kartik-cs-redefine)",
-    `Sent to ${email} because you submitted feedback while signed in.`,
+    "SHIV · Academic Excellence",
+    "Automated Support & Feedback Receipt",
+    `Sent to ${email} for your signed-in account submission.`,
   ].join("\n");
 
   return { html, text };
@@ -444,12 +538,13 @@ function getSmtpConfig() {
 async function sendTelegramMessage(botToken, chatId, htmlText, opts = {}) {
   if (!botToken || !chatId) return { ok: false, error: "telegram_unconfigured" };
   try {
+    const safeText = truncateTelegramHtml(htmlText, 4000);
     const resp = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         chat_id: String(chatId),
-        text: String(htmlText || ""),
+        text: safeText,
         parse_mode: "HTML",
         disable_web_page_preview: opts.disablePreview !== false,
       }),
@@ -560,10 +655,11 @@ async function handler(req, res) {
     });
   }
 
-  const body = req.body && typeof req.body === "object" ? req.body : {};
-  const email = cleanStr(body.email, 120);
-  const isGuest = Boolean(body.isGuest) || !email;
-  const name = cleanStr(body.name, 80) || (isGuest ? "Guest Student" : "Signed-in User");
+  const body = parseJsonBody(req);
+  const verifiedUser = await resolveSupabaseUser(req, body);
+  const email = verifiedUser ? cleanStr(verifiedUser.email, 120) : "";
+  const isGuest = !verifiedUser || !email;
+  const name = cleanStr(body.name, 80) || verifiedUser?.name || (isGuest ? "Guest Student" : "Signed-in Student");
   const message = cleanStr(body.message, 1500);
   const rawIssues = Array.isArray(body.issues) ? body.issues : [];
   const issues = rawIssues
@@ -604,38 +700,19 @@ async function handler(req, res) {
     `<b>Time:</b> ${escHtml(nowIst)}`
   );
 
-  let messageId = null;
-  try {
-    const tgResp = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text: lines.join("\n"),
-        parse_mode: "HTML",
-        disable_web_page_preview: true,
-      }),
+  const tg = await sendTelegramMessage(botToken, chatId, lines.join("\n"));
+  if (!tg.ok) {
+    return res.status(502).json({
+      error: "Could not deliver your feedback right now. Please try again in a moment.",
     });
-    const tgData = await tgResp.json().catch(() => ({}));
-    if (!tgResp.ok || !tgData.ok) {
-      return res.status(502).json({
-        error: "Could not deliver your feedback right now. Please try again in a moment.",
-      });
-    }
-    messageId = tgData.result?.message_id || null;
-  } catch {
-    return res.status(502).json({ error: "Could not submit feedback right now. Please retry." });
   }
+  const messageId = tg.messageId || null;
 
   let emailSent = false;
   let emailNote = "skipped";
-  const gmailUser = stripCtl(process.env.GMAIL_SMTP_USER || "").trim();
-  const gmailPass = String(process.env.GMAIL_SMTP_APP_PASSWORD || "").replace(/\s+/g, "").trim();
-  const gmailFromName = stripCtl(process.env.GMAIL_FROM_NAME || "SHIV · Academic Excellence").trim() || "SHIV · Academic Excellence";
-  const smtpHost = stripCtl(process.env.GMAIL_SMTP_HOST || "smtp.gmail.com").trim() || "smtp.gmail.com";
-  const smtpPort = Number(process.env.GMAIL_SMTP_PORT || 465) || 465;
+  const smtp = getSmtpConfig();
 
-  if (!isGuest && gmailUser && gmailPass && isValidEmail(gmailUser) && isValidEmail(email)) {
+  if (!isGuest && smtp.ready && isValidEmail(email)) {
     try {
       const { html, text } = buildFeedbackReplyEmail({
         name,
@@ -647,14 +724,9 @@ async function handler(req, res) {
         nowIst,
       });
       await sendGmailSmtp({
-        host: smtpHost,
-        port: smtpPort,
-        rejectUnauthorized: process.env.GMAIL_SMTP_ALLOW_SELF_SIGNED !== "1",
-        user: gmailUser,
-        appPassword: gmailPass,
-        fromName: gmailFromName,
+        ...smtp,
         to: email,
-        subject: "Thank you for your feedback — SHIV Study Portal",
+        subject: "Thank you for your feedback — SHIV · Academic Excellence",
         text,
         html,
       });
@@ -662,11 +734,11 @@ async function handler(req, res) {
       emailNote = "sent";
     } catch (err) {
       emailNote = err?.smtpNote || "smtp_error";
-      console.warn("[feedback] gmail auto-reply skipped:", emailNote, err?.message || "unknown");
+      console.warn("[feedback] gmail auto-reply skipped:", emailNote);
     }
   } else if (isGuest) {
     emailNote = "guest_user";
-  } else if (!gmailUser || !gmailPass) {
+  } else if (!smtp.ready) {
     emailNote = "email_not_configured";
   }
 
@@ -688,4 +760,7 @@ handler.escHtml = escHtml;
 handler.cleanStr = cleanStr;
 handler.isValidEmail = isValidEmail;
 handler.stripCtl = stripCtl;
+handler.parseJsonBody = parseJsonBody;
+handler.resolveSupabaseUser = resolveSupabaseUser;
+handler.truncateTelegramHtml = truncateTelegramHtml;
 module.exports = handler;

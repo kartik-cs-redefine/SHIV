@@ -1,6 +1,8 @@
 // SHIV Coding Profile — Official GitHub Public API + Public LeetCode Profile Resolver
 // Clean 5-minute TTL cache & graceful fallbacks so external timeouts never crash the UI.
 
+const { checkLimit } = require("./feedback");
+
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const cache = new Map();
 
@@ -42,7 +44,7 @@ function parseLeetCodeHandle(raw) {
 }
 
 function computeStreaks(daysAsc) {
-  if (!daysAsc.length) return { todayActive: false, currentStreak: 0, totalLastYear: 0 };
+  if (!daysAsc.length) return { todayActive: false, currentStreak: 0, activeDaysLastYear: 0 };
   const utcToday = new Date().toISOString().slice(0, 10);
   const yestDate = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
   const byDate = new Map(daysAsc.map((d) => [d.date, d.level]));
@@ -63,7 +65,12 @@ function computeStreaks(daysAsc) {
 async function fetchGitHubProfile(handle) {
   if (!handle) return { configured: false };
   try {
-    const headers = { "User-Agent": "SHIV-Study-Portal", Accept: "application/vnd.github+json" };
+    const ghToken = (process.env.GITHUB_TOKEN || "").trim();
+    const headers = {
+      "User-Agent": "SHIV-Study-Portal",
+      Accept: "application/vnd.github+json",
+      ...(ghToken ? { Authorization: `Bearer ${ghToken}` } : {}),
+    };
     const [uRes, rRes, cRes] = await Promise.allSettled([
       fetch(`https://api.github.com/users/${encodeURIComponent(handle)}`, {
         headers,
@@ -108,8 +115,13 @@ async function fetchGitHubProfile(handle) {
     if (cRes.status === "fulfilled" && cRes.value.ok) {
       const calHtml = await cRes.value.text().catch(() => "");
       const seen = new Map();
-      for (const m of calHtml.matchAll(/data-date="(\d{4}-\d{2}-\d{2})"[^>]*data-level="(\d+)"/g)) {
-        seen.set(m[1], Math.min(4, Math.max(0, Number(m[2]) || 0)));
+      for (const cellMatch of calHtml.matchAll(/<(?:td|rect)\b([^>]*)>/gi)) {
+        const attrs = cellMatch[1] || "";
+        const dateM = attrs.match(/\bdata-date="(\d{4}-\d{2}-\d{2})"/);
+        const levelM = attrs.match(/\bdata-level="(\d+)"/);
+        if (dateM && levelM) {
+          seen.set(dateM[1], Math.min(4, Math.max(0, Number(levelM[1]) || 0)));
+        }
       }
       days = [...seen.entries()]
         .map(([date, level]) => ({ date, level }))
@@ -198,10 +210,12 @@ async function fetchLeetCodeProfile(handle) {
       const utcToday = new Date().toISOString().slice(0, 10);
       const dayMap = new Map();
       for (const [secStr, cntRaw] of Object.entries(calObj)) {
+        const sec = Number(secStr);
         const cnt = Number(cntRaw) || 0;
-        const dStr = new Date(Number(secStr) * 1000).toISOString().slice(0, 10);
+        if (!Number.isFinite(sec) || sec <= 0 || cnt <= 0) continue;
+        const dStr = new Date(sec * 1000).toISOString().slice(0, 10);
         dayMap.set(dStr, (dayMap.get(dStr) || 0) + cnt);
-        if (dStr === utcToday && cnt > 0) todayActive = true;
+        if (dStr === utcToday) todayActive = true;
       }
       calendarDays = [...dayMap.entries()]
         .map(([date, count]) => ({ date, count, level: count >= 6 ? 4 : count >= 3 ? 3 : count >= 1 ? 2 : 0 }))
@@ -249,7 +263,12 @@ async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const reqUrl = new URL(req.url || "/", "http://localhost");
+  let reqUrl;
+  try {
+    reqUrl = new URL(req.url || "/", "http://localhost");
+  } catch {
+    return res.status(400).json({ error: "Invalid request URL." });
+  }
   const rawGh = reqUrl.searchParams.get("github") || "";
   const rawLc = reqUrl.searchParams.get("leetcode") || "";
   const gh = parseGitHubHandle(rawGh);
@@ -262,10 +281,22 @@ async function handler(req, res) {
     return res.status(400).json({ error: "Enter a valid LeetCode username or leetcode.com/u/... URL." });
   }
 
-  const cacheKey = `${gh.toLowerCase()}::${lc.toLowerCase()}`;
+  const utcToday = new Date().toISOString().slice(0, 10);
+  const forceRefresh = reqUrl.searchParams.get("refresh") === "1";
+  if (forceRefresh) {
+    const fwd = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
+    const ip = fwd || req.socket?.remoteAddress || "unknown";
+    const lim = checkLimit(ip, "", { prefix: "cp_ref", maxClient: 15, maxIp: 25 });
+    if (!lim.ok) {
+      res.setHeader("Retry-After", String(lim.retryAfterSec));
+      return res.status(429).json({ error: "Too many refresh requests. Please wait a minute and retry." });
+    }
+  }
+
+  const cacheKey = `${utcToday}::${gh.toLowerCase()}::${lc.toLowerCase()}`;
   const now = Date.now();
   const cached = cache.get(cacheKey);
-  if (cached && cached.exp > now && reqUrl.searchParams.get("refresh") !== "1") {
+  if (cached && cached.exp > now && !forceRefresh) {
     return res.status(200).json({ ...cached.data, cached: true });
   }
 
@@ -284,7 +315,11 @@ async function handler(req, res) {
     github,
     leetcode,
   };
-  cache.set(cacheKey, { exp: now + CACHE_TTL_MS, data: payload });
+  const ghTransient = github.configured && !github.found && !/not found/i.test(github.error || "");
+  const lcTransient = leetcode.configured && !leetcode.found && !/not found/i.test(leetcode.error || "");
+  if (!ghTransient && !lcTransient) {
+    cache.set(cacheKey, { exp: now + CACHE_TTL_MS, data: payload });
+  }
   return res.status(200).json({ ...payload, cached: false });
 }
 

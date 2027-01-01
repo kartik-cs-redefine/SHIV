@@ -30,13 +30,12 @@ module.exports = async function handler(req, res) {
   }
 
   const cronSecret = (process.env.CRON_SECRET || "").trim();
-  const reqUrl = new URL(req.url || "/", "http://localhost");
-  if (cronSecret) {
-    const authHeader = String(req.headers.authorization || "").trim();
-    const altSecret = String(req.headers["x-cron-secret"] || reqUrl.searchParams.get("secret") || "").trim();
-    if (authHeader !== `Bearer ${cronSecret}` && altSecret !== cronSecret) {
-      return res.status(401).json({ error: "Unauthorized cron trigger." });
-    }
+  if (!cronSecret) {
+    return res.status(500).json({ error: "CRON_SECRET is not configured on server." });
+  }
+  const authHeader = String(req.headers.authorization || "").trim();
+  if (authHeader !== `Bearer ${cronSecret}`) {
+    return res.status(401).json({ error: "Unauthorized cron trigger." });
   }
 
   const { url: sbUrl, anonKey: sbAnon, serviceKey: sbService } = getSupabaseEnv();
@@ -103,30 +102,36 @@ module.exports = async function handler(req, res) {
   let notificationsSent = 0;
   let updatedSubs = 0;
 
-  for (const sub of subs) {
+  async function processSub(sub) {
     const prevNotified = sub.last_notified && typeof sub.last_notified === "object" ? { ...sub.last_notified } : {};
-    const alerts = [];
+    const emailAlerts = [];
+    const tgAlerts = [];
 
     if (sub.github_handle && (sub.alert_gh_6h || sub.alert_gh_1h)) {
       if (!ghCache.has(sub.github_handle)) {
         ghCache.set(sub.github_handle, await fetchGitHubProfile(sub.github_handle));
       }
       const gh = ghCache.get(sub.github_handle);
-      if (gh?.found && !gh.todayActive) {
-        if (sub.alert_gh_1h && countdown.hoursFloat <= 1.25 && prevNotified.gh_1h !== countdown.utcToday) {
-          alerts.push({
+      const ghCalAvailable = Boolean(gh?.found && Array.isArray(gh.days84) && gh.days84.length > 0);
+      if (ghCalAvailable && !gh.todayActive) {
+        if (sub.alert_gh_1h && countdown.hoursFloat <= 1.25) {
+          const item = {
             key: "gh_1h",
             val: countdown.utcToday,
             label: `GitHub Final Warning (${countdown.label} left)`,
             detail: `No commit logged yet for @${gh.handle}. Resets at ${countdown.istResetTime}.`,
-          });
-        } else if (sub.alert_gh_6h && countdown.hoursFloat <= 6.25 && countdown.hoursFloat > 1.25 && prevNotified.gh_6h !== countdown.utcToday) {
-          alerts.push({
+          };
+          if (sub.email_enabled && prevNotified.gh_1h_mail !== countdown.utcToday && prevNotified.gh_1h !== countdown.utcToday) emailAlerts.push(item);
+          if (sub.telegram_enabled && prevNotified.gh_1h_tg !== countdown.utcToday && prevNotified.gh_1h !== countdown.utcToday) tgAlerts.push(item);
+        } else if (sub.alert_gh_6h && countdown.hoursFloat <= 6.25 && countdown.hoursFloat > 1.25) {
+          const item = {
             key: "gh_6h",
             val: countdown.utcToday,
             label: `GitHub Streak Check (${countdown.label} left)`,
             detail: `Keep your green box alive for @${gh.handle} (${gh.currentStreak || 0}d streak).`,
-          });
+          };
+          if (sub.email_enabled && prevNotified.gh_6h_mail !== countdown.utcToday && prevNotified.gh_6h !== countdown.utcToday) emailAlerts.push(item);
+          if (sub.telegram_enabled && prevNotified.gh_6h_tg !== countdown.utcToday && prevNotified.gh_6h !== countdown.utcToday) tgAlerts.push(item);
         }
       }
     }
@@ -137,91 +142,102 @@ module.exports = async function handler(req, res) {
       }
       const lc = lcCache.get(sub.leetcode_handle);
       if (lc?.found && !lc.todayActive) {
-        if (sub.alert_lc_1h && countdown.hoursFloat <= 1.25 && prevNotified.lc_1h !== countdown.utcToday) {
-          alerts.push({
+        if (sub.alert_lc_1h && countdown.hoursFloat <= 1.25) {
+          const item = {
             key: "lc_1h",
             val: countdown.utcToday,
             label: `LeetCode Final Warning (${countdown.label} left)`,
             detail: `Submit 1 accepted problem on @${lc.handle} before ${countdown.istResetTime}.`,
-          });
-        } else if (sub.alert_lc_6h && countdown.hoursFloat <= 6.25 && countdown.hoursFloat > 1.25 && prevNotified.lc_6h !== countdown.utcToday) {
-          alerts.push({
+          };
+          if (sub.email_enabled && prevNotified.lc_1h_mail !== countdown.utcToday && prevNotified.lc_1h !== countdown.utcToday) emailAlerts.push(item);
+          if (sub.telegram_enabled && prevNotified.lc_1h_tg !== countdown.utcToday && prevNotified.lc_1h !== countdown.utcToday) tgAlerts.push(item);
+        } else if (sub.alert_lc_6h && countdown.hoursFloat <= 6.25 && countdown.hoursFloat > 1.25) {
+          const item = {
             key: "lc_6h",
             val: countdown.utcToday,
             label: `LeetCode Daily Check (${countdown.label} left)`,
             detail: `Daily submission still open for @${lc.handle} (${lc.streak || 0}d streak).`,
-          });
+          };
+          if (sub.email_enabled && prevNotified.lc_6h_mail !== countdown.utcToday && prevNotified.lc_6h !== countdown.utcToday) emailAlerts.push(item);
+          if (sub.telegram_enabled && prevNotified.lc_6h_tg !== countdown.utcToday && prevNotified.lc_6h !== countdown.utcToday) tgAlerts.push(item);
         }
       }
     }
 
     const pendingCount = Math.max(0, Number(sub.pending_todos_count) || 0);
     const todoHour = Math.min(23, Math.max(6, Number(sub.todo_alert_hour_ist) || 20));
-    if (sub.alert_todo_daily && pendingCount > 0 && istHour >= todoHour && prevNotified.todo !== istToday) {
-      alerts.push({
+    if (sub.alert_todo_daily && pendingCount > 0 && istHour >= todoHour) {
+      const item = {
         key: "todo",
         val: istToday,
-        label: `My To-Do Daily Summary`,
+        label: "My To-Do Daily Summary",
         detail: `You still have ${pendingCount} pending study task${pendingCount === 1 ? "" : "s"} in SHIV.`,
-      });
+      };
+      if (sub.email_enabled && prevNotified.todo_mail !== istToday && prevNotified.todo !== istToday) emailAlerts.push(item);
+      if (sub.telegram_enabled && prevNotified.todo_tg !== istToday && prevNotified.todo !== istToday) tgAlerts.push(item);
     }
 
-    if (!alerts.length) continue;
+    if (!emailAlerts.length && !tgAlerts.length) return;
 
-    let deliveredAny = false;
-    if (sub.email_enabled && smtp.ready && isValidEmail(sub.email)) {
+    let changed = false;
+    if (emailAlerts.length && sub.email_enabled && smtp.ready && isValidEmail(sub.email)) {
       try {
         const { html, text } = buildNotificationEmail({
           title: "SHIV · Academic Excellence — Streak & Task Reminder",
           eyebrow: "Automated Study Reminder",
-          badge: `${alerts.length} Due`,
+          badge: `${emailAlerts.length} Due`,
           badgeTone: "warn",
           heading: "Quick heads-up before today's reset.",
           intro: `Here is your scheduled summary (${countdown.label} remaining until ${countdown.istResetTime}).`,
-          rows: alerts.map((a) => ({ label: a.label, value: a.detail })),
+          rows: emailAlerts.map((a) => ({ label: a.label, value: a.detail })),
           theme: "light",
         });
         await sendGmailSmtp({
           ...smtp,
           to: sub.email,
-          subject: `Action Needed (${alerts.length}) — SHIV · Academic Excellence`,
+          subject: `Action Needed (${emailAlerts.length}) — SHIV · Academic Excellence`,
           text,
           html,
         });
-        deliveredAny = true;
+        for (const a of emailAlerts) prevNotified[`${a.key}_mail`] = a.val;
+        changed = true;
         notificationsSent++;
       } catch (err) {
         console.warn("[cron] email notify failed:", err?.message || "err");
       }
     }
 
-    if (sub.telegram_enabled && botToken && sub.telegram_chat_id) {
+    if (tgAlerts.length && sub.telegram_enabled && botToken && sub.telegram_chat_id) {
       const tgText = [
         `<b>SHIV · Academic Excellence — Reminder</b>`,
         ``,
-        ...alerts.map((a) => `• <b>${escHtml(a.label)}:</b> ${escHtml(a.detail)}`),
+        ...tgAlerts.map((a) => `• <b>${escHtml(a.label)}:</b> ${escHtml(a.detail)}`),
         ``,
         `<i>Reset window: ${escHtml(countdown.istResetTime)} (${escHtml(countdown.label)} left)</i>`,
       ].join("\n");
       const tg = await sendTelegramMessage(botToken, sub.telegram_chat_id, tgText);
       if (tg.ok) {
-        deliveredAny = true;
+        for (const a of tgAlerts) prevNotified[`${a.key}_tg`] = a.val;
+        changed = true;
         notificationsSent++;
       }
     }
 
-    if (deliveredAny) {
-      for (const a of alerts) prevNotified[a.key] = a.val;
-      updatedSubs++;
+    if (changed) {
       try {
-        await fetch(`${sbUrl}/rest/v1/alert_subscriptions?user_id=eq.${encodeURIComponent(sub.user_id)}`, {
+        const pResp = await fetch(`${sbUrl}/rest/v1/alert_subscriptions?user_id=eq.${encodeURIComponent(sub.user_id)}`, {
           method: "PATCH",
           headers: buildSupabaseHeaders(sbService, "", { "Content-Type": "application/json" }),
           body: JSON.stringify({ last_notified: prevNotified, updated_at: new Date().toISOString() }),
           signal: AbortSignal.timeout(5000),
         });
+        if (pResp.ok) updatedSubs++;
       } catch {}
     }
+  }
+
+  for (let i = 0; i < subs.length; i += 4) {
+    await Promise.allSettled(subs.slice(i, i + 4).map(processSub));
   }
 
   return res.status(200).json({

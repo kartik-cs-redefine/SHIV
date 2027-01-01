@@ -15,7 +15,7 @@ const ProgressSync = (() => {
           // Keep the other editor's version in the subject notebook.
           const other = target[key];
           const copy = 'conflict:' + key + ':' + (other.updatedAt || 'original');
-          target[copy] = {...other, title: 'Recovered copy · ' + other.title};
+          target[copy] = {...other, title: 'Recovered copy · ' + (other.title || 'Study Note')};
         }
         if (after[key] === undefined) delete target[key];
         else target[key] = after[key];

@@ -1,7 +1,7 @@
 // SHIV Academic Excellence — Multi-College Syllabus & PYQ Request Intake
 // Dispatches validated student requests to TELEGRAM_REQUEST_BOT_TOKEN (fallback: TELEGRAM_BOT_TOKEN) without exposing Telegram to students.
 
-const { checkLimit, escHtml, cleanStr, isValidEmail, sendTelegramMessage } = require("./feedback");
+const { checkLimit, escHtml, cleanStr, sendTelegramMessage, parseJsonBody, resolveSupabaseUser } = require("./feedback");
 
 module.exports = async function handler(req, res) {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -31,16 +31,17 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  const body = req.body && typeof req.body === "object" ? req.body : {};
-  const isGuest = Boolean(body.isGuest);
-  const name = cleanStr(body.name, 80) || (isGuest ? "Guest Student" : "Signed-in Student");
+  const body = parseJsonBody(req);
+  const verifiedUser = await resolveSupabaseUser(req, body);
+  const isGuest = !verifiedUser;
+  const name = cleanStr(body.name, 80) || verifiedUser?.name || (isGuest ? "Guest Student" : "Signed-in Student");
   const college = cleanStr(body.college, 140);
   const course = cleanStr(body.course, 100);
   const semester = cleanStr(body.semester, 40);
   const subjects = cleanStr(body.subjects, 800);
   const pyqYears = cleanStr(body.pyqYears, 80);
   const contact = cleanStr(body.contact, 120);
-  const accountEmail = cleanStr(body.email, 120);
+  const accountEmail = verifiedUser?.email || "";
   const notes = cleanStr(body.notes, 600);
 
   if (college.length < 2) {
@@ -73,7 +74,7 @@ module.exports = async function handler(req, res) {
   if (notes) lines.push(`<b>Additional Context:</b> ${escHtml(notes)}`);
 
   const contactDisplay = [
-    accountEmail && isValidEmail(accountEmail) ? accountEmail : "",
+    accountEmail || "",
     contact && contact !== accountEmail ? contact : "",
   ].filter(Boolean).join(" · ");
   if (contactDisplay) {

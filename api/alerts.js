@@ -10,6 +10,8 @@ const {
   sendGmailSmtp,
   sendTelegramMessage,
   buildNotificationEmail,
+  parseJsonBody,
+  resolveSupabaseUser,
 } = require("./feedback");
 const {
   parseGitHubHandle,
@@ -19,8 +21,9 @@ const {
 } = require("./coding-profile");
 
 const botMetaCache = { token: "", data: null, exp: 0 };
-// In-memory link store complements Telegram getUpdates & webhook during local/single-instance runs
+// In-memory link store & polling cursor for single-instance / polling setups
 const verifiedLinks = new Map();
+let lastTgUpdateOffset = 0;
 
 function getAlertsBotToken() {
   return (process.env.TELEGRAM_ALERTS_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN || "").trim();
@@ -124,6 +127,38 @@ async function upsertAlertSubscription({ accessToken, row }) {
   }
 }
 
+async function getSubByUserId(userId) {
+  const { url, serviceKey } = getSupabaseEnv();
+  if (!url || !serviceKey || !userId) return null;
+  try {
+    const resp = await fetch(`${url}/rest/v1/alert_subscriptions?user_id=eq.${encodeURIComponent(userId)}&select=*&limit=1`, {
+      headers: buildSupabaseHeaders(serviceKey),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!resp.ok) return null;
+    const rows = await resp.json().catch(() => []);
+    return Array.isArray(rows) && rows[0] ? rows[0] : null;
+  } catch {
+    return null;
+  }
+}
+
+async function getSubByTelegramToken(token) {
+  const { url, serviceKey } = getSupabaseEnv();
+  if (!url || !serviceKey || !token) return null;
+  try {
+    const resp = await fetch(`${url}/rest/v1/alert_subscriptions?telegram_token=eq.${encodeURIComponent(token)}&select=*&limit=1`, {
+      headers: buildSupabaseHeaders(serviceKey),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!resp.ok) return null;
+    const rows = await resp.json().catch(() => []);
+    return Array.isArray(rows) && rows[0] ? rows[0] : null;
+  } catch {
+    return null;
+  }
+}
+
 async function updateSubByTelegramToken(token, chatId, telegramUsername) {
   const { url, serviceKey } = getSupabaseEnv();
   if (!url || !serviceKey || !token) return { ok: false };
@@ -170,7 +205,12 @@ async function handler(req, res) {
   const botToken = getAlertsBotToken();
   const smtp = getSmtpConfig();
   const sb = getSupabaseEnv();
-  const reqUrl = new URL(req.url || "/", "http://localhost");
+  let reqUrl;
+  try {
+    reqUrl = new URL(req.url || "/", "http://localhost");
+  } catch {
+    return res.status(400).json({ error: "Invalid request URL." });
+  }
 
   if (req.method === "GET") {
     const action = cleanStr(reqUrl.searchParams.get("action") || "bot_info", 32);
@@ -195,14 +235,14 @@ async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const body = parseJsonBody(req);
   const action = cleanStr(body.action || reqUrl.searchParams.get("action") || "", 32);
 
-  // Telegram Bot Webhook receiver (instant linking in serverless production when webhook is registered)
+  // Telegram Bot Webhook receiver (fail-closed unless TELEGRAM_WEBHOOK_SECRET is configured and matches)
   if (action === "webhook") {
     const expectedSecret = (process.env.TELEGRAM_WEBHOOK_SECRET || "").trim();
-    if (expectedSecret && req.headers["x-telegram-bot-api-secret-token"] !== expectedSecret) {
-      return res.status(403).json({ error: "Invalid webhook secret" });
+    if (!expectedSecret || req.headers["x-telegram-bot-api-secret-token"] !== expectedSecret) {
+      return res.status(403).json({ error: "Invalid or unconfigured webhook secret" });
     }
     const msg = body.message || body.edited_message || null;
     const text = cleanStr(msg?.text, 128);
@@ -226,7 +266,45 @@ async function handler(req, res) {
   const bearerHeader = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "").trim();
   const accessToken = bearerHeader || cleanStr(body.accessToken, 4096);
 
+  if (action === "check_now") {
+    const lim = checkLimit(ip, clientId, { prefix: "al_chk", maxClient: 20, maxIp: 60 });
+    if (!lim.ok) {
+      res.setHeader("Retry-After", String(lim.retryAfterSec));
+      return res.status(429).json({ error: "Rate limit reached. Please wait a minute and retry." });
+    }
+    const gh = parseGitHubHandle(body.githubHandle || "");
+    const lc = parseLeetCodeHandle(body.leetcodeHandle || "");
+    const countdown = getResetCountdown();
+    const [github, leetcode] = await Promise.all([
+      gh ? fetchGitHubProfile(gh) : Promise.resolve({ configured: false }),
+      lc ? fetchLeetCodeProfile(lc) : Promise.resolve({ configured: false }),
+    ]);
+    return res.status(200).json({
+      ok: true,
+      countdown,
+      github: github.configured
+        ? { found: Boolean(github.found), handle: github.handle, todayActive: Boolean(github.todayActive), currentStreak: Number(github.currentStreak) || 0 }
+        : { found: false },
+      leetcode: leetcode.configured
+        ? { found: Boolean(leetcode.found), handle: leetcode.handle, todayActive: Boolean(leetcode.todayActive), streak: Number(leetcode.streak) || 0 }
+        : { found: false },
+      pendingTodosCount: Math.max(0, Number(body.pendingTodosCount) || 0),
+    });
+  }
+
+  const verifiedUser = await resolveSupabaseUser(req, body);
+  if (["verify_telegram", "sync_sub", "test_email", "test_telegram"].includes(action) && !verifiedUser) {
+    return res.status(401).json({
+      error: "Please sign in to configure and use Email & Telegram Alerts.",
+      code: "AUTH_REQUIRED",
+    });
+  }
+
   if (action === "verify_telegram") {
+    const lim = checkLimit(ip, verifiedUser.id, { prefix: "al_vfy", maxClient: 30, maxIp: 90 });
+    if (!lim.ok) {
+      return res.status(429).json({ error: "Verification rate limit reached. Wait a moment and retry." });
+    }
     const token = cleanStr(body.token, 64);
     if (!/^[A-Za-z0-9_-]{8,48}$/.test(token)) {
       return res.status(400).json({ error: "Invalid Telegram link token." });
@@ -236,17 +314,40 @@ async function handler(req, res) {
     }
 
     let found = verifiedLinks.get(token) || null;
+    if (found && found.userId && found.userId !== verifiedUser.id) {
+      return res.status(409).json({ error: "This Telegram link token belongs to another account." });
+    }
     let webhookActive = false;
 
     if (!found) {
+      const dbRow = await getSubByTelegramToken(token);
+      if (dbRow && dbRow.user_id !== verifiedUser.id) {
+        return res.status(409).json({ error: "This Telegram link token belongs to another account." });
+      }
+      if (dbRow && dbRow.telegram_chat_id) {
+        found = {
+          userId: verifiedUser.id,
+          chatId: String(dbRow.telegram_chat_id),
+          telegramUsername: cleanStr(dbRow.telegram_username || "Student", 64),
+          linkedAt: dbRow.updated_at || new Date().toISOString(),
+        };
+      }
+    }
+
+    if (!found) {
       try {
-        const upResp = await fetch(`https://api.telegram.org/bot${botToken}/getUpdates?limit=60`, {
+        const offsetParam = lastTgUpdateOffset ? `&offset=${lastTgUpdateOffset}` : "";
+        const upResp = await fetch(`https://api.telegram.org/bot${botToken}/getUpdates?limit=60${offsetParam}`, {
           signal: AbortSignal.timeout(6000),
         });
         const upData = await upResp.json().catch(() => ({}));
         if (upResp.status === 409) {
           webhookActive = true;
         } else if (upResp.ok && upData.ok && Array.isArray(upData.result)) {
+          if (upData.result.length) {
+            const maxId = Math.max(...upData.result.map(u => Number(u.update_id) || 0));
+            if (maxId > 0) lastTgUpdateOffset = maxId + 1;
+          }
           for (let i = upData.result.length - 1; i >= 0; i--) {
             const upd = upData.result[i];
             const msg = upd?.message || upd?.edited_message;
@@ -254,7 +355,7 @@ async function handler(req, res) {
             if (!msg?.chat?.id || !txt) continue;
             if (txt === `/start ${token}` || txt === token || new RegExp(`^/start(?:@\\S+)?\\s+${token}$`).test(txt)) {
               const uname = cleanStr(msg?.from?.username ? `@${msg.from.username}` : msg?.from?.first_name || "Student", 64);
-              found = { chatId: String(msg.chat.id), telegramUsername: uname, linkedAt: new Date().toISOString() };
+              found = { userId: verifiedUser.id, chatId: String(msg.chat.id), telegramUsername: uname, linkedAt: new Date().toISOString() };
               verifiedLinks.set(token, found);
               break;
             }
@@ -269,12 +370,27 @@ async function handler(req, res) {
         linked: false,
         webhookActive,
         message: webhookActive
-          ? "Telegram bot webhook is active; tap Start inside Telegram and save Alerts again."
+          ? "Telegram bot webhook is active; save alerts first, tap Start in Telegram, then click Verify."
           : "Waiting for /start in Telegram. Open the link or scan the QR code, tap Start in Telegram, then click Verify.",
       });
     }
 
-    await sendTelegramLinkedWelcome(botToken, found.chatId, found.telegramUsername);
+    found.userId = verifiedUser.id;
+    verifiedLinks.set(token, found);
+    await Promise.allSettled([
+      upsertAlertSubscription({
+        accessToken,
+        row: {
+          user_id: verifiedUser.id,
+          telegram_token: token,
+          telegram_chat_id: found.chatId,
+          telegram_username: found.telegramUsername,
+          telegram_enabled: true,
+          updated_at: new Date().toISOString(),
+        },
+      }),
+      sendTelegramLinkedWelcome(botToken, found.chatId, found.telegramUsername),
+    ]);
     return res.status(200).json({
       ok: true,
       linked: true,
@@ -284,26 +400,35 @@ async function handler(req, res) {
   }
 
   if (action === "sync_sub") {
-    const userId = await resolveSupabaseUserId(accessToken);
-    if (!userId) {
-      return res.status(200).json({
-        ok: true,
-        cloudSynced: false,
-        reason: "guest_or_unauthenticated",
-      });
-    }
-
+    const existing = await getSubByUserId(verifiedUser.id);
     const gh = parseGitHubHandle(body.githubHandle || "");
     const lc = parseLeetCodeHandle(body.leetcodeHandle || "");
-    const email = cleanStr(body.email, 140);
+    const safeEmail = isValidEmail(verifiedUser.email) ? verifiedUser.email : "";
+    const reqToken = cleanStr(body.telegramToken, 64);
+    const cachedLink = reqToken ? verifiedLinks.get(reqToken) : null;
+    const ownsExistingChat = existing && existing.telegram_chat_id && existing.telegram_chat_id === cleanStr(body.telegramChatId, 48);
+    const ownsCachedLink = cachedLink && (!cachedLink.userId || cachedLink.userId === verifiedUser.id);
+
+    let verifiedChatId = "";
+    let verifiedTgUser = "";
+    if (body.telegramChatId) {
+      if (ownsExistingChat) {
+        verifiedChatId = existing.telegram_chat_id;
+        verifiedTgUser = existing.telegram_username || cleanStr(body.telegramUsername, 64);
+      } else if (ownsCachedLink && cachedLink.chatId === cleanStr(body.telegramChatId, 48)) {
+        verifiedChatId = cachedLink.chatId;
+        verifiedTgUser = cachedLink.telegramUsername;
+      }
+    }
+
     const subRow = {
-      user_id: userId,
-      email: isValidEmail(email) ? email : "",
-      email_enabled: Boolean(body.emailEnabled),
-      telegram_token: cleanStr(body.telegramToken, 64),
-      telegram_chat_id: cleanStr(body.telegramChatId, 48),
-      telegram_username: cleanStr(body.telegramUsername, 64),
-      telegram_enabled: Boolean(body.telegramEnabled && body.telegramChatId),
+      user_id: verifiedUser.id,
+      email: safeEmail,
+      email_enabled: Boolean(body.emailEnabled && safeEmail),
+      telegram_token: reqToken || null,
+      telegram_chat_id: verifiedChatId,
+      telegram_username: verifiedChatId ? verifiedTgUser : "",
+      telegram_enabled: Boolean(body.telegramEnabled && verifiedChatId),
       github_handle: gh,
       leetcode_handle: lc,
       alert_gh_6h: body.alertGh6h !== false,
@@ -320,23 +445,24 @@ async function handler(req, res) {
     return res.status(200).json({
       ok: true,
       cloudSynced: synced.ok,
+      verifiedEmail: safeEmail,
       syncError: synced.ok ? "" : (synced.error || synced.reason || "table_missing"),
     });
   }
 
   if (action === "test_email") {
-    const lim = checkLimit(ip, clientId, { prefix: "al_mail", maxClient: 8, maxIp: 25 });
+    const lim = checkLimit(ip, verifiedUser.id, { prefix: "al_mail", maxClient: 8, maxIp: 25 });
     if (!lim.ok) {
       return res.status(429).json({ error: `Rate limit reached. Wait ${Math.ceil(lim.retryAfterSec / 60)} min.` });
     }
-    const email = cleanStr(body.email, 140);
-    const name = cleanStr(body.name, 80) || "Student";
+    const email = isValidEmail(verifiedUser.email) ? verifiedUser.email : "";
+    const name = verifiedUser.name || cleanStr(body.name, 80) || "Student";
     const theme = cleanStr(body.theme, 16) || "light";
-    if (!isValidEmail(email)) {
-      return res.status(400).json({ error: "Enter a valid email address for test delivery." });
+    if (!email) {
+      return res.status(400).json({ error: "Your signed-in account does not have a verified email address." });
     }
     if (!smtp.ready) {
-      return res.status(503).json({ error: "Email mailer is not configured on the server yet." });
+      return res.status(503).json({ error: "Email delivery is not configured on the server yet." });
     }
     const countdown = getResetCountdown();
     const { html, text } = buildNotificationEmail({
@@ -345,7 +471,7 @@ async function handler(req, res) {
       badge: "Verified",
       badgeTone: "ok",
       heading: `Email alerts are active, ${name}.`,
-      intro: "This test confirms your Gmail delivery channel is ready for GitHub, LeetCode, and My To-Do deadline alerts.",
+      intro: "This test confirms your email reminder channel is ready for GitHub, LeetCode, and My To-Do deadline alerts.",
       rows: [
         { label: "Daily Coding Reset Window", value: `${countdown.istResetTime} (in ${countdown.label})` },
         { label: "Configured Handles", value: `GitHub: ${parseGitHubHandle(body.githubHandle) || "Not set"} · LeetCode: ${parseLeetCodeHandle(body.leetcodeHandle) || "Not set"}` },
@@ -368,11 +494,14 @@ async function handler(req, res) {
   }
 
   if (action === "test_telegram") {
-    const lim = checkLimit(ip, clientId, { prefix: "al_tg", maxClient: 8, maxIp: 25 });
+    const lim = checkLimit(ip, verifiedUser.id, { prefix: "al_tg", maxClient: 8, maxIp: 25 });
     if (!lim.ok) {
       return res.status(429).json({ error: `Rate limit reached. Wait ${Math.ceil(lim.retryAfterSec / 60)} min.` });
     }
-    const chatId = cleanStr(body.chatId, 48);
+    const existing = await getSubByUserId(verifiedUser.id);
+    const reqToken = cleanStr(body.token, 64);
+    const cachedLink = reqToken ? verifiedLinks.get(reqToken) : null;
+    const chatId = existing?.telegram_chat_id || (cachedLink && (!cachedLink.userId || cachedLink.userId === verifiedUser.id) ? cachedLink.chatId : "");
     if (!botToken || !chatId) {
       return res.status(400).json({ error: "Connect Telegram first via QR or Start link before testing." });
     }
@@ -384,34 +513,13 @@ async function handler(req, res) {
         `<b>SHIV · Academic Excellence — Test Alert</b>`,
         ``,
         `Your instant Telegram deadline channel is working cleanly.`,
-        `<b>Next UTC Streak Reset:</b> ${countdown.istResetTime} (in ${countdown.label})`,
+        `<b>Next Coding Reset:</b> ${countdown.istResetTime} (in ${countdown.label})`,
       ].join("\n")
     );
     if (!tg.ok) {
       return res.status(502).json({ error: "Telegram test failed. Re-verify your bot link and try again." });
     }
     return res.status(200).json({ ok: true, messageId: tg.messageId });
-  }
-
-  if (action === "check_now") {
-    const gh = parseGitHubHandle(body.githubHandle || "");
-    const lc = parseLeetCodeHandle(body.leetcodeHandle || "");
-    const countdown = getResetCountdown();
-    const [github, leetcode] = await Promise.all([
-      gh ? fetchGitHubProfile(gh) : Promise.resolve({ configured: false }),
-      lc ? fetchLeetCodeProfile(lc) : Promise.resolve({ configured: false }),
-    ]);
-    return res.status(200).json({
-      ok: true,
-      countdown,
-      github: github.configured
-        ? { found: Boolean(github.found), handle: github.handle, todayActive: Boolean(github.todayActive), currentStreak: Number(github.currentStreak) || 0 }
-        : { found: false },
-      leetcode: leetcode.configured
-        ? { found: Boolean(leetcode.found), handle: leetcode.handle, todayActive: Boolean(leetcode.todayActive), streak: Number(leetcode.streak) || 0 }
-        : { found: false },
-      pendingTodosCount: Math.max(0, Number(body.pendingTodosCount) || 0),
-    });
   }
 
   return res.status(400).json({ error: "Unsupported POST action." });

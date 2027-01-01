@@ -1,41 +1,62 @@
-// SHIV AI — Multi-Agent Serverless Endpoint (Gemini Vision + Groq + OpenRouter)
-// Keeps all API keys strictly server-side, reads cropped question images accurately,
-// and applies exam-psychology tuning for AKTU B.Tech Semester 4.
+// SHIV AI — Multi-Agent Serverless Endpoint (Gemini Vision + Groq)
+// Keeps API keys strictly server-side, requires Supabase user auth on POST, reads cropped images cleanly,
+// and applies exam-focused formatting for PSIT Kanpur (Autonomous) B.Tech CSE.
+
+const { cleanStr, parseJsonBody, resolveSupabaseUser } = require("./feedback");
 
 const RATE_WINDOW_MS = 60 * 60 * 1000; // 1 hour
-const MAX_REQ_PER_CLIENT = 45; // per browser/user per hour
-// Per-instance budgets. Tune shared network caps to the provider plan.
+const MAX_REQ_PER_USER = 45; // per signed-in user per hour
+const ALLOWED_IMAGE_MIMES = new Set(["image/jpeg", "image/jpg", "image/png", "image/webp"]);
+const ALLOWED_AUDIO_MIMES = new Set(["audio/webm", "audio/ogg", "audio/mp4", "audio/wav", "audio/mpeg", "audio/mp3"]);
+const MAX_IMAGE_B64_LEN = 750000;
+const MAX_AUDIO_B64_LEN = 1850000;
+
 const limits = {
-  chat: [MAX_REQ_PER_CLIENT, Number(process.env.CHAT_NETWORK_HOURLY) || 300],
-  voice: [120, Number(process.env.VOICE_NETWORK_HOURLY) || 300],
+  chat: [MAX_REQ_PER_USER, Number(process.env.CHAT_NETWORK_HOURLY) || 1200],
+  voice: [120, Number(process.env.VOICE_NETWORK_HOURLY) || 1200],
 };
 const rateBuckets = new Map();
-function checkRateLimit(ip, clientId, kind) {
+function checkRateLimit(ip, userId, kind) {
   const now = Date.now();
   if (rateBuckets.size > 5000) {
     for (const [key, entry] of rateBuckets) if (entry.end <= now) rateBuckets.delete(key);
   }
-  const buckets = [clientId && 'client:' + clientId, 'network:' + ip].map((id, i) => {
+  const buckets = [userId && "user:" + userId, "network:" + ip].map((id, i) => {
     if (!id) return null;
-    const key = kind + ':' + id;
+    const key = kind + ":" + id;
     const old = rateBuckets.get(key);
-    return { key, limit: limits[kind][i], entry: old?.end > now ? old : {end:now + RATE_WINDOW_MS, count:0} };
+    return { key, limit: limits[kind][i], entry: old?.end > now ? old : { end: now + RATE_WINDOW_MS, count: 0 } };
   }).filter(Boolean);
-  for (const {key, limit, entry} of buckets) {
-    if (entry.count >= limit) return {ok:false, scope:key.includes(':network:') ? 'Shared network' : 'Personal',
-      retryAfterSec:Math.ceil((entry.end - now) / 1000)};
+  for (const { key, limit, entry } of buckets) {
+    if (entry.count >= limit) {
+      return {
+        ok: false,
+        scope: key.includes(":network:") ? "Shared network" : "Account",
+        retryAfterSec: Math.ceil((entry.end - now) / 1000),
+      };
+    }
   }
-  return {ok:true, remaining:Math.min(...buckets.map(({key, limit, entry}) => {
-    rateBuckets.set(key, entry);
-    return limit - ++entry.count;
-  }))};
+  return {
+    ok: true,
+    remaining: Math.min(...buckets.map(({ key, limit, entry }) => {
+      rateBuckets.set(key, entry);
+      return limit - ++entry.count;
+    })),
+  };
+}
+
+function cleanCtxToken(val, maxLen) {
+  return String(val || "").replace(/[\r\n\0`]+/g, " ").trim().slice(0, maxLen);
 }
 
 function buildSystemInstruction(langMode, context, hasImage) {
-  const subj = context?.subjectName ? `${context.subjectName} (${context.subjectCode || "Sem 4"})` : "PSIT / AKTU B.Tech Semester 4";
+  const rawName = cleanCtxToken(context?.subjectName, 80);
+  const rawCode = cleanCtxToken(context?.subjectCode, 28);
+  const rawUnit = cleanCtxToken(context?.unit, 64);
+  const subj = rawName ? `${rawName} (${rawCode || "Core CSE"})` : "PSIT Kanpur (Autonomous) B.Tech CSE";
   const rawMarks = String(context?.marks || "").trim();
   const numMarks = Number(rawMarks);
-  const unit = context?.unit ? `Unit: ${context.unit}` : "";
+  const unit = rawUnit ? `Unit: ${rawUnit}` : "";
 
   let marksRule = "Target weightage: University Exam. Keep answers structured, crisp, and easy to memorize.";
   if (numMarks > 0 && numMarks <= 3) {
@@ -57,7 +78,7 @@ function buildSystemInstruction(langMode, context, hasImage) {
     langRule = [
       "STYLE: ONLY ENGLISH.",
       "Use balanced, human-friendly academic English: neither stiff textbook jargon nor overly casual slang.",
-      "Write short, memorable sentences and clear bullet points so a student can read it twice, remember it effortlessly, and write it directly on the AKTU exam sheet for full marks.",
+      "Write short, memorable sentences and clear bullet points so a student can read it twice, remember it effortlessly, and write it directly on the exam sheet for full marks.",
     ].join(" ");
   } else if (langMode === "learning") {
     langRule = [
@@ -79,8 +100,8 @@ function buildSystemInstruction(langMode, context, hasImage) {
     : "If the user asks about code or output, write complete, syntactically valid code and trace the exact output step by step without guessing.";
 
   return [
-    `You are Shiv AI, a high-precision academic exam tutor for PSIT / AKTU B.Tech Semester 4 (${subj}).`,
-    "Semester 4 subjects: Computer Organization & Architecture (COA), Data Analytics (DA), Database Management System (DBMS), Universal Human Values (UHV), Python Programming, and Statistics & Linear Programming Problems (BS303).",
+    `You are Shiv AI, a high-precision academic exam tutor for ${subj} under PSIT Kanpur (Autonomous).`,
+    "Core B.Tech CSE Sem 4 subjects: Computer Organization & Architecture (COA), Design & Analysis of Algorithms (DAA), Database Management System (DBMS), Universal Human Values (UHV), Python Programming, and Statistics & LPP (BS303).",
     unit ? `Current ${unit}.` : "",
     marksRule,
     visionRule,
@@ -148,7 +169,7 @@ async function callGemini({ apiKey, systemText, history, prompt, imageData, maxT
       });
       const data = await apiResp.json();
       if (!apiResp.ok) {
-        if ([401,403,429].includes(apiResp.status)) break;
+        if (apiResp.status === 401 || apiResp.status === 403) break;
         lastErr = data?.error?.message || `Gemini HTTP ${apiResp.status}`;
         continue;
       }
@@ -159,7 +180,7 @@ async function callGemini({ apiKey, systemText, history, prompt, imageData, maxT
       }
       return { reply, model };
     } catch (err) {
-      if (err?.name === "TimeoutError" || deadline.aborted) throw err;
+      if (deadline.aborted) throw err;
       lastErr = err?.message || "Network error calling Gemini.";
     }
   }
@@ -215,7 +236,7 @@ async function callOpenAICompat({ endpoint, apiKey, extraHeaders, modelsToTry, s
       });
       const data = await apiResp.json();
       if (!apiResp.ok) {
-        if ([401,403,429].includes(apiResp.status)) break;
+        if (apiResp.status === 401 || apiResp.status === 403) break;
         lastErr = data?.error?.message || `Provider HTTP ${apiResp.status}`;
         continue;
       }
@@ -226,7 +247,7 @@ async function callOpenAICompat({ endpoint, apiKey, extraHeaders, modelsToTry, s
       }
       return { reply, model, usedVision: canVision };
     } catch (err) {
-      if (err?.name === "TimeoutError" || deadline.aborted) throw err;
+      if (deadline.aborted) throw err;
       lastErr = err?.message || "Network error calling AI provider.";
     }
   }
@@ -243,7 +264,8 @@ module.exports = async (req, res) => {
     return res.status(200).json({
       configured: providers.gemini || providers.groq,
       providers,
-      hourlyLimit: MAX_REQ_PER_CLIENT,
+      authRequired: true,
+      hourlyLimit: MAX_REQ_PER_USER,
       voiceHourlyLimit: limits.voice[0],
     });
   }
@@ -254,45 +276,56 @@ module.exports = async (req, res) => {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
+  const bodyObj = parseJsonBody(req);
+  const verifiedUser = await resolveSupabaseUser(req, bodyObj);
+  if (!verifiedUser) {
+    return res.status(401).json({
+      error: "Please sign in to unlock Shiv AI Tutor & cloud voice features.",
+      code: "AUTH_REQUIRED",
+    });
+  }
+
   const ip = (req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "anon").toString().split(",")[0].trim();
-  const clientId = String(req.headers["x-shiv-client"] || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 48);
   function reserve(kind) {
-    const result = checkRateLimit(ip, clientId, kind);
+    const result = checkRateLimit(ip, verifiedUser.id, kind);
     if (result.ok) return result;
     res.setHeader("Retry-After", String(result.retryAfterSec));
-    res.status(429).json({error: result.scope + " " + kind + " limit reached. Retry in " + result.retryAfterSec + "s.", remaining:0});
+    res.status(429).json({
+      error: result.scope + " " + kind + " limit reached. Retry in " + result.retryAfterSec + "s.",
+      remaining: 0,
+    });
     return null;
   }
 
-  let body = req.body;
-  if (typeof body === "string") {
-    try { body = JSON.parse(body); } catch { body = {}; }
-  }
-  const bodyObj = body || {};
+  let body = bodyObj;
   const started = Date.now();
   const operation = bodyObj.action === "transcribe" ? "voice" : "chat";
-  // Fixed fields only. Never log a request, response body or provider error.
   res.once?.("finish", () => {
     const durationMs = Date.now() - started;
     if (res.statusCode >= 400 || durationMs >= 10000) {
       console.warn(JSON.stringify({
-        event: "ai_request", operation, status: res.statusCode, durationMs
+        event: "ai_request", operation, status: res.statusCode, durationMs,
       }));
     }
   });
   const disconnected = new AbortController();
   res.once?.("close", () => { if (!res.writableEnded) disconnected.abort(); });
-  const deadline = AbortSignal.any([disconnected.signal,
-    AbortSignal.timeout(bodyObj.action === "transcribe" ? 16000 : 24000)]);
+  const deadline = AbortSignal.any([
+    disconnected.signal,
+    AbortSignal.timeout(bodyObj.action === "transcribe" ? 16000 : 24000),
+  ]);
 
   if (bodyObj.action === "transcribe") {
-    const audio = bodyObj.audioData && bodyObj.audioData.base64 ? {
-      base64: String(bodyObj.audioData.base64).slice(0, 1800000),
-      mimeType: String(bodyObj.audioData.mimeType || "audio/webm").split(";")[0].trim(),
-    } : null;
-    if (!audio || !audio.base64) {
+    const rawB64 = String(bodyObj.audioData?.base64 || "");
+    const rawMime = String(bodyObj.audioData?.mimeType || "audio/webm").split(";")[0].trim().toLowerCase();
+    if (!rawB64) {
       return res.status(400).json({ error: "Audio clip required for transcription." });
     }
+    if (rawB64.length > MAX_AUDIO_B64_LEN) {
+      return res.status(413).json({ error: "Audio clip exceeds max allowed size." });
+    }
+    const audioMime = ALLOWED_AUDIO_MIMES.has(rawMime) ? rawMime : "audio/webm";
+    const audio = { base64: rawB64, mimeType: audioMime };
     const rl = reserve("voice");
     if (!rl) return;
     const buf = Buffer.from(audio.base64, "base64");
@@ -368,9 +401,14 @@ module.exports = async (req, res) => {
   const langMode = rawMode === "english" ? "english" : (rawMode === "learning" || rawMode === "hinglish") ? "learning" : "both";
   const context = body.context || {};
   const history = Array.isArray(body.history) ? body.history.slice(-6) : [];
-  const imageData = body.imageData && body.imageData.base64 ? {
-    base64: String(body.imageData.base64).slice(0, 700000),
-    mimeType: String(body.imageData.mimeType || "image/jpeg"),
+  const rawImgB64 = String(body.imageData?.base64 || "");
+  const rawImgMime = String(body.imageData?.mimeType || "image/jpeg").split(";")[0].trim().toLowerCase();
+  if (rawImgB64 && rawImgB64.length > MAX_IMAGE_B64_LEN) {
+    return res.status(413).json({ error: "Attached image exceeds max allowed size." });
+  }
+  const imageData = rawImgB64 ? {
+    base64: rawImgB64,
+    mimeType: ALLOWED_IMAGE_MIMES.has(rawImgMime) ? rawImgMime : "image/jpeg",
   } : null;
 
   if (!prompt) {
@@ -389,8 +427,8 @@ module.exports = async (req, res) => {
       const groqKey = (process.env.GROQ_API_KEY || "").trim();
       if (!groqKey) throw new Error("GROQ_API_KEY missing");
       const groqModels = [
+        { id: "qwen/qwen3-32b", vision: false },
         { id: "openai/gpt-oss-120b", vision: false },
-        { id: "qwen/qwen3.8-27b", vision: false },
         { id: "openai/gpt-oss-20b", vision: false },
       ];
       return callOpenAICompat({ deadline,
@@ -401,7 +439,7 @@ module.exports = async (req, res) => {
         history,
         prompt,
         imageData: null,
-        maxTokens: Math.max(maxTokens, 1100),
+        maxTokens: Math.max(maxTokens, 1400),
       });
     }
     const geminiKey = (process.env.GEMINI_API_KEY || "").trim();
