@@ -3118,11 +3118,11 @@ html[data-theme="dark"] .shiv-ai-agent-stage {
 }
 
 html[data-theme="light"] .shiv-ai-agent-stage {
-  background: radial-gradient(ellipse 68% 60% at 50% 45%, rgba(64, 97, 235, 0.09), rgba(14, 165, 233, 0.04) 52%, transparent 78%);
+  background: radial-gradient(ellipse 68% 58% at 50% 44%, rgba(255, 255, 255, 0.88), rgba(203, 218, 255, 0.42) 58%, transparent 88%);
 }
 
-.shiv-ai-agent-stage.has-messages {
-  opacity: 0.56;
+html[data-theme="light"] .shiv-ai-agent-stage.has-messages {
+  opacity: 0.72;
 }
 
 html[data-theme="dark"] .shiv-ai-agent-stage.has-messages {
@@ -3165,7 +3165,7 @@ html[data-theme="dark"] .shiv-ai-agent-stage.has-messages {
 }
 
 .ai-msg.user {
-  background: rgba(59, 76, 202, 0.09);
+  background: rgba(224, 232, 255, 0.84);
   border: 1px solid rgba(59, 76, 202, 0.20);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 4px 14px -6px rgba(20, 32, 42, 0.08);
   align-self: flex-end;
@@ -3181,7 +3181,7 @@ html[data-theme="dark"] .ai-msg.user {
 }
 
 .ai-msg.bot {
-  background: rgba(255, 255, 255, 0.56);
+  background: rgba(255, 255, 255, 0.80);
   border: 1px solid rgba(255, 255, 255, 0.85);
   border-left: 3px solid var(--accent);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 8px 24px -10px rgba(20, 32, 42, 0.10);
@@ -3935,7 +3935,7 @@ html[data-theme="dark"] .feedback-box {
   flex-wrap: wrap;
 }
 
-/* ================= GITHUB AUTH & CLEAN 2D CODING LAB ================= */
+/* ================= GITHUB AUTH ================= */
 .oauth-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -3972,318 +3972,6 @@ html[data-theme="dark"] .github-btn:hover {
   background: rgba(255, 255, 255, 0.14);
   border-color: rgba(255, 77, 88, 0.55);
   color: #ffffff;
-}
-
-.coding-box {
-  width: min(960px, 100%);
-  max-height: min(91vh, 860px);
-  overflow-y: auto;
-  background: rgba(252, 253, 254, 0.97);
-  backdrop-filter: blur(26px) saturate(165%);
-  -webkit-backdrop-filter: blur(26px) saturate(165%);
-  border: 1px solid var(--border-strong);
-  border-left: 3px solid var(--accent);
-  border-radius: var(--r-lg);
-  box-shadow: var(--glass-shine), var(--shadow-strong);
-  padding: 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-html[data-theme="dark"] .coding-box {
-  background: rgba(9, 9, 12, 0.96);
-  border-color: rgba(255, 255, 255, 0.14);
-}
-
-.coding-cadence-card {
-  flex-shrink: 0;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--r-md);
-  background: var(--surface);
-  padding: 16px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-html[data-theme="dark"] .coding-cadence-card {
-  background: rgba(14, 14, 18, 0.92);
-}
-
-.coding-cadence-hdr {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.cadence-bars {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 8px;
-  align-items: end;
-  padding: 12px 10px 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--r-sm);
-  background: var(--surface-2);
-}
-
-.cadence-col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-}
-
-.cadence-stack {
-  width: 100%;
-  max-width: 26px;
-  height: 76px;
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: stretch;
-  justify-content: flex-start;
-  gap: 2px;
-  border-bottom: 1px solid var(--border-strong);
-  padding-bottom: 2px;
-}
-
-.cadence-seg-gh {
-  width: 100%;
-  border-radius: 2px 2px 0 0;
-  background: #10966c;
-  transition: height 0.25s var(--ease-expo);
-}
-
-.cadence-seg-lc {
-  width: 100%;
-  border-radius: 2px 2px 0 0;
-  background: var(--accent);
-  transition: height 0.25s var(--ease-expo);
-}
-
-html[data-theme="dark"] .cadence-seg-gh {
-  background: #34d399;
-}
-
-html[data-theme="dark"] .cadence-seg-lc {
-  background: #ff4d58;
-}
-
-.cadence-lbl {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 9.5px;
-  height: 14px;
-  line-height: 14px;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.coding-legend-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 10.5px;
-  color: var(--muted);
-}
-
-.coding-grid-2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
-@media (max-width: 780px) {
-  .coding-grid-2 { grid-template-columns: 1fr; }
-  .coding-box { padding: 14px; gap: 12px; }
-  .cadence-bars { gap: 4px; padding: 10px 6px 6px 6px; }
-  .cadence-stack { height: 60px; }
-}
-
-.coding-card {
-  border: 1px solid var(--border-strong);
-  border-radius: var(--r-md);
-  background: var(--surface);
-  padding: 15px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-html[data-theme="dark"] .coding-card {
-  background: rgba(14, 14, 18, 0.90);
-}
-
-.coding-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.coding-handle-row {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.coding-stat-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.coding-stat-cell {
-  border: 1px solid var(--border);
-  border-radius: var(--r-xs);
-  background: var(--surface-2);
-  padding: 8px 10px;
-}
-
-.coding-stat-num {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--ink);
-}
-
-.coding-stat-lbl {
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  margin-top: 2px;
-}
-
-.heatmap-wrap {
-  display: flex;
-  align-items: stretch;
-  gap: 7px;
-  padding: 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--r-sm);
-  background: var(--surface-2);
-}
-
-.heatmap-days {
-  display: grid;
-  grid-template-rows: repeat(7, minmax(0, 1fr));
-  align-items: center;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 9px;
-  color: var(--muted);
-  line-height: 1;
-  user-select: none;
-}
-
-.heatmap-grid {
-  flex: 1;
-  display: grid;
-  grid-template-rows: repeat(7, minmax(0, 1fr));
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: 3px;
-}
-
-.heatmap-cell {
-  aspect-ratio: 1;
-  border-radius: 2px;
-  background: rgba(120, 130, 145, 0.14);
-  border: 1px solid var(--border);
-}
-
-.heatmap-cell[data-lv="1"] { background: rgba(16, 150, 108, 0.30); border-color: transparent; }
-.heatmap-cell[data-lv="2"] { background: rgba(16, 150, 108, 0.56); border-color: transparent; }
-.heatmap-cell[data-lv="3"] { background: rgba(16, 150, 108, 0.80); border-color: transparent; }
-.heatmap-cell[data-lv="4"] { background: #10966c; border-color: transparent; }
-
-html[data-theme="dark"] .heatmap-cell { background: rgba(255, 255, 255, 0.045); }
-html[data-theme="dark"] .heatmap-cell[data-lv="1"] { background: rgba(52, 211, 153, 0.26); }
-html[data-theme="dark"] .heatmap-cell[data-lv="2"] { background: rgba(52, 211, 153, 0.48); }
-html[data-theme="dark"] .heatmap-cell[data-lv="3"] { background: rgba(52, 211, 153, 0.74); }
-html[data-theme="dark"] .heatmap-cell[data-lv="4"] { background: #34d399; }
-
-.heatmap-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 6px;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 10px;
-  color: var(--muted);
-}
-
-.heatmap-scale {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
-
-.heatmap-scale i {
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  border-radius: 2px;
-}
-
-.diff-bar-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.diff-bar-track {
-  display: flex;
-  width: 100%;
-  height: 8px;
-  border-radius: 2px;
-  overflow: hidden;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  gap: 1px;
-}
-
-.diff-seg-e { background: #10966c; height: 100%; }
-.diff-seg-m { background: #d97706; height: 100%; }
-.diff-seg-h { background: #d41420; height: 100%; }
-html[data-theme="dark"] .diff-seg-e { background: #34d399; }
-html[data-theme="dark"] .diff-seg-m { background: #fbbf24; }
-html[data-theme="dark"] .diff-seg-h { background: #ff4d58; }
-
-.repo-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 2px;
-}
-
-.repo-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 7px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--r-xs);
-  background: var(--surface-2);
-  text-decoration: none;
-  color: var(--ink);
-  font-size: 12px;
-  transition: border-color 0.14s ease, background-color 0.14s ease;
-}
-
-.repo-item:hover {
-  border-color: var(--accent);
-  background: var(--surface-hover);
 }
 
 .streak-pill {
@@ -5026,6 +4714,335 @@ html[data-theme="dark"] .archive-select {
     text-overflow: ellipsis;
   }
 }
+
+/* ================= SMOOTH GPU VIEW / TAB SLIDES & PERFORMANCE ================= */
+.syl-unit-card,
+.q-card {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--surface-solid);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 210px;
+}
+html[data-theme="dark"] .syl-unit-card,
+html[data-theme="dark"] .q-card {
+  background: rgba(12, 12, 16, 0.92);
+}
+.tab-enter .q-card,
+.tab-enter .syl-unit-card {
+  animation: none !important;
+}
+@keyframes tabSlideNext {
+  from { opacity: 0.01; transform: translate3d(22px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes tabSlidePrev {
+  from { opacity: 0.01; transform: translate3d(-22px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.tab-enter-next {
+  animation: tabSlideNext 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+.tab-enter-prev {
+  animation: tabSlidePrev 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+.view-enter {
+  animation: viewEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+.view-enter-forward {
+  animation: viewEnterForward 0.22s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+.view-enter-back {
+  animation: viewEnterBack 0.22s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+/* ================= ENERGY-FIELD RADIAL THEME PARTITION SWEEP ================= */
+html.is-theme-switching *,
+html.is-theme-switching *::before,
+html.is-theme-switching *::after {
+  transition: none !important;
+}
+@property --vt-r {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 2;
+}
+::view-transition-group(theme-frontier) {
+  z-index: 10;
+  animation: none;
+  pointer-events: none;
+}
+::view-transition-old(theme-frontier),
+::view-transition-new(theme-frontier) {
+  animation: none;
+  mix-blend-mode: normal;
+  background: transparent;
+}
+html[data-vt-dir="to-dark"]::view-transition-new(theme-frontier) {
+  background: radial-gradient(
+    circle at var(--vt-cx, 50vw) var(--vt-cy, 50vh),
+    transparent 0px,
+    transparent max(0px, calc(var(--vt-r) - 10px)),
+    rgba(239, 68, 68, 0.72) max(0px, calc(var(--vt-r) - 4px)),
+    rgba(255, 255, 255, 0.96) var(--vt-r),
+    rgba(239, 68, 68, 0.85) calc(var(--vt-r) + 5px),
+    rgba(220, 38, 38, 0.35) calc(var(--vt-r) + 12px),
+    transparent calc(var(--vt-r) + 18px)
+  );
+}
+html[data-vt-dir="to-light"]::view-transition-new(theme-frontier) {
+  background: radial-gradient(
+    circle at var(--vt-cx, 50vw) var(--vt-cy, 50vh),
+    transparent 0px,
+    transparent max(0px, calc(var(--vt-r) - 10px)),
+    rgba(59, 76, 202, 0.65) max(0px, calc(var(--vt-r) - 4px)),
+    rgba(255, 255, 255, 0.96) var(--vt-r),
+    rgba(59, 130, 246, 0.82) calc(var(--vt-r) + 5px),
+    rgba(37, 99, 235, 0.32) calc(var(--vt-r) + 12px),
+    transparent calc(var(--vt-r) + 18px)
+  );
+}
+.theme-energy-ring {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: none;
+  pointer-events: none;
+  background: transparent;
+  view-transition-name: theme-frontier;
+}
+
+/* ================= BACKGROUND SUBMISSION TOAST & FAILURE POPUP ================= */
+.bg-task-pill {
+  position: fixed;
+  top: 66px;
+  right: 18px;
+  z-index: 145;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: var(--r-sm);
+  background: var(--surface-solid);
+  color: var(--ink);
+  border: 1.5px solid var(--border-strong);
+  border-left: 3px solid var(--accent);
+  box-shadow: var(--glass-shine), var(--shadow-strong);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s var(--ease-expo);
+}
+.bg-task-pill.open {
+  opacity: 1;
+  transform: translateY(0);
+}
+.bg-task-pill.is-ok {
+  border-left-color: var(--cut-ink);
+  color: var(--cut-ink);
+}
+.bg-task-spinner {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent);
+  animation: bgSpin 0.7s linear infinite;
+}
+.bg-task-pill.is-ok .bg-task-spinner {
+  display: none;
+}
+@keyframes bgSpin {
+  to { transform: rotate(360deg); }
+}
+@media (max-width: 640px) {
+  .bg-task-pill {
+    top: 58px;
+    right: 10px;
+    left: 10px;
+    justify-content: center;
+  }
+}
+</style>
+<style>
+/* Coding Lab */
+.coding-box {
+  width: min(100%, 990px);
+  max-height: min(94dvh, 100%);
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+  background: var(--surface-solid);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-strong);
+  font-size: 13px;
+  --gutter: clamp(14px, 2.2vw, 24px);
+}
+.coding-box :is(h2,h3,h4,p,figure,dl,dd) { margin: 0; }
+.coding-box :is(h2,h3,dd,.lab-today strong) { font-family: var(--font-display); letter-spacing: -.035em; line-height: 1.15; font-weight: 750; }
+.coding-box :is(h2,h3,.lab-header,.lab-heading,.lab-caption,figcaption,.lab-today,.lab-key,form>div,a) { display:flex; align-items:center; gap:9px; }
+.coding-box :is(h2,h3,.lab-caption b) { color:var(--ink); }
+.coding-box h3 { font-size:19px; }
+.coding-box svg:not(#lab-skyline svg) {
+  width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:1.8;
+  stroke-linecap:round; stroke-linejoin:round; flex-shrink:0;
+}
+.lab-header {
+  border-bottom:1px solid var(--border);
+  padding:13px var(--gutter);
+}
+.lab-header h2 { font-size:22px; margin-right:auto; }
+.coding-box .lab-header h2 svg { color:var(--accent-ink); width:23px; height:23px; }
+.coding-box .lab-heading svg { width:24px; height:24px; }
+.coding-box :is(.lab-muted,small,p,form label) { color:var(--muted); font-size:12px; line-height:1.55; }
+.lab-header .btn-box { min-height:35px; }
+.lab-header .btn-box:disabled { opacity:.55; cursor:default; }
+.lab-close,.lab-edit { background:transparent; border:1px solid transparent; color:var(--ink-2); width:35px; height:35px; display:grid; place-items:center; border-radius:var(--r-md); }
+.lab-close:hover,.lab-edit:hover { background:var(--surface-2); border-color:var(--border-strong); color:var(--accent-ink); }
+.lab-scroll { overflow-y:auto; overscroll-behavior:contain; min-height:0; }
+#lab-notice { background:var(--hl-bg); color:var(--hl-ink); padding:12px var(--gutter); }
+#lab-skyline {
+  pointer-events:none;
+  user-select:none;
+  padding:18px var(--gutter) 12px;
+  background:linear-gradient(0deg,color-mix(in srgb,var(--front) 9%,transparent),transparent 95%);
+  border-bottom:1px solid var(--border-strong);
+  --front:#ffba39; --base:#df7413; --side:#ab5010; --roof:#ffe499; --light:#fff7d4;
+  --tone:var(--hl-ink);
+}
+#lab-skyline.lab-github {
+  --front:#32c590; --base:#108364; --side:#075244; --roof:#98f4c7; --light:#e4fff5; --tone:var(--cut-ink);
+}
+#lab-skyline.lab-sample {
+  --front:var(--accent-ink); --base:var(--accent); --side:var(--ink); --roof:var(--muted); --light:var(--surface-solid);
+}
+#lab-skyline svg { display:block; width:100%; margin:5px auto 0; max-height:202px; }
+#lab-skyline text { text-anchor:middle; font:600 12px var(--font-mono); fill:var(--muted); }
+#lab-skyline .lab-num { font-size:14px; font-weight:700; fill:var(--ink); }
+#lab-skyline .lab-last text { fill:var(--tone); font-weight:700; }
+#lab-skyline.lab-sample svg { opacity:.6; max-height:136px; }
+#lab-skyline.lab-sample text { display:none; }
+.coding-box figcaption,.coding-box .lab-caption,.coding-box .lab-key { justify-content:space-between; color:var(--muted); font-size:12px; }
+.coding-box figcaption h3 { margin-bottom:5px; }
+.lab-today { flex-shrink:0; }
+.lab-today strong { font-size:38px; color:var(--tone); }
+.lab-today span { font-weight:700; color:var(--ink); }
+.lab-today small { display:block; font-size:11px; font-weight:500; }
+.lab-example,.coding-box h4 { font-size:11px; color:var(--muted); text-transform:uppercase; font-weight:700; letter-spacing:.085em; }
+.lab-profiles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.lab-profile { padding:15px var(--gutter) 22px; min-width:0; --signal:#169565; --tone:var(--cut-ink); }
+#lab-lc { border-left:1px solid var(--border-strong); --signal:#e5890e; --tone:var(--hl-ink); }
+.lab-heading { min-height:35px; }
+.lab-heading h3 { margin-right:auto; }
+.lab-status { display:flex; align-items:center; gap:5px; color:var(--muted); font-size:11px; font-weight:600; }
+.lab-status::before,.lab-key span::before { content:""; width:7px; height:7px; background:currentColor; display:inline-block; border-radius:50%; }
+.lab-status.done { color:var(--cut-ink); }
+.coding-box .lab-edit svg,.coding-box a svg { width:14px; height:14px; }
+.lab-profile form { margin:14px 0 10px; }
+.lab-profile form label { display:block; font-weight:600; }
+.lab-profile form>div { margin-top:6px; }
+.lab-profile input { min-width:0; }
+.lab-profile form .btn-box { align-self:stretch; }
+.lab-profile > :is(small,p,.mini-btn) { display:block; margin-top:12px; overflow-wrap:anywhere; }
+.lab-profile p[role="alert"] { color:var(--danger); }
+.lab-profile a { color:var(--ink); text-decoration:none; overflow-wrap:anywhere; }
+.lab-profile a:hover { color:var(--accent-ink); text-decoration:underline; text-underline-offset:3px; }
+.lab-identity a { width:fit-content; max-width:100%; color:var(--muted); font:500 12px var(--font-mono); }
+.lab-profile dl { display:grid; grid-template-columns:1fr .84fr 1.16fr; margin:18px 0; }
+.lab-profile dl>div { display:flex; flex-direction:column-reverse; gap:4px; }
+.lab-profile dl>div+div { padding-left:clamp(10px,1.6vw,22px); border-left:1px solid var(--border-strong); }
+.lab-profile dd { font-size:clamp(19px,2.25vw,25px); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.lab-profile dt { font-size:12px; color:var(--muted); }
+.lab-history,.lab-details { border-top:1px solid var(--border); padding-top:13px; }
+.lab-days { display:grid; grid-template-columns:auto 1fr; gap:8px; margin:10px 0; }
+.lab-days>div:first-child { display:flex; flex-direction:column; justify-content:space-between; font:500 10px/1.4 var(--font-mono); color:var(--muted); }
+.lab-grid { display:grid; grid-template-rows:repeat(7,15px); grid-template-columns:repeat(var(--weeks),1fr); grid-auto-flow:column; }
+.coding-box [data-level] { display:block; padding:0; background:var(--surface-2); border-radius:4px; border:1.5px solid var(--surface-solid); }
+.coding-box [data-level="missing"] { background:transparent; outline:1px dashed var(--border); outline-offset:-2px; }
+.coding-box [data-level="1"] { background:color-mix(in srgb,var(--signal) 26%,var(--surface-solid)); }
+.coding-box [data-level="2"] { background:color-mix(in srgb,var(--signal) 53%,var(--surface-solid)); }
+.coding-box [data-level="3"] { background:var(--signal); }
+.coding-box [data-level="4"] { background:color-mix(in srgb,var(--signal) 65%,black); }
+html[data-theme="dark"] .coding-box [data-level="4"] { background:color-mix(in srgb,var(--signal) 60%,white); }
+.lab-grid button:is(:hover,:focus-visible,[tabindex="0"]) { outline:1.5px solid var(--ink); outline-offset:-1px; }
+.lab-caption output { color:var(--tone); font-size:11.5px; font-weight:600; }
+.lab-scale { display:inline-flex; align-items:center; gap:2px; font-size:10px; }
+.coding-box .lab-scale i { width:9px; height:9px; border:none; border-radius:2px; }
+.lab-details { margin-top:16px; }
+.lab-details h4 { margin-bottom:7px; }
+.lab-details a { min-height:30px; font-size:12.5px; }
+.lab-details a span { margin-left:auto; font-size:11px; color:var(--muted); flex-shrink:0; }
+.lab-details a b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lab-breakdown { margin:12px 0 8px; background:var(--surface-2); height:7px; display:flex; border-radius:2px; overflow:hidden; }
+.lab-breakdown i:first-child,.lab-key span:first-child::before { background:#12ab85; }
+.lab-breakdown i:nth-child(2),.lab-key span:nth-child(2)::before { background:#efa41a; }
+.lab-breakdown i:last-child,.lab-key span:last-child::before { background:#e04d60; }
+.lab-key span::before { margin-right:5px; }
+.lab-key b { color:var(--ink); }
+@media(min-width:851px) and (max-height:920px) {
+  .lab-header { padding-block:10px; }
+  #lab-skyline { padding-block:13px 9px; }
+  .lab-profile { padding-block:10px 15px; }
+  .lab-profile dl { margin-block:14px; }
+  .lab-details { margin-top:13px; padding-top:10px; }
+}
+@media(pointer:coarse) {
+  .coding-box .lab-grid { grid-template-rows:repeat(7,24px); }
+}
+@media(max-width:850px) {
+  #coding-modal { padding:12px; }
+  .lab-grid { grid-template-rows:repeat(7,19px); }
+  .lab-scale { display:none; }
+  #lab-skyline text { font-size:13px; }
+  #lab-skyline .lab-num { font-size:16px; }
+}
+@media(max-width:700px) {
+  #coding-modal { padding:0; }
+  .coding-box { max-height:100dvh; border-radius:0; border:0; --gutter:16px; }
+  .lab-header { padding-block:10px; }
+  .lab-header h2 { font-size:19px; }
+  #lab-updated,#coding-refresh-btn span { display:none; }
+  .lab-header :is(button,.btn-box),.lab-edit { min-width:40px; height:40px; padding:0; }
+  .lab-profiles { grid-template-columns:minmax(0,1fr); }
+  #lab-lc { border:0; border-top:1px solid var(--border-strong); padding-bottom:max(22px,env(safe-area-inset-bottom)); }
+  .lab-profile input { font-size:16px; }
+  .lab-profile dd { font-size:22px; }
+  .lab-grid { grid-template-rows:repeat(7,22px); }
+  .coding-box h3 { font-size:17px; }
+  .lab-today strong { font-size:30px; }
+  #lab-skyline svg { margin-top:14px; }
+  .lab-details a { min-height:40px; }
+}
+@media(max-width:370px) {
+  .coding-box { --gutter:12px; }
+  .coding-box figcaption,.lab-profile dt,.coding-box .lab-key { font-size:11px; }
+  .coding-box .lab-today { gap:5px; }
+  .lab-today small { font-size:10px; }
+  .coding-box figcaption h3 { font-size:15px; }
+  #lab-skyline text { font-size:15px; }
+  #lab-skyline .lab-num { font-size:17px; }
+  .lab-today strong { font-size:24px; }
+  .lab-profile dd { font-size:18px; }
+  .lab-heading { gap:4px; }
+}
 </style>
 </head>
 <body>
@@ -5078,7 +5095,7 @@ html[data-theme="dark"] .archive-select {
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
       <span class="dock-tip">Account Sync</span>
     </button>
-    <button type="button" class="dock-btn" id="dock-theme" onclick="toggleTheme()" aria-label="Toggle Color Theme">
+    <button type="button" class="dock-btn" id="dock-theme" onclick="toggleTheme(this, event)" aria-label="Toggle Color Theme">
       <svg id="dock-theme-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       <span class="dock-tip" id="dock-theme-tip">Dark Mode</span>
     </button>
@@ -5101,14 +5118,14 @@ html[data-theme="dark"] .archive-select {
     <button type="button" class="brand-mark" id="brand-home-btn" onclick="goHome()" title="Go to Home Page" aria-label="Go to SHIV Home Page">SHIV</button>
     <div class="brand-meta">
       <div class="brand-title" id="nav-title">SHIV · Academic Excellence</div>
-      <div class="brand-sub" id="nav-sub">Multi-College Study Portal · Live Archive: B.Tech CSE Sem 4</div>
+      <div class="brand-sub" id="nav-sub">Multi-College Study Hub · Live: PSIT Kanpur (Autonomous)</div>
     </div>
   </div>
   <div class="topbar-right">
     <div class="stat-pill hide-sm hide-md" id="nav-progress-pill">Syllabus: 0% Done</div>
     <div class="sync-pill hide-sm" id="sync-pill" title="Storage sync status">Local Guest</div>
     <button class="btn-box btn-accent" id="auth-btn" onclick="handleAuthHeaderClick()">Sign In</button>
-    <button class="btn-box" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle color theme"><span class="theme-ico">🌙</span><span class="theme-lbl"> Dark</span></button>
+    <button class="btn-box" id="theme-toggle" onclick="toggleTheme(this, event)" aria-label="Toggle color theme"><span class="theme-ico">🌙</span><span class="theme-lbl"> Dark</span></button>
     <button type="button" class="btn-box shiv-ai-fab" id="shiv-ai-fab" onclick="toggleShivAi(undefined, this)" aria-label="Open Shiv AI Tutor">
       <svg class="trishul-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 2.5v19"/>
@@ -5235,7 +5252,7 @@ html[data-theme="dark"] .archive-select {
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
           <span>Account &amp; Cloud Sync</span>
         </button>
-        <button type="button" class="mdrawer-item" id="mdrawer-theme" onclick="toggleTheme()">
+        <button type="button" class="mdrawer-item" id="mdrawer-theme" onclick="toggleTheme(this, event)">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/></svg>
           <span id="mdrawer-theme-lbl">Switch Theme Mode</span>
         </button>
@@ -5277,51 +5294,22 @@ html[data-theme="dark"] .archive-select {
 <!-- CODING LAB & STREAK TRACKER MODAL -->
 <dialog id="coding-modal" class="modal-backdrop" aria-labelledby="coding-modal-title" onclick="if(event.target===this) CodingArena.close()">
   <section class="coding-box">
-    <div class="account-hdr" style="margin-bottom:0; padding-bottom:12px;">
-      <div>
-        <div class="auth-kicker" style="margin-bottom:6px;">GitHub OAuth · LeetCode Live</div>
-        <h2 id="coding-modal-title" style="margin:0; font-size:20px;">Coding Lab &amp; Streak Activity</h2>
-      </div>
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn-box" id="coding-refresh-btn" onclick="CodingArena.fetchProfiles(true)">↻ Refresh Stats</button>
-        <button type="button" class="btn-box btn-dark" onclick="CodingArena.close()">✕ Close</button>
+    <header class="lab-header">
+      <h2 id="coding-modal-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6l-6 6 6 6M17 6l6 6-6 6M14 3l-4 18"/></svg>Coding Lab</h2>
+      <span id="lab-updated" class="lab-muted" role="status"></span>
+      <button type="button" class="btn-box" id="coding-refresh-btn" onclick="CodingArena.fetchProfiles(true)" aria-label="Refresh statistics">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v6h-6M4 20v-6h6M20 10a8 8 0 0 0-15-2m-1 6a8 8 0 0 0 15 2"/></svg><span>Refresh</span>
+      </button>
+      <button type="button" class="lab-close" aria-label="Close Coding Lab" onclick="CodingArena.close()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    </header>
+    <div class="lab-scroll">
+      <div id="lab-notice" role="alert" hidden></div>
+      <figure id="lab-skyline"></figure>
+      <div class="lab-profiles">
+        <section class="lab-profile" id="lab-gh" aria-label="GitHub"></section>
+        <section class="lab-profile" id="lab-lc" aria-label="LeetCode"></section>
       </div>
     </div>
-
-    <div class="coding-cadence-card" id="coding-2d-cadence"></div>
-
-    <form id="coding-handle-form" class="coding-grid-2" onsubmit="CodingArena.saveHandles(event)">
-      <div class="coding-card">
-        <div class="coding-card-top">
-          <div>
-            <strong style="font-size:14px;">GitHub Profile</strong>
-            <div class="mono" style="font-size:11px; color:var(--muted);" id="coding-gh-auth-note">Official OAuth or public username</div>
-          </div>
-          <span class="streak-pill" id="coding-gh-today-pill">Connect handle</span>
-        </div>
-        <div class="coding-handle-row">
-          <input id="coding-gh-input" class="auth-input" type="text" maxlength="100" placeholder="username or github.com/user" autocomplete="off" />
-          <button type="submit" class="btn-box btn-accent" id="coding-save-btn">Save &amp; Sync</button>
-        </div>
-        <div id="coding-gh-oauth-row"></div>
-        <div id="coding-gh-body"></div>
-      </div>
-
-      <div class="coding-card">
-        <div class="coding-card-top">
-          <div>
-            <strong style="font-size:14px;">LeetCode Public Stats</strong>
-            <div class="mono" style="font-size:11px; color:var(--muted);">Public username or leetcode.com/u/... URL</div>
-          </div>
-          <span class="streak-pill" id="coding-lc-today-pill">Connect handle</span>
-        </div>
-        <div class="coding-handle-row">
-          <input id="coding-lc-input" class="auth-input" type="text" maxlength="120" placeholder="username or leetcode.com/u/handle" autocomplete="off" />
-          <button type="submit" class="btn-box btn-accent">Fetch</button>
-        </div>
-        <div id="coding-lc-body"></div>
-      </div>
-    </form>
   </section>
 </dialog>
 
@@ -5333,7 +5321,7 @@ html[data-theme="dark"] .archive-select {
     <div class="tour-top">
       <span class="tour-step-pill" id="tour-step-pill"><span class="tour-live-dot"></span><span id="tour-step-label">STEP 01 / 08</span></span>
       <div style="display:flex; align-items:center; gap:6px;">
-        <button type="button" class="mini-btn tour-theme-peek" id="tour-theme-btn" onclick="toggleTheme()" title="Compare Light and Dark Tour styles">🌓 Dark Preview</button>
+        <button type="button" class="mini-btn tour-theme-peek" id="tour-theme-btn" onclick="toggleTheme(this, event)" title="Compare Light and Dark Tour styles">🌓 Dark Preview</button>
         <button type="button" class="mini-btn" onclick="ShivGuider.skip()" aria-label="Skip guided tour">✕</button>
       </div>
     </div>
@@ -5720,6 +5708,341 @@ html[data-theme="dark"] .archive-select {
   </div>
 </aside>
 
+<!-- NON-BLOCKING BACKGROUND DELIVERY PILL & ERROR RECOVERY POPUP -->
+<div id="bg-task-pill" class="bg-task-pill" role="status" aria-live="polite" hidden>
+  <span class="bg-task-spinner" aria-hidden="true"></span>
+  <span id="bg-task-text">Delivering in background…</span>
+</div>
+
+<dialog id="bg-error-modal" class="modal-backdrop" aria-labelledby="bg-err-title" onclick="if(event.target===this) BgSubmit.closeError()">
+  <section class="account-box" style="max-width:460px; border-left:3px solid var(--danger);">
+    <div class="account-hdr" style="margin-bottom:0; padding-bottom:10px;">
+      <div>
+        <div class="auth-kicker" style="margin-bottom:5px; color:var(--danger);">Delivery Failed</div>
+        <h2 id="bg-err-title" style="margin:0; font-size:18px;">Submission Could Not Be Sent</h2>
+      </div>
+      <button type="button" class="btn-box" onclick="BgSubmit.closeError()">✕ Close</button>
+    </div>
+    <p id="bg-err-msg" style="margin:8px 0; font-size:13.5px; color:var(--ink-2); line-height:1.55;"></p>
+    <div id="bg-err-preview" class="mono" style="font-size:11.5px; padding:9px 11px; border:1px solid var(--border); border-radius:var(--r-xs); background:var(--surface-2); color:var(--muted); max-height:90px; overflow-y:auto; white-space:pre-wrap; word-break:break-word;"></div>
+    <div style="display:flex; align-items:center; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-top:12px;">
+      <button type="button" class="btn-box" onclick="BgSubmit.closeError()">Dismiss</button>
+      <button type="button" class="btn-box" id="bg-err-restore-btn" onclick="BgSubmit.restore()">✎ Restore to Form</button>
+      <button type="button" class="btn-box btn-accent" id="bg-err-retry-btn" onclick="BgSubmit.retry()">↻ Retry Sending</button>
+    </div>
+  </section>
+</dialog>
+
+<div id="theme-energy-ring" class="theme-energy-ring" aria-hidden="true"></div>
+
+<script>
+// Coding Lab — all day boundaries match the profile API (UTC).
+const CodingArena = (() => {
+  const byId = id => document.getElementById(id);
+  const day = 86400000;
+  const dateKey = offset => new Date(Date.now() + offset * day).toISOString().slice(0, 10);
+  const formatter = new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"short", timeZone:"UTC" });
+  const pretty = date => formatter.format(new Date(date));
+  const format = n => Number(n || 0).toLocaleString("en-US");
+  const levels = ["No activity", "Light activity", "Moderate activity", "High activity", "Very high activity"];
+  const handles = () => ({
+    github: (state.coding?.github || state.user?.githubHandle || "").trim(),
+    leetcode: (state.coding?.leetcode || "").trim()
+  });
+  const key = () => JSON.stringify(handles());
+  const compact = matchMedia("(max-width: 700px)");
+  let data, loadedKey, pending, timer, renderedDay;
+  const editing = new Set();
+  const visible = () => byId("coding-modal").open;
+  const paths = {
+    github: '<path fill="currentColor" stroke="none" d="M12 1a11 11 0 0 0-3.48 21.44c.55.1.75-.24.75-.53v-2.07c-3.06.66-3.7-1.3-3.7-1.3-.5-1.28-1.22-1.62-1.22-1.62-1-.68.07-.67.07-.67 1.1.08 1.68 1.13 1.68 1.13.98 1.68 2.58 1.2 3.2.91.1-.71.39-1.2.7-1.47-2.44-.28-5-1.22-5-5.44 0-1.2.42-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.91 0 0 .93-.3 3.03 1.13a10.5 10.5 0 0 1 5.5 0c2.1-1.43 3.03-1.13 3.03-1.13.6 1.5.22 2.63.11 2.9.7.78 1.13 1.76 1.13 2.96 0 4.23-2.57 5.16-5.02 5.43.4.34.75 1.01.75 2.04v3.06c0 .3.2.64.76.53A11 11 0 0 0 12 1Z"/>',
+    leetcode: '<path stroke-width="3" d="M18 2 5 15q-1 1.5 1 3.5L9 21q3 2.5 6 0l3-3M8 12l2-2q3-3 6 0l2 2" stroke="#efa11c"/><path stroke-width="3" d="M8 12l-3 3q-1 1.5 1 3.5L8 20M12 15h9"/>',
+    arrow: '<path d="M5 19 19 5M6 5h13v13"/>',
+    edit: '<path d="M4 16 16 4q2-2 4 0t0 4L8 20l-5 1zM14 6l4 4"/>'
+  };
+  const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths[name]}</svg>`;
+  const link = (url, body) => `<a href="${escHtml(/^https:\/\//i.test(url) ? url : "#")}" target="_blank" rel="noopener noreferrer">${body}${icon("arrow")}</a>`;
+
+  function series(source, length) {
+    const gh = source === "github";
+    const rows = gh ? data?.github?.days84 : data?.leetcode?.calendarDays;
+    const map = new Map((rows || []).map(row => [row.date, row]));
+    return Array.from({ length }, (_, i) => {
+      const date = dateKey(i + 1 - length);
+      const row = map.get(date);
+      const level = row?.level ?? (gh ? null : 0);
+      const value = gh ? level : row ? row.count : 0;
+      const label = value == null ? "Unavailable" : gh ? levels[level] : `${value} submission${value === 1 ? "" : "s"}`;
+      return { date, level, value, label };
+    });
+  }
+
+  // Each tower has the same footprint. Only the facade height encodes the day's value.
+  function tower(d, i, max, today) {
+    const x = i * 64 + 32;
+    const h = d.value ? Math.round(104 * d.value / max) + 6 : 0;
+    const windows = Array.from({length: Math.floor((h - 3) / 9)}, (_, r) =>
+      [0,1,2,3].map(c => `<rect x="${-16+c*7}" y="${-h+5+r*9}" width="4" height="4" opacity="${(r*11+c*5+i)%7 < 3 ? .25 : .77}"/>`).join("")
+    ).join("");
+    return `<g transform="translate(${x} 154)" class="${today ? "lab-last" : ""}">
+      <path d="M-20 0h30l23-12H3Z" fill="currentColor" opacity=".09"/>
+      ${h ? `<rect x="-20" y="-${h}" width="30" height="${h}" fill="url(#lab-face)"/>
+        <path d="M10 0l11-7v-${h}l-11 7Z" fill="var(--side)"/>
+        <g fill="var(--light)">${windows}</g>
+        <path d="M14 -5v-${h-4}m3 2v${h-4}" fill="none" stroke="var(--light)" opacity=".25"/>
+        <path d="M-20 -${h}h30l11-7h-30Z" fill="var(--roof)" stroke="var(--side)" stroke-opacity=".3"/>
+        <path d="M-20 -${h}h30" stroke="var(--light)"/>` :
+        '<path d="M-20 0h30l11-7H-9Z" fill="currentColor" opacity=".14"/>'}
+      <text y="${-h-14}" class="lab-num">${d.value ?? "–"}</text>
+      <text y="22">${today ? "Today" : pretty(d.date)}</text>
+    </g>`;
+  }
+
+  function drawSkyline() {
+    const lc = data?.leetcode?.found && Array.isArray(data.leetcode.calendarDays);
+    const gh = data?.github?.days84?.length;
+    const sample = !lc && !gh;
+    const source = lc || sample ? "leetcode" : "github";
+    const n = compact.matches ? 7 : 14;
+    const width = n * 64;
+    const rows = series(source, n);
+    if (sample) rows.forEach((row, i) => row.value = [1,3,5,2,0,4,7,3,1,6,4,8,2,5][14-n+i]);
+    const max = source === "github" ? 4 : Math.max(1, ...rows.map(d => d.value || 0));
+    const last = rows[n-1];
+    const label = lc ? "LeetCode submissions" : "GitHub activity";
+    const empty = !handles().github && !handles().leetcode;
+    const title = sample ? (empty ? "Your daily activity" : pending ? "Loading activity…" : "Activity unavailable") : label;
+    const detail = sample ? (empty ? "Enter a profile below to see your daily stats." : "Daily stats will appear here.") :
+      `${pretty(rows[0].date)} – ${pretty(last.date)} · UTC`;
+    const figure = byId("lab-skyline");
+    figure.className = "lab-" + source + (sample ? " lab-sample" : "");
+    figure.innerHTML = `<figcaption>
+      <div><h3>${title}</h3><span>${detail}</span></div>
+      ${sample ? '<span class="lab-example">Example</span>' :
+        `<div class="lab-today"><strong>${lc ? last.value ?? "–" : last.value == null ? "–" : last.value+"/4"}</strong>
+        <span>${lc ? "Today" : "Level today"}<small id="lab-reset"></small></span></div>`}
+    </figcaption>
+    <svg viewBox="0 0 ${width} 187" role="img" aria-label="${sample ? "Example skyline" : rows.map(d => pretty(d.date)+": "+d.label).join(", ")}" focusable="false">
+      <defs>
+        <linearGradient id="lab-face" x2="0" y2="1"><stop stop-color="var(--front)"/><stop offset="1" stop-color="var(--base)"/></linearGradient>
+        <pattern id="lab-grid" width="32" height="9" patternUnits="userSpaceOnUse"><path d="M0 9L15 0M0 0H32" stroke="currentColor" stroke-width="1.3" fill="none"/></pattern>
+      </defs>
+      <rect x="${width-61}" y="2" width="58" height="182" rx="5" fill="var(--front)" opacity=".12"/>
+      <path d="M0 41h${width}M0 76h${width}M0 111h${width}M0 146h${width}" stroke="currentColor" stroke-dasharray="2 5" opacity=".15"/>
+      <rect y="136" width="${width}" height="24" fill="url(#lab-grid)" opacity=".12"/>
+      ${rows.map((d,i) => tower(d,i,max,i === n-1)).join("")}
+    </svg>`;
+    tick();
+  }
+
+  function calendar(source) {
+    const github = source === "github";
+    if (github && !data.github.days84?.length) return '<p>Contribution history is unavailable.</p>';
+    const weeks = github ? 12 : 10;
+    const offset = (new Date().getUTCDay()+6)%7;
+    const rows = series(source, weeks*7 - 6 + offset);
+    const cells = rows.map(({date,level,label},i) =>
+      `<button type="button" data-level="${level ?? "missing"}" tabindex="${i===rows.length-1 ? 0 : -1}" aria-label="${pretty(date)} · ${label}"></button>`
+    ).join("");
+    return `<div class="lab-history">
+      <div class="lab-caption"><b>${github ? "Contributions" : "Submissions"}</b><span>${pretty(rows[0].date)} – ${pretty(dateKey(0))}</span></div>
+      <div class="lab-days"><div aria-hidden="true"><span>Mon</span><span>Wed</span><span>Fri</span><span>Sun</span></div>
+        <div class="lab-grid" role="group" aria-label="Daily activity, UTC. Use arrow keys to explore." style="--weeks:${weeks}">${cells}</div>
+      </div>
+      <div class="lab-caption"><output>${pretty(dateKey(0))} · ${rows.at(-1).label}</output>
+        <span class="lab-scale" aria-hidden="true">Less ${[0,1,2,3,4].map(i => `<i data-level="${i}"></i>`).join("")} More</span>
+      </div>
+    </div>`;
+  }
+
+  function bindGrid(panel) {
+    const grid = panel.querySelector(".lab-grid");
+    if (!grid) return;
+    const output = panel.querySelector("output");
+    function select(cell) {
+      if (!cell?.matches("button")) return;
+      grid.querySelector('[tabindex="0"]').tabIndex = -1;
+      cell.tabIndex = 0;
+      output.value = cell.getAttribute("aria-label");
+    }
+    grid.addEventListener("focusin", e => select(e.target));
+    grid.onclick = e => select(e.target);
+    grid.onpointerover = e => {
+      if (e.target.matches("button")) output.value = e.target.getAttribute("aria-label");
+    };
+    grid.onpointerleave = () => select(grid.querySelector('[tabindex="0"]'));
+    grid.onkeydown = e => {
+      const delta = {ArrowRight:7, ArrowLeft:-7, ArrowUp:-1, ArrowDown:1}[e.key];
+      if (!delta) return;
+      e.preventDefault();
+      grid.children[Array.prototype.indexOf.call(grid.children,e.target)+delta]?.focus();
+    };
+  }
+
+  function metrics(source, p) {
+    const list = source === "github"
+      ? [["Repositories", format(p.publicRepos)], ["Streak", p.days84?.length ? p.currentStreak+"d" : "–"], ["Active days · 1y", p.days84?.length ? format(p.activeDaysLastYear) : "–"]]
+      : [["Solved", format(p.solved?.all)], ["Streak", format(p.streak)+"d"], ["Global rank", p.ranking ? "#"+format(p.ranking) : "–"]];
+    return `<dl>${list.map(([key,val]) => `<div><dt>${key}</dt><dd>${val}</dd></div>`).join("")}</dl>`;
+  }
+
+  function extras(source, p) {
+    if (source === "github") {
+      return `<h4>Recent repositories</h4>${p.repos?.slice(0,3).map(r => link(r.url,
+        `<b>${escHtml(r.name)}</b><span>${escHtml(r.language)} · ☆ ${format(r.stars)}</span>`
+      )).join("") || "<p>No public repositories to show.</p>"}`;
+    }
+    const types = ["Easy","Medium","Hard"];
+    const solved = p.solved || {};
+    return `<h4>Problems solved</h4>
+      <div class="lab-breakdown">${types.map(t => `<i style="flex:${Number(solved[t.toLowerCase()])||0}"></i>`).join("")}</div>
+      <div class="lab-key">${types.map(t => `<span>${t} <b>${format(solved[t.toLowerCase()])}</b></span>`).join("")}</div>`;
+  }
+
+  function renderPanel(source) {
+    const gh = source === "github";
+    const id = gh ? "gh" : "lc";
+    const name = gh ? "GitHub" : "LeetCode";
+    const handle = handles()[source];
+    const panel = byId("lab-"+id);
+    const p = data?.[source];
+    const editMode = editing.has(source) || !handle || (!pending && !p?.found);
+    const field = "coding-"+id+"-input";
+    const draft = byId(field)?.value;
+    const oauth = gh && state.user?.githubHandle;
+    const connected = gh && state.backendConfigured && !oauth;
+    const daily = p?.daily;
+    const status = p?.found && (!gh || p.days84?.length)
+      ? `<span class="lab-status ${p.todayActive ? "done" : ""}">${p.todayActive ? "Active today" : "No activity today"}</span>` : "";
+    panel.innerHTML = `<div class="lab-heading">
+      <h3>${icon(source)}${name}</h3>${status}
+      ${handle && !editMode ? `<button type="button" class="lab-edit" aria-label="Edit ${name} username" onclick="CodingArena.edit('${source}')">${icon("edit")}</button>` : ""}
+    </div>
+    ${editMode ? `<form onsubmit="CodingArena.save(event,'${source}')">
+      <label for="${field}">${name} username or profile URL</label>
+      <div><input type="text" class="auth-input" autocapitalize="off" spellcheck="false" id="${field}" maxlength="140" placeholder="${gh ? "github.com/" : "leetcode.com/u/"}username" value="${escHtml(draft ?? handle)}" ${!handle ? "required" : ""}>
+      <button class="btn-box btn-accent" type="submit">${handle ? "Save" : "Load"}</button></div>
+      ${editing.has(source) ? `<div><button class="mini-btn" type="button" onclick="CodingArena.edit('${source}',true)">Cancel</button><small>Clear and save to ${oauth ? "use your linked GitHub account" : "remove"}.</small></div>` : ""}
+    </form>` : ""}
+    ${p?.found ? `<div class="lab-identity">${link(p.profileUrl, "@"+escHtml(p.handle))}</div>` : ""}
+    ${p?.error ? `<p role="alert">${escHtml(p.error)}</p>` : ""}
+    ${!handle ? `<p>${gh ? "See your contribution history, streak and recent repositories." : "Track daily submissions, solved problems and your global rank."}</p>` : ""}
+    ${handle && pending && !p ? '<p>Loading profile…</p>' : ""}
+    ${p?.found ? metrics(source,p) + calendar(source) + '<div class="lab-details">'+extras(source,p)+'</div>' : ""}
+    ${daily ? `<div class="lab-details"><h4>Daily challenge</h4>${link(daily.url, `<b>${escHtml(daily.title)}</b><span>${escHtml(daily.difficulty)}</span>`)}</div>` : ""}
+    ${oauth ? `<small>GitHub linked · @${escHtml(oauth)}</small>` : connected ? `<button type="button" class="mini-btn" onclick="CodingArena.close(); ${state.user ? "linkGitHubAccount()" : "handleGitHubSignIn()"}">Connect with GitHub</button>` : ""}`;
+    bindGrid(panel);
+  }
+
+  function tick() {
+    const el = byId("lab-reset");
+    if (!el) return;
+    const minutes = Math.ceil((Date.parse(dateKey(1))-Date.now()) / 60000);
+    el.textContent = `Resets in ${Math.floor(minutes/60)}h ${minutes%60}m`;
+  }
+
+  function render() {
+    const input = document.activeElement;
+    const field = input.closest("#coding-modal input") && input.id;
+    const pos = field && input.selectionStart;
+    renderedDay = dateKey(0);
+    drawSkyline();
+    renderPanel("github");
+    renderPanel("leetcode");
+    if (field && byId(field)) {
+      byId(field).focus({preventScroll:true});
+      byId(field).setSelectionRange(pos,pos);
+    }
+    byId("coding-refresh-btn").disabled = !!pending || !Object.values(handles()).some(Boolean);
+    byId("lab-updated").textContent = pending ? "Updating…" : data?.fetchedAt ?
+      "Updated "+new Date(data.fetchedAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}) : "";
+  }
+
+  function edit(source,cancel=false) {
+    if (cancel) editing.delete(source);
+    else editing.add(source);
+    renderPanel(source);
+    const panel = byId(source === "github" ? "lab-gh" : "lab-lc");
+    panel.querySelector(cancel ? ".lab-edit" : "input")?.focus();
+  }
+
+  function save(e, source) {
+    e.preventDefault();
+    const input = e.target.querySelector("input");
+    if (!input.value.trim() && !handles()[source]) { input.value = ""; input.reportValidity(); return; }
+    state.coding = {...state.coding, [source]:input.value.trim()};
+    saveJson(KEY_CODING, state.coding);
+    if (state.user) {
+      recordProgressEdit();
+      scheduleCloudSync();
+    }
+    editing.delete(source);
+    input.value = handles()[source];
+    fetchProfiles(true);
+  }
+
+  async function fetchProfiles(force=false) {
+    pending?.abort();
+    pending = null;
+    const next = key();
+    if (next !== loadedKey || renderedDay !== dateKey(0)) data = null;
+    const notice = byId("lab-notice");
+    notice.hidden = true;
+    if (!Object.values(handles()).some(Boolean)) return render();
+    const request = pending = new AbortController();
+    render();
+    try {
+      const params = new URLSearchParams(handles());
+      if (force) params.set("refresh","1");
+      const response = await fetch("/api/coding-profile?"+params,{signal:request.signal});
+      const result = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.error || "Unable to load profiles.");
+      if (pending !== request || key() !== next) return;
+      data = result;
+      loadedKey = next;
+    } catch (err) {
+      if (request.signal.aborted) return;
+      notice.textContent = err instanceof SyntaxError || err instanceof TypeError ? "Could not load profiles. Try refreshing." : err.message;
+      notice.hidden = false;
+    } finally {
+      if (pending === request) {
+        pending = null;
+        render();
+      }
+    }
+  }
+
+  function open() {
+    showDialog("coding-modal");
+    updateDockState();
+    byId("coding-modal").querySelector(".lab-scroll").scrollTop = 0;
+    if (!data || loadedKey !== key() || renderedDay !== dateKey(0) || Date.now()-Date.parse(data.fetchedAt)>300000) fetchProfiles();
+    else render();
+    clearInterval(timer);
+    timer = setInterval(() => renderedDay !== dateKey(0) ? fetchProfiles(true) : tick(), 30000);
+  }
+
+  function close() {
+    clearInterval(timer);
+    pending?.abort();
+    pending = null;
+    editing.clear();
+    byId("lab-gh").replaceChildren();
+    byId("lab-lc").replaceChildren();
+    hideDialog("coding-modal");
+    updateDockState();
+  }
+
+  function reset() {
+    if (visible()) close();
+    data = loadedKey = null;
+    byId("lab-skyline").replaceChildren();
+    byId("lab-notice").hidden = true;
+  }
+  compact.addEventListener("change", () => { if (visible()) drawSkyline(); });
+  return {open, close, reset, save, edit, fetchProfiles};
+})();
+</script>
 <script>
 const DATA = window.SEM4_DATA || {};
 const SUBJECT_ORDER = ["coa", "da", "dbms", "human_values", "python", "statistics"];
@@ -5895,6 +6218,10 @@ let state = {
   viewMode: "hub", // "auth" | "hub" | "subject"
   currentSubj: null,
   activeTab: "syllabus", // "syllabus" | "unit1".."unit5" | "bonus"
+  selectedCollege: "psit-autonomous",
+  selectedSemester: "btech-cse-sem4",
+  selectedBranch: "core", // "core" | "specialization"
+  tabAnimDir: "next", // "next" | "prev"
   animateRoute: "view", // "view" | "forward" | "back" | "tab" | null
   searchQuery: "",
   marksFilter: "all", // "all", "rep" or exact marks
@@ -5987,7 +6314,6 @@ function applyTheme(t, skipSync) {
   if (dockTip) dockTip.textContent = t === "dark" ? "Light Mode" : "Dark Mode";
   const mDrawerLbl = document.getElementById("mdrawer-theme-lbl");
   if (mDrawerLbl) mDrawerLbl.textContent = t === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode";
-  if (typeof CodingArena !== "undefined") CodingArena.refreshTheme();
   if (typeof ShivGuider !== "undefined") ShivGuider.refreshTheme();
   if (!skipSync && state.user) {
     recordProgressEdit();
@@ -5995,8 +6321,79 @@ function applyTheme(t, skipSync) {
   }
 }
 
-function toggleTheme() {
-  applyTheme(state.theme === "dark" ? "light" : "dark");
+let themeSweepActive = false;
+function toggleTheme(triggerEl, ev) {
+  const next = state.theme === "dark" ? "light" : "dark";
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ring = document.getElementById("theme-energy-ring");
+
+  if (reduced || typeof document.startViewTransition !== "function" || themeSweepActive) {
+    applyTheme(next);
+    return;
+  }
+
+  let cx = window.innerWidth - 90;
+  let cy = 28;
+  if (ev && Number.isFinite(ev.clientX) && Number.isFinite(ev.clientY) && (ev.clientX > 0 || ev.clientY > 0)) {
+    cx = ev.clientX;
+    cy = ev.clientY;
+  } else {
+    const srcEl = (triggerEl && triggerEl.getBoundingClientRect) ? triggerEl : (document.getElementById("theme-toggle")?.offsetParent ? document.getElementById("theme-toggle") : document.getElementById("dock-theme"));
+    const rect = srcEl?.getBoundingClientRect?.();
+    if (rect && rect.width > 0) {
+      cx = rect.left + rect.width * 0.5;
+      cy = rect.top + rect.height * 0.5;
+    }
+  }
+
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const maxR = Math.ceil(Math.hypot(Math.max(cx, vw - cx), Math.max(cy, vh - cy))) + 16;
+  const html = document.documentElement;
+
+  themeSweepActive = true;
+  html.style.setProperty("--vt-cx", `${cx}px`);
+  html.style.setProperty("--vt-cy", `${cy}px`);
+  html.style.setProperty("--vt-r", "0px");
+  html.setAttribute("data-vt-dir", next === "dark" ? "to-dark" : "to-light");
+  if (ring) {
+    ring.className = "theme-energy-ring " + (next === "dark" ? "to-dark" : "to-light");
+    ring.style.display = "none";
+  }
+
+  html.classList.add("is-theme-switching");
+  const vt = document.startViewTransition(() => {
+    applyTheme(next);
+    if (ring) ring.style.display = "block";
+  });
+
+  vt.ready.then(() => {
+    const timing = { duration: 640, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "both" };
+    html.animate(
+      { clipPath: [`circle(0px at ${cx}px ${cy}px)`, `circle(${maxR}px at ${cx}px ${cy}px)`] },
+      { ...timing, pseudoElement: "::view-transition-new(root)" }
+    );
+    if (ring) {
+      html.animate(
+        {
+          "--vt-r": ["0px", `${maxR}px`],
+          opacity: [0.95, 1, 0.92, 0],
+        },
+        { ...timing, pseudoElement: "::view-transition-new(theme-frontier)" }
+      );
+    }
+  }).catch(() => {});
+
+  vt.finished.finally(() => {
+    if (ring) {
+      ring.style.display = "none";
+      ring.className = "theme-energy-ring";
+    }
+    html.removeAttribute("data-vt-dir");
+    html.style.removeProperty("--vt-r");
+    html.classList.remove("is-theme-switching");
+    themeSweepActive = false;
+  });
 }
 
 function toggleMobileDrawer(forceOpen) {
@@ -6617,6 +7014,7 @@ async function handleAuthSubmit(e) {
 }
 
 function clearAccountWorkspace() {
+  CodingArena.reset();
   DailyTasks.reset();
   aiRequest?.abort();
   aiRequest = null;
@@ -6925,7 +7323,7 @@ function updateGlobalNavProgress() {
 
 function triggerAnim(el, cls) {
   if (!el || !cls) return;
-  el.classList.remove("view-enter", "view-enter-forward", "view-enter-back", "view-leave", "tab-enter");
+  el.classList.remove("view-enter", "view-enter-forward", "view-enter-back", "view-leave", "tab-enter", "tab-enter-next", "tab-enter-prev");
   void el.offsetWidth;
   el.classList.add(cls);
 }
@@ -6945,35 +7343,18 @@ function setSubjectBodyTheme(themeClass) {
 }
 
 function navigateToView(targetMode, dir) {
-  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const currentEl = getActiveViewElement();
-  const applyTarget = () => {
-    state.viewMode = targetMode;
-    if (targetMode !== "subject") {
-      state.currentSubj = null;
-      setSubjectBodyTheme(null);
-    }
-    state.animateRoute = dir || "view";
-    window.scrollTo({ top: 0, behavior: "instant" });
-    renderCurrentView();
-  };
-
   if (viewTransitionTimer) {
     clearTimeout(viewTransitionTimer);
     viewTransitionTimer = null;
   }
-
-  if (!reducedMotion && currentEl && currentEl.style.display !== "none" && state.viewMode !== targetMode) {
-    currentEl.classList.remove("view-enter", "view-enter-forward", "view-enter-back");
-    void currentEl.offsetWidth;
-    currentEl.classList.add("view-leave");
-    viewTransitionTimer = setTimeout(() => {
-      currentEl.classList.remove("view-leave");
-      applyTarget();
-    }, 130);
-  } else {
-    applyTarget();
+  state.viewMode = targetMode;
+  if (targetMode !== "subject") {
+    state.currentSubj = null;
+    setSubjectBodyTheme(null);
   }
+  state.animateRoute = dir || "view";
+  window.scrollTo({ top: 0, behavior: "instant" });
+  renderCurrentView();
 }
 
 function openSubject(subjId, tab) {
@@ -6992,8 +7373,12 @@ function goHome() {
   navigateToView("hub", "back");
 }
 
+const TAB_ORDER_LIST = ["syllabus", "unit1", "unit2", "unit3", "unit4", "unit5", "bonus"];
 function switchTab(tabId) {
   const restoreFocus = document.activeElement?.classList.contains("unit-tab");
+  const prevIdx = TAB_ORDER_LIST.indexOf(state.activeTab);
+  const nextIdx = TAB_ORDER_LIST.indexOf(tabId);
+  state.tabAnimDir = (prevIdx >= 0 && nextIdx >= 0 && nextIdx < prevIdx) ? "prev" : "next";
   state.activeTab = tabId;
   state.animateRoute = "tab";
   state.searchQuery = "";
@@ -7044,7 +7429,7 @@ function renderCurrentView() {
     navTitle.textContent = `${s.name} (${s.code})`;
     navSub.textContent = `${s.papers.length} Exam Papers · ${s.totalQuestions} Questions`;
     renderSubjectWorkspace(s);
-    if (animMode === "tab") triggerAnim(document.getElementById("tab-content"), "tab-enter");
+    if (animMode === "tab") triggerAnim(document.getElementById("tab-content"), state.tabAnimDir === "prev" ? "tab-enter-prev" : "tab-enter-next");
     else if (animMode) triggerAnim(subView, enterClass);
   } else {
     document.body.classList.remove("is-auth-view");
@@ -7054,7 +7439,7 @@ function renderCurrentView() {
     subView.style.display = "none";
     hub.style.display = "block";
     navTitle.textContent = "SHIV · Academic Excellence";
-    navSub.textContent = "Open-Access Study Hub · Flagship Archive: AKTU B.Tech CSE Sem 4";
+    navSub.textContent = "Open-Access Study Hub · Live: PSIT Kanpur (Autonomous) · Sem 4";
     renderHub();
     if (animMode) triggerAnim(hub, enterClass);
     if (typeof ShivGuider !== "undefined") ShivGuider.maybeAutoStart();
@@ -7095,7 +7480,7 @@ function renderAuthView() {
         <div>
           <span class="auth-kicker">SHIV Organization · Wing 01: Academic Excellence</span>
           <h1>Academic Excellence, Organized for Every Semester</h1>
-          <p>An open study ecosystem under <strong>SHIV</strong> to master university syllabi, verified Past Exam Questions, coding streaks, and notes across colleges &amp; branches—starting with our flagship AKTU B.Tech CSE Sem 4 archive.</p>
+          <p>An open study ecosystem under <strong>SHIV</strong> to master autonomous college syllabi, verified Past Exam Questions, coding streaks, and notes across branches &amp; semesters—starting with our flagship PSIT Kanpur (Autonomous) B.Tech CSE Sem 4 archive.</p>
         </div>
 
         <div class="auth-features">
@@ -7109,8 +7494,8 @@ function renderAuthView() {
           <div class="auth-feature-item">
             <div class="auth-feature-icon">02</div>
             <div>
-              <div class="auth-feature-title">Multi-College Scalable Hub</div>
-              <div class="auth-feature-desc">Currently featuring AKTU B.Tech CSE Sem 4—request any university, branch, or semester pack directly inside.</div>
+              <div class="auth-feature-title">Autonomous Core &amp; Specialization Archive</div>
+              <div class="auth-feature-desc">Currently featuring PSIT Kanpur (Autonomous) Core &amp; Specialization Sem 4—request any university, branch, or semester pack inside.</div>
             </div>
           </div>
           <div class="auth-feature-item">
@@ -7202,13 +7587,24 @@ function getStudentSubjectNote(s) {
 
 const ARCHIVE_CATALOG = [
   {
-    id: "psit-aktu",
-    label: "PSIT Kanpur (AKTU)",
+    id: "psit-autonomous",
+    label: "PSIT Kanpur (Autonomous)",
     semesters: [
       {
         id: "btech-cse-sem4",
         label: "B.Tech CSE · Sem 4",
-        subjects: null, // uses SUBJECT_ORDER; add future college/semester archives cleanly here
+        branches: [
+          {
+            id: "core",
+            label: "Core Branches",
+            subjects: SUBJECT_ORDER,
+          },
+          {
+            id: "specialization",
+            label: "Specialization Branches",
+            subjects: ["dbms", "da"],
+          },
+        ],
       },
     ],
   },
@@ -7217,27 +7613,44 @@ const ARCHIVE_CATALOG = [
 function getActiveArchiveSelection() {
   const college = ARCHIVE_CATALOG.find(c => c.id === state.selectedCollege) || ARCHIVE_CATALOG[0];
   const sem = college.semesters.find(s => s.id === state.selectedSemester) || college.semesters[0];
+  const branch = (sem.branches || []).find(b => b.id === state.selectedBranch) || sem.branches[0];
   state.selectedCollege = college.id;
   state.selectedSemester = sem.id;
-  return { college, sem, subjectIds: Array.isArray(sem.subjects) && sem.subjects.length ? sem.subjects : SUBJECT_ORDER };
+  state.selectedBranch = branch.id;
+  const subjectIds = Array.isArray(branch.subjects) && branch.subjects.length ? branch.subjects : SUBJECT_ORDER;
+  return { college, sem, branch, subjectIds };
 }
 
 function setArchiveCollege(collegeId) {
   const college = ARCHIVE_CATALOG.find(c => c.id === collegeId) || ARCHIVE_CATALOG[0];
   state.selectedCollege = college.id;
   state.selectedSemester = college.semesters[0].id;
-  renderHub();
+  state.selectedBranch = college.semesters[0].branches[0].id;
+  state.tabAnimDir = "next";
+  renderHub(true);
 }
 
 function setArchiveSemester(semId) {
   const college = ARCHIVE_CATALOG.find(c => c.id === state.selectedCollege) || ARCHIVE_CATALOG[0];
   const sem = college.semesters.find(s => s.id === semId) || college.semesters[0];
   state.selectedSemester = sem.id;
-  renderHub();
+  state.selectedBranch = sem.branches[0].id;
+  state.tabAnimDir = "next";
+  renderHub(true);
 }
 
-function renderHub() {
-  const { college, sem, subjectIds } = getActiveArchiveSelection();
+function setArchiveBranch(branchId) {
+  const prev = state.selectedBranch;
+  const { sem } = getActiveArchiveSelection();
+  const prevIdx = sem.branches.findIndex(b => b.id === prev);
+  const nextIdx = sem.branches.findIndex(b => b.id === branchId);
+  state.tabAnimDir = (prevIdx >= 0 && nextIdx >= 0 && nextIdx < prevIdx) ? "prev" : "next";
+  state.selectedBranch = (sem.branches.find(b => b.id === branchId) || sem.branches[0]).id;
+  renderHub(true);
+}
+
+function renderHub(animateGrid) {
+  const { college, sem, branch, subjectIds } = getActiveArchiveSelection();
   let totalPapers = 0, totalQs = 0, totalTopics = 0, totalCut = 0;
   subjectIds.forEach(k => {
     const s = DATA[k];
@@ -7254,6 +7667,9 @@ function renderHub() {
   ).join("");
   const semOpts = college.semesters.map(s =>
     `<option value="${escHtml(s.id)}" ${s.id === sem.id ? "selected" : ""}>${escHtml(s.label)}</option>`
+  ).join("");
+  const branchOpts = (sem.branches || []).map(b =>
+    `<option value="${escHtml(b.id)}" ${b.id === branch.id ? "selected" : ""}>${escHtml(b.label)}</option>`
   ).join("");
 
   const cardsHtml = subjectIds.map((k, idx) => {
@@ -7290,7 +7706,7 @@ function renderHub() {
       <div>
         <div class="hero-kicker">SHIV · Academic Excellence</div>
         <h1>Study Smarter Across Syllabi, PYQs &amp; Daily Streaks</h1>
-        <p>Track syllabus topics unit-by-unit, practise verified Past Exam Questions with Shiv AI explanations, link Email &amp; Telegram streak reminders, or request content for your own college &amp; semester.</p>
+        <p>Track syllabus topics unit-by-unit, practise verified Past Exam Questions for <strong>PSIT Kanpur (Autonomous)</strong> (autonomous curriculum, not AKTU) with Shiv AI explanations, link streak alerts, or request syllabi for your branch &amp; semester.</p>
       </div>
       <div class="hero-metrics">
         <div class="metric-cell"><div class="metric-num">${subjectIds.length}</div><div class="metric-lbl">Subjects</div></div>
@@ -7300,8 +7716,8 @@ function renderHub() {
     </div>
 
     <div class="section-heading-row">
-      <div class="archive-select-bar" role="group" aria-label="Select College and Semester Archive">
-        <span class="archive-kicker-tag">Active Archive</span>
+      <div class="archive-select-bar" role="group" aria-label="Select College, Semester, and Branch Archive">
+        <span class="archive-kicker-tag">Autonomous Syllabus</span>
         <div class="archive-select-wrap">
           <select id="archive-college-select" class="archive-select" aria-label="Select College" onchange="setArchiveCollege(this.value)">
             ${collegeOpts}
@@ -7312,18 +7728,27 @@ function renderHub() {
             ${semOpts}
           </select>
         </div>
+        <div class="archive-select-wrap">
+          <select id="archive-branch-select" class="archive-select" aria-label="Select Branch Track" onchange="setArchiveBranch(this.value)">
+            ${branchOpts}
+          </select>
+        </div>
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <button type="button" class="mini-btn" id="hub-coding-pill" onclick="CodingArena.open()">&lt;/&gt; Coding Lab</button>
         <button type="button" class="mini-btn" id="hub-alerts-pill" onclick="AlertsModal.open()">🔔 Alerts</button>
         <button type="button" class="mini-btn" id="hub-request-pill" onclick="RequestContentModal.open()">＋ Request Semester</button>
         <button type="button" class="mini-btn" id="hub-tour-pill" onclick="ShivGuider.start(true)">◈ Guide</button>
-        <span class="mono" style="font-size:12px; color:var(--muted);">Overall Progress: ${totalCut}/${totalTopics} Topics Done</span>
+        <span class="mono" style="font-size:12px; color:var(--muted);">Track Progress: ${totalCut}/${totalTopics} Done</span>
       </div>
     </div>
 
-    <div class="landing-grid">${cardsHtml}</div>
+    <div class="landing-grid" id="hub-landing-grid">${cardsHtml}</div>
   `;
+
+  if (animateGrid) {
+    triggerAnim(document.getElementById("hub-landing-grid"), state.tabAnimDir === "prev" ? "tab-enter-prev" : "tab-enter-next");
+  }
 }
 
 /* ================= VIEW 2: SUBJECT WORKSPACE ================= */
@@ -9769,7 +10194,8 @@ function createShivParticleEngine(canvas) {
     hem = mix(hem, smoothstep(-0.92, -0.62, aPos.y), uRows);
     darkLight *= hem * uDensity * (0.85 + 0.15 * sin(uTime * 1.3 + aSeed.x * 40.0));
 
-    float lightBase = (0.10 + 0.36 * rim + 0.18 * key * key + 0.28 * pow(bounce, 2.4)) * dimFactor;
+    // Give the lit surface and silhouette enough ink against the light drawer.
+    float lightBase = (0.23 + 0.54 * rim + 0.36 * key * key + 0.44 * pow(bounce, 2.4)) * dimFactor;
     float lightSig = (lightBase + glow * 0.92 + near * 0.55) * hem * uDensity;
     lightSig = mix(lightSig, 0.78 * open * core, isEye);
     lightSig *= fade * mix(0.22, 1.0, smoothstep(-0.2, 0.15, facing));
@@ -9781,9 +10207,9 @@ function createShivParticleEngine(canvas) {
     vec3 accentShade = mix(uGlowColor, uRimColor, clamp(rim * 0.64, 0.0, 1.0));
     vColor = mix(uBaseColor, accentShade, colorMix);
 
-    float lightSpread = mix(1.0, 1.36, uLightMode);
+    float lightSpread = mix(1.0, 1.52, uLightMode);
     gl_PointSize = max(1.0, uSize * lightSpread * (0.82 + 0.68 * finalLight) * persp * (0.75 + 0.5 * aSeed.y));
-    vAlpha = clamp(finalLight * mix(1.0, 0.88, uLightMode), 0.0, 1.0) * uFade;
+    vAlpha = clamp(finalLight, 0.0, 1.0) * uFade;
     vLightMode = uLightMode;
   }`;
 
@@ -9794,7 +10220,7 @@ function createShivParticleEngine(canvas) {
   varying float vLightMode;
   void main() {
     float d = length(gl_PointCoord - 0.5);
-    float inner = mix(0.22, 0.06, vLightMode);
+    float inner = mix(0.22, 0.21, vLightMode);
     float a = (1.0 - smoothstep(inner, 0.5, d)) * vAlpha;
     gl_FragColor = vec4(vColor * a, a);
   }`;
@@ -9992,9 +10418,9 @@ function createShivParticleEngine(canvas) {
       gl.uniform3f(uGlowColor, 0.93, 0.06, 0.10);
       gl.uniform3f(uRimColor, 0.98, 0.18, 0.22);
     } else {
-      gl.uniform3f(uBaseColor, 0.22, 0.31, 0.48);
-      gl.uniform3f(uGlowColor, 0.25, 0.38, 0.92);
-      gl.uniform3f(uRimColor, 0.04, 0.56, 0.72);
+      gl.uniform3f(uBaseColor, 0.045, 0.095, 0.30);
+      gl.uniform3f(uGlowColor, 0.20, 0.25, 0.94);
+      gl.uniform3f(uRimColor, 0.015, 0.40, 0.79);
     }
 
     for (let i = 0; i < patternKeys.length; i++) gl.uniform1f(PATTERNS[patternKeys[i]], weights[i]);
@@ -10547,7 +10973,7 @@ function openShivAiForQuestion(cardId, num, paperIndex = state.activeInstanceIdx
   };
   const useSearch = card.instances.length === 1 && cleanSearch && cleanSearch.length > cleanTitle.length + 12 && !cleanSearch.toLowerCase().startsWith(cleanTitle.toLowerCase().slice(0, 20));
   const qText = useSearch ? `${cleanTitle}\n(${cleanSearch})` : cleanTitle;
-  const autoPrompt = `Write an AKTU ${marks}-Mark exam answer for:\n${qText}${imgUrl ? "\n(Read the exact question & code/diagram from the attached exam paper image.)" : ""}`;
+  const autoPrompt = `Write a comprehensive ${marks}-Mark exam answer for PSIT Kanpur (Autonomous):\n${qText}${imgUrl ? "\n(Read the exact question & code/diagram from the attached exam paper image.)" : ""}`;
 
   state.aiDraft = "";
   toggleShivAi(true);
@@ -10743,7 +11169,7 @@ async function sendShivAiMessage(customText, opts = {}) {
     subjectCode: activeSubj.code,
     subjId: activeSubj.id,
     marks: "7/10",
-  } : { subjectName: "AKTU B.Tech Semester 4", marks: "Exam" });
+  } : { subjectName: "PSIT Kanpur (Autonomous) · Semester 4", marks: "Exam" });
 
   state.aiMessages.push({
     role: "user",
@@ -11528,6 +11954,7 @@ const dismissDialog = {
   "coding-modal": () => CodingArena.close(),
   "alerts-modal": () => AlertsModal.close(),
   "request-modal": () => RequestContentModal.close(),
+  "bg-error-modal": () => BgSubmit.closeError(),
   "feedback-modal": () => FeedbackModal.close(),
   "password-modal": () => document.getElementById("password-modal").focus(),
   "note-modal": closeNoteModal, "notebook-modal": closeNotebookModal,
@@ -11649,11 +12076,102 @@ document.addEventListener("error", event => {
   img.after(retry);
 }, true);
 
+const BgSubmit = (() => {
+  let inflight = 0;
+  let hideTimer = null;
+  let lastFailed = null;
+  const pill = () => document.getElementById("bg-task-pill");
+  const pillText = () => document.getElementById("bg-task-text");
+
+  function setPill(mode, msg, immediate) {
+    const p = pill();
+    const t = pillText();
+    if (!p || !t) return;
+    clearTimeout(hideTimer);
+    if (mode === "hide") {
+      p.classList.remove("open", "is-ok");
+      if (immediate) {
+        if (!inflight) p.hidden = true;
+        return;
+      }
+      hideTimer = setTimeout(() => { if (!inflight) p.hidden = true; }, 220);
+      return;
+    }
+    p.hidden = false;
+    p.classList.toggle("is-ok", mode === "ok");
+    t.textContent = msg || "";
+    requestAnimationFrame(() => p.classList.add("open"));
+    if (mode === "ok") {
+      hideTimer = setTimeout(() => { if (!inflight) setPill("hide"); }, 2200);
+    }
+  }
+
+  function showFailureModal(job, errMsg) {
+    lastFailed = job;
+    if (typeof job.onFailHideSource === "function") job.onFailHideSource();
+    const msgEl = document.getElementById("bg-err-msg");
+    const prevEl = document.getElementById("bg-err-preview");
+    const restoreBtn = document.getElementById("bg-err-restore-btn");
+    if (msgEl) msgEl.textContent = `${job.kindLabel} could not be sent in the background (${errMsg}). Your text is preserved below.`;
+    if (prevEl) prevEl.textContent = job.previewText || "(Submitted item)";
+    if (restoreBtn) restoreBtn.style.display = typeof job.onRestore === "function" ? "inline-flex" : "none";
+    showDialog("bg-error-modal");
+  }
+
+  function closeError() {
+    const m = document.getElementById("bg-error-modal");
+    if (m && m.open) hideDialog("bg-error-modal");
+  }
+
+  async function execute(job) {
+    inflight++;
+    setPill("busy", `Delivering ${job.kindLabel} in background…`);
+    try {
+      const resp = await fetch(job.endpoint, {
+        method: "POST",
+        keepalive: true,
+        headers: { "Content-Type": "application/json", "x-shiv-client": getShivClientId() },
+        body: JSON.stringify(job.payload),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || !data.ok) {
+        throw new Error(data.error || `Server error (${resp.status})`);
+      }
+      inflight = Math.max(0, inflight - 1);
+      if (inflight === 0) setPill("ok", `✓ ${job.kindLabel} delivered`);
+      if (typeof job.onDelivered === "function") job.onDelivered(data);
+    } catch (err) {
+      inflight = Math.max(0, inflight - 1);
+      setPill("hide", "", true);
+      showFailureModal(job, err?.message || "Connection interrupted");
+    }
+  }
+
+  function enqueue(job) {
+    execute(job);
+  }
+
+  function retry() {
+    const job = lastFailed;
+    closeError();
+    if (job) execute(job);
+  }
+
+  function restore() {
+    const job = lastFailed;
+    closeError();
+    if (job && typeof job.onRestore === "function") job.onRestore();
+  }
+
+  return { enqueue, retry, restore, closeError };
+})();
+
 const FeedbackModal = (() => {
   const modal = () => document.getElementById("feedback-modal");
   let selected = new Set();
   let busy = false;
   let guestSavedName = "";
+  let autoCloseTimer = null;
 
   function contextLabel() {
     if (state.viewMode === "subject" && state.currentSubj && DATA[state.currentSubj]) {
@@ -11713,6 +12231,7 @@ const FeedbackModal = (() => {
   }
 
   function open(prefillIssue) {
+    clearTimeout(autoCloseTimer);
     if (prefillIssue) selected.add(prefillIssue);
     showStatus("");
     syncIdentity();
@@ -11725,6 +12244,7 @@ const FeedbackModal = (() => {
   }
 
   function close() {
+    clearTimeout(autoCloseTimer);
     const m = modal();
     if (!m || !m.open) return;
     hideDialog("feedback-modal");
@@ -11737,7 +12257,6 @@ const FeedbackModal = (() => {
 
     const nameInp = document.getElementById("fb-name");
     const msgEl = document.getElementById("fb-message");
-    const btn = document.getElementById("fb-submit-btn");
 
     const nameVal = (nameInp?.value || "").trim();
     const msgVal = (msgEl?.value || "").trim();
@@ -11750,50 +12269,49 @@ const FeedbackModal = (() => {
 
     if (!state.user && nameVal) guestSavedName = nameVal;
 
-    busy = true;
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = "Sending…";
-    }
-    showStatus("Submitting your feedback…", "");
+    const payload = {
+      name: nameVal,
+      email: state.user?.email || "",
+      isGuest: !state.user,
+      issues: issuesList,
+      message: msgVal,
+      pageContext: contextLabel(),
+      theme: state.theme || "light",
+      tabErrors: Array.isArray(issues) ? issues.length : 0,
+    };
 
-    try {
-      const resp = await fetch("/api/feedback", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-shiv-client": getShivClientId(),
-        },
-        body: JSON.stringify({
-          name: nameVal,
-          email: state.user?.email || "",
-          isGuest: !state.user,
-          issues: issuesList,
-          message: msgVal,
-          pageContext: contextLabel(),
-          theme: state.theme || "light",
-          tabErrors: Array.isArray(issues) ? issues.length : 0,
-        }),
-      });
-      const data = await resp.json().catch(() => ({}));
-      if (!resp.ok || !data.ok) {
-        throw new Error(data.error || "Could not send feedback right now.");
-      }
-      selected.clear();
-      syncChips();
-      if (msgEl) msgEl.value = "";
-      updateCount();
-      const mailNote = data.emailSent ? " Confirmation email sent to your inbox." : "";
-      showStatus(`✓ Your feedback is submitted successfully.${mailNote}`, "is-ok");
-    } catch (err) {
-      showStatus(err?.message || "Failed to send feedback. Please try again.", "is-error");
-    } finally {
-      busy = false;
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = "Send Feedback →";
-      }
-    }
+    // Instant Thank-You UX: clear fields right away while delivering asynchronously
+    selected.clear();
+    syncChips();
+    if (msgEl) msgEl.value = "";
+    updateCount();
+    showStatus("✓ Thank you! Your feedback has been received — syncing in background.", "is-ok");
+    clearTimeout(autoCloseTimer);
+    autoCloseTimer = setTimeout(() => { if (!document.getElementById("bg-error-modal")?.open) close(); }, 850);
+
+    BgSubmit.enqueue({
+      kindLabel: "Feedback",
+      endpoint: "/api/feedback",
+      payload,
+      previewText: [issuesList.length ? `Topics: ${issuesList.join(", ")}` : "", msgVal].filter(Boolean).join("\n"),
+      onFailHideSource: () => close(),
+      onRestore: () => {
+        clearTimeout(autoCloseTimer);
+        selected = new Set(issuesList);
+        open();
+        if (nameInp) nameInp.value = nameVal;
+        if (msgEl) msgEl.value = msgVal;
+        updateCount();
+        showStatus("Draft restored — edit and retry whenever ready.", "is-warn");
+      },
+      onDelivered: (data) => {
+        const m = modal();
+        if (m && m.open) {
+          const mailNote = data.emailSent ? " Confirmation email sent." : "";
+          showStatus(`✓ Thank you! Delivered.${mailNote}`, "is-ok");
+        }
+      },
+    });
   }
 
   document.getElementById("fb-issues-grid")?.addEventListener("click", ev => {
@@ -11812,360 +12330,6 @@ const FeedbackModal = (() => {
   });
 
   return { open, close, submit, updateCount };
-})();
-
-/* ================= CODING LAB (PURE 2D GRAPHS & HEATMAPS) ================= */
-const CodingArena = (() => {
-  let profileData = null;
-
-  function modal() { return document.getElementById("coding-modal"); }
-
-  function persist() {
-    saveJson(KEY_CODING, state.coding);
-    if (state.user) {
-      recordProgressEdit();
-      scheduleCloudSync();
-    }
-  }
-
-  function msUntilUtcReset() {
-    const now = new Date();
-    const nextUtcMidnight = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 0);
-    const diff = Math.max(0, nextUtcMidnight - now.getTime());
-    const hrs = Math.floor(diff / 3600000);
-    const mins = Math.floor((diff % 3600000) / 60000);
-    return `${hrs}h ${mins}m left`;
-  }
-
-  function buildWeeklyBuckets(weeksCount) {
-    const ghMap = new Map((profileData?.github?.days84 || []).map((d) => [d.date, d.level || 0]));
-    const lcMap = new Map((profileData?.leetcode?.calendarDays || []).map((d) => [d.date, d.level || 0]));
-    const today = new Date();
-    const endUtcDay = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
-    const totalDays = weeksCount * 7;
-    const startUtcDay = endUtcDay - (totalDays - 1) * 86400000;
-
-    const weeks = [];
-    for (let w = 0; w < weeksCount; w++) {
-      let ghSum = 0;
-      let lcSum = 0;
-      let activeDays = 0;
-      let startStr = "";
-      for (let d = 0; d < 7; d++) {
-        const dt = new Date(startUtcDay + (w * 7 + d) * 86400000).toISOString().slice(0, 10);
-        if (d === 0) startStr = dt;
-        const g = ghMap.get(dt) || 0;
-        const l = lcMap.get(dt) || 0;
-        ghSum += g;
-        lcSum += l;
-        if (g > 0 || l > 0) activeDays++;
-      }
-      weeks.push({
-        label: startStr.slice(5),
-        ghSum,
-        lcSum,
-        activeDays,
-      });
-    }
-    return weeks;
-  }
-
-  function renderCadenceChart() {
-    const el = document.getElementById("coding-2d-cadence");
-    if (!el) return;
-
-    const filter = state.coding?.filter2d === "gh" || state.coding?.filter2d === "lc" ? state.coding.filter2d : "all";
-    const hasData = Boolean(profileData?.github?.found || profileData?.leetcode?.found);
-    const weeks = buildWeeklyBuckets(12);
-    const totals = weeks.map((w) => (filter === "gh" ? w.ghSum : filter === "lc" ? w.lcSum : w.ghSum + w.lcSum));
-    const maxVal = Math.max(4, ...totals);
-    const activeWeeks = totals.filter((v) => v > 0).length;
-    const peakWeek = Math.max(0, ...totals);
-
-    const barsHtml = weeks
-      .map((w, idx) => {
-        let ghP = filter === "lc" || !w.ghSum ? 0 : Math.max(6, Math.round((w.ghSum / maxVal) * 90));
-        let lcP = filter === "gh" || !w.lcSum ? 0 : Math.max(6, Math.round((w.lcSum / maxVal) * 90));
-        const sumP = ghP + lcP;
-        if (sumP > 94) {
-          ghP = Math.round((ghP / sumP) * 94);
-          lcP = Math.round((lcP / sumP) * 94);
-        }
-        const title = `${w.label} · GitHub intensity ${w.ghSum}, LeetCode intensity ${w.lcSum} (${w.activeDays}/7 active days)`;
-        const showTick = idx === 0 || idx === 3 || idx === 7 || idx === 11;
-        return `
-          <div class="cadence-col" title="${escHtml(title)}">
-            <div class="cadence-stack">
-              ${ghP ? `<div class="cadence-seg-gh" style="height:${ghP}%;"></div>` : ""}
-              ${lcP ? `<div class="cadence-seg-lc" style="height:${lcP}%;"></div>` : ""}
-            </div>
-            <span class="cadence-lbl">${showTick ? escHtml(w.label) : ""}</span>
-          </div>
-        `;
-      })
-      .join("");
-
-    el.innerHTML = `
-      <div class="coding-cadence-hdr">
-        <div>
-          <div style="font-size:13.5px; font-weight:700; color:var(--ink);">12-Week 2D Coding Activity Graph</div>
-          <div class="mono" style="font-size:11px; color:var(--muted);">
-            ${hasData ? `${activeWeeks}/12 active weeks · Peak score ${peakWeek}` : "Link GitHub or LeetCode below to plot weekly activity"}
-          </div>
-        </div>
-        <div style="display:inline-flex; gap:5px; flex-wrap:wrap;">
-          <button type="button" class="mini-btn ${filter === "all" ? "active" : ""}" onclick="CodingArena.setFilter('all')">Combined</button>
-          <button type="button" class="mini-btn ${filter === "gh" ? "active" : ""}" onclick="CodingArena.setFilter('gh')">GitHub</button>
-          <button type="button" class="mini-btn ${filter === "lc" ? "active" : ""}" onclick="CodingArena.setFilter('lc')">LeetCode</button>
-        </div>
-      </div>
-      <div class="cadence-bars" aria-label="12-week 2D activity bar chart">${barsHtml}</div>
-      <div class="coding-legend-row">
-        <div style="display:inline-flex; align-items:center; gap:14px; flex-wrap:wrap;">
-          <span style="display:inline-flex; align-items:center; gap:5px;"><i class="cadence-seg-gh" style="display:inline-block;width:9px;height:9px;border-radius:2px;"></i> GitHub Commits</span>
-          <span style="display:inline-flex; align-items:center; gap:5px;"><i class="cadence-seg-lc" style="display:inline-block;width:9px;height:9px;border-radius:2px;"></i> LeetCode Submissions</span>
-        </div>
-        <span>Daily UTC Reset · ${msUntilUtcReset()}</span>
-      </div>
-    `;
-  }
-
-  function renderCalendarHeatmap(days, weeksCount) {
-    const byDate = new Map((Array.isArray(days) ? days : []).map((d) => [d.date, d.level || 0]));
-    const now = new Date();
-    const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
-    const dow = new Date(todayUtc).getUTCDay(); // 0=Sun..6=Sat
-    const endSaturday = todayUtc + (6 - dow) * 86400000;
-    const totalCells = weeksCount * 7;
-    const startSunday = endSaturday - (totalCells - 1) * 86400000;
-
-    const cells = [];
-    for (let i = 0; i < totalCells; i++) {
-      const ts = startSunday + i * 86400000;
-      const dStr = new Date(ts).toISOString().slice(0, 10);
-      const isFuture = ts > todayUtc;
-      const lv = isFuture ? 0 : (byDate.get(dStr) || 0);
-      const title = isFuture ? dStr : `${dStr} · activity level ${lv}`;
-      cells.push(
-        `<div class="heatmap-cell" data-lv="${lv}" style="${isFuture ? "opacity:0.28;" : ""}" title="${escHtml(title)}"></div>`
-      );
-    }
-
-    return `
-      <div class="heatmap-wrap">
-        <div class="heatmap-days" aria-hidden="true">
-          <span></span><span>M</span><span></span><span>W</span><span></span><span>F</span><span></span>
-        </div>
-        <div class="heatmap-grid">${cells.join("")}</div>
-      </div>
-      <div class="heatmap-foot">
-        <span>Last ${weeksCount} weeks</span>
-        <span class="heatmap-scale">
-          <span>Less</span>
-          <i class="heatmap-cell" data-lv="0"></i>
-          <i class="heatmap-cell" data-lv="1"></i>
-          <i class="heatmap-cell" data-lv="2"></i>
-          <i class="heatmap-cell" data-lv="3"></i>
-          <i class="heatmap-cell" data-lv="4"></i>
-          <span>More</span>
-        </span>
-      </div>
-    `;
-  }
-
-  function renderBody() {
-    const ghInput = document.getElementById("coding-gh-input");
-    const lcInput = document.getElementById("coding-lc-input");
-    const ghAuthNote = document.getElementById("coding-gh-auth-note");
-    const ghOAuthRow = document.getElementById("coding-gh-oauth-row");
-    const ghBody = document.getElementById("coding-gh-body");
-    const lcBody = document.getElementById("coding-lc-body");
-    const ghPill = document.getElementById("coding-gh-today-pill");
-    const lcPill = document.getElementById("coding-lc-today-pill");
-
-    renderCadenceChart();
-
-    if (ghInput && document.activeElement !== ghInput) ghInput.value = state.coding?.github || state.user?.githubHandle || "";
-    if (lcInput && document.activeElement !== lcInput) lcInput.value = state.coding?.leetcode || "";
-
-    const oauthGh = state.user?.githubHandle || "";
-    if (ghAuthNote) {
-      ghAuthNote.textContent = oauthGh
-        ? `Authenticated via GitHub OAuth (@${oauthGh})`
-        : "Public handle or connect via official GitHub OAuth";
-    }
-    if (ghOAuthRow) {
-      ghOAuthRow.innerHTML = oauthGh
-        ? `<span class="mono" style="font-size:11px; color:var(--cut-ink);">✓ Official GitHub identity linked</span>`
-        : state.backendConfigured
-          ? `<button type="button" class="mini-btn" onclick="CodingArena.close(); ${state.user ? "linkGitHubAccount()" : "handleGitHubSignIn()"}">Connect Official GitHub OAuth →</button>`
-          : "";
-    }
-
-    const gh = profileData?.github;
-    if (!gh || !gh.configured) {
-      if (ghPill) { ghPill.textContent = "Not linked"; ghPill.className = "streak-pill is-pending"; }
-      if (ghBody) {
-        ghBody.innerHTML = `<div class="mono" style="font-size:11.5px; color:var(--muted);">Enter your GitHub username (e.g. <strong>kartik-cs-redefine</strong>) to render your clean 2D contribution calendar and green-box status.</div>`;
-      }
-    } else if (!gh.found) {
-      if (ghPill) { ghPill.textContent = "Unavailable"; ghPill.className = "streak-pill is-pending"; }
-      if (ghBody) ghBody.innerHTML = `<div class="auth-feedback is-warn">${escHtml(gh.error || "Could not load GitHub profile.")}</div>`;
-    } else {
-      if (ghPill) {
-        ghPill.textContent = gh.todayActive ? "Green Box Done ✓" : `Pending · ${msUntilUtcReset()}`;
-        ghPill.className = gh.todayActive ? "streak-pill" : "streak-pill is-pending";
-      }
-      const reposHtml = (gh.repos || []).slice(0, 3).map((r) => `
-        <a class="repo-item" href="${escHtml(r.url)}" target="_blank" rel="noopener noreferrer">
-          <span style="font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escHtml(r.name)}</span>
-          <span class="mono" style="font-size:11px; color:var(--muted); flex-shrink:0;">${escHtml(r.language)} · ★${r.stars}</span>
-        </a>
-      `).join("");
-      if (ghBody) {
-        ghBody.innerHTML = `
-          <div class="coding-stat-row">
-            <div class="coding-stat-cell"><div class="coding-stat-num">${gh.currentStreak || 0}d</div><div class="coding-stat-lbl">Streak</div></div>
-            <div class="coding-stat-cell"><div class="coding-stat-num">${gh.publicRepos || 0}</div><div class="coding-stat-lbl">Repos</div></div>
-            <div class="coding-stat-cell"><div class="coding-stat-num">${gh.activeDaysLastYear || 0}</div><div class="coding-stat-lbl">Active Days</div></div>
-          </div>
-          <div>
-            <div class="mono" style="font-size:10.5px; color:var(--muted); margin-bottom:6px;">2D CONTRIBUTION GRAPH · <a href="${escHtml(gh.profileUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent-ink);">@${escHtml(gh.handle)}</a></div>
-            ${renderCalendarHeatmap(gh.days84, 12)}
-          </div>
-          ${reposHtml ? `<div class="repo-list">${reposHtml}</div>` : ""}
-        `;
-      }
-    }
-
-    const lc = profileData?.leetcode;
-    if (!lc || !lc.configured) {
-      if (lcPill) { lcPill.textContent = "Not linked"; lcPill.className = "streak-pill is-pending"; }
-      if (lcBody) {
-        lcBody.innerHTML = `<div class="mono" style="font-size:11.5px; color:var(--muted);">Paste your public LeetCode username or <strong>leetcode.com/u/handle</strong> link to auto-fetch Easy/Medium/Hard solved stats &amp; daily challenge.</div>`;
-      }
-    } else if (!lc.found) {
-      if (lcPill) { lcPill.textContent = "Unavailable"; lcPill.className = "streak-pill is-pending"; }
-      if (lcBody) {
-        lcBody.innerHTML = `
-          <div class="auth-feedback is-warn">${escHtml(lc.error || "Could not load LeetCode profile.")}</div>
-          ${lc.daily ? `<a class="repo-item" href="${escHtml(lc.daily.url)}" target="_blank" rel="noopener noreferrer"><span>Today's POTD: <strong>${escHtml(lc.daily.title)}</strong></span><span class="mono">${escHtml(lc.daily.difficulty)} ↗</span></a>` : ""}
-        `;
-      }
-    } else {
-      if (lcPill) {
-        lcPill.textContent = lc.todayActive ? "Solved Today ✓" : `POTD Reset · ${msUntilUtcReset()}`;
-        lcPill.className = lc.todayActive ? "streak-pill" : "streak-pill is-pending";
-      }
-      const total = Math.max(1, lc.solved?.all || 0);
-      const ePct = Math.round(((lc.solved?.easy || 0) / total) * 100);
-      const mPct = Math.round(((lc.solved?.medium || 0) / total) * 100);
-      const hPct = Math.max(0, 100 - ePct - mPct);
-      if (lcBody) {
-        lcBody.innerHTML = `
-          <div class="coding-stat-row">
-            <div class="coding-stat-cell"><div class="coding-stat-num">${lc.solved?.all || 0}</div><div class="coding-stat-lbl">Total Solved</div></div>
-            <div class="coding-stat-cell"><div class="coding-stat-num">${lc.streak || 0}d</div><div class="coding-stat-lbl">LC Streak</div></div>
-            <div class="coding-stat-cell"><div class="coding-stat-num">${lc.ranking ? "#" + lc.ranking.toLocaleString() : "—"}</div><div class="coding-stat-lbl">Global Rank</div></div>
-          </div>
-          <div class="diff-bar-wrap">
-            <div class="diff-bar-track" aria-label="Easy Medium Hard distribution">
-              <div class="diff-seg-e" style="width:${ePct}%;"></div>
-              <div class="diff-seg-m" style="width:${mPct}%;"></div>
-              <div class="diff-seg-h" style="width:${hPct}%;"></div>
-            </div>
-            <div class="mono" style="display:flex; justify-content:space-between; font-size:10.5px; color:var(--muted);">
-              <span>Easy: <strong style="color:var(--cut-ink);">${lc.solved?.easy || 0}</strong></span>
-              <span>Medium: <strong style="color:var(--hl-ink);">${lc.solved?.medium || 0}</strong></span>
-              <span>Hard: <strong style="color:var(--accent-ink);">${lc.solved?.hard || 0}</strong></span>
-            </div>
-          </div>
-          <div>
-            <div class="mono" style="font-size:10.5px; color:var(--muted); margin-bottom:6px;">2D SUBMISSION GRAPH · <a href="${escHtml(lc.profileUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent-ink);">u/${escHtml(lc.handle)}</a></div>
-            ${renderCalendarHeatmap(lc.calendarDays, 10)}
-          </div>
-          ${lc.daily ? `<a class="repo-item" href="${escHtml(lc.daily.url)}" target="_blank" rel="noopener noreferrer"><span>Daily Challenge: <strong>${escHtml(lc.daily.title)}</strong></span><span class="mono">${escHtml(lc.daily.difficulty)} ↗</span></a>` : ""}
-        `;
-      }
-    }
-  }
-
-  async function fetchProfiles(forceRefresh) {
-    const gh = (state.coding?.github || state.user?.githubHandle || "").trim();
-    const lc = (state.coding?.leetcode || "").trim();
-    if (!gh && !lc) {
-      profileData = null;
-      renderBody();
-      return;
-    }
-    const btn = document.getElementById("coding-refresh-btn");
-    if (btn) { btn.disabled = true; btn.textContent = "Syncing…"; }
-    try {
-      const qs = new URLSearchParams();
-      if (gh) qs.set("github", gh);
-      if (lc) qs.set("leetcode", lc);
-      if (forceRefresh) qs.set("refresh", "1");
-      const resp = await fetch(`/api/coding-profile?${qs.toString()}`);
-      const data = await resp.json().catch(() => ({}));
-      if (resp.ok && data.ok) {
-        profileData = data;
-      } else {
-        profileData = {
-          github: gh ? { configured: true, found: false, error: data.error || "Invalid GitHub handle." } : { configured: false },
-          leetcode: lc ? { configured: true, found: false, error: data.error || "Invalid LeetCode handle." } : { configured: false },
-        };
-      }
-    } catch {
-      // Keep last cached view cleanly
-    } finally {
-      if (btn) { btn.disabled = false; btn.textContent = "↻ Refresh Stats"; }
-      renderBody();
-    }
-  }
-
-  function saveHandles(ev) {
-    if (ev) ev.preventDefault();
-    const ghRaw = (document.getElementById("coding-gh-input")?.value || "").trim();
-    const lcRaw = (document.getElementById("coding-lc-input")?.value || "").trim();
-    state.coding = {
-      ...(state.coding || {}),
-      github: ghRaw,
-      leetcode: lcRaw,
-    };
-    persist();
-    fetchProfiles(true);
-  }
-
-  function setFilter(next) {
-    state.coding = {
-      ...(state.coding || {}),
-      filter2d: next === "gh" || next === "lc" ? next : "all",
-    };
-    persist();
-    renderCadenceChart();
-  }
-
-  function refreshTheme() {
-    if (modal()?.open) renderCadenceChart();
-  }
-
-  function open() {
-    showDialog("coding-modal");
-    updateDockState();
-    renderBody();
-    if ((state.coding?.github || state.user?.githubHandle || state.coding?.leetcode) && !profileData) {
-      fetchProfiles(false);
-    }
-  }
-
-  function close() {
-    const m = modal();
-    if (!m || !m.open) return;
-    hideDialog("coding-modal");
-    updateDockState();
-  }
-
-  return { open, close, saveHandles, fetchProfiles, setFilter, refreshTheme };
 })();
 
 const AlertsModal = (() => {
@@ -12527,6 +12691,7 @@ const AlertsModal = (() => {
 const RequestContentModal = (() => {
   const modal = () => document.getElementById("request-modal");
   let busy = false;
+  let autoCloseTimer = null;
 
   function showStatus(msg, kind) {
     const box = document.getElementById("req-status");
@@ -12537,6 +12702,7 @@ const RequestContentModal = (() => {
   }
 
   function open() {
+    clearTimeout(autoCloseTimer);
     showStatus("");
     const nameEl = document.getElementById("req-name");
     const contactEl = document.getElementById("req-contact");
@@ -12548,6 +12714,7 @@ const RequestContentModal = (() => {
   }
 
   function close() {
+    clearTimeout(autoCloseTimer);
     const m = modal();
     if (!m || !m.open) return;
     hideDialog("request-modal");
@@ -12557,7 +12724,6 @@ const RequestContentModal = (() => {
   async function submit(ev) {
     if (ev) ev.preventDefault();
     if (busy) return;
-    const btn = document.getElementById("req-submit-btn");
     const payload = {
       name: (document.getElementById("req-name")?.value || "").trim(),
       college: (document.getElementById("req-college")?.value || "").trim(),
@@ -12573,26 +12739,39 @@ const RequestContentModal = (() => {
       showStatus("Please fill College, Semester, and Subjects needed.", "is-warn");
       return;
     }
-    busy = true;
-    if (btn) { btn.disabled = true; btn.textContent = "Submitting…"; }
-    showStatus("Recording your request…", "");
-    try {
-      const resp = await fetch("/api/request-content", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-shiv-client": getShivClientId() },
-        body: JSON.stringify(payload),
-      });
-      const data = await resp.json().catch(() => ({}));
-      if (!resp.ok || !data.ok) throw new Error(data.error || "Could not submit request right now.");
-      document.getElementById("req-subjects").value = "";
-      document.getElementById("req-pyqs").value = "";
-      showStatus(`✓ Request queued (Reference: ${data.referenceCode || "SAVED"}). Thank you for helping SHIV grow!`, "is-ok");
-    } catch (err) {
-      showStatus(err?.message || "Failed to submit request.", "is-error");
-    } finally {
-      busy = false;
-      if (btn) { btn.disabled = false; btn.textContent = "Submit Request →"; }
-    }
+
+    // Instant Thank-You UX while dispatching asynchronously in background
+    document.getElementById("req-subjects").value = "";
+    document.getElementById("req-pyqs").value = "";
+    showStatus("✓ Thank you! Your syllabus request is queued — delivering in background.", "is-ok");
+    clearTimeout(autoCloseTimer);
+    autoCloseTimer = setTimeout(() => { if (!document.getElementById("bg-error-modal")?.open) close(); }, 850);
+
+    BgSubmit.enqueue({
+      kindLabel: "Syllabus Request",
+      endpoint: "/api/request-content",
+      payload,
+      previewText: `${payload.college} · ${payload.semester}\nSubjects: ${payload.subjects}`,
+      onFailHideSource: () => close(),
+      onRestore: () => {
+        clearTimeout(autoCloseTimer);
+        open();
+        document.getElementById("req-name").value = payload.name;
+        document.getElementById("req-college").value = payload.college;
+        document.getElementById("req-course").value = payload.course;
+        document.getElementById("req-semester").value = payload.semester;
+        document.getElementById("req-subjects").value = payload.subjects;
+        document.getElementById("req-pyqs").value = payload.pyqYears;
+        document.getElementById("req-contact").value = payload.contact;
+        showStatus("Draft restored — edit and retry whenever ready.", "is-warn");
+      },
+      onDelivered: (data) => {
+        const m = modal();
+        if (m && m.open) {
+          showStatus(`✓ Request queued (Reference: ${data.referenceCode || "SAVED"}). Thank you!`, "is-ok");
+        }
+      },
+    });
   }
 
   return { open, close, submit };
@@ -12662,9 +12841,9 @@ const ShivGuider = (() => {
       {
         id: "coding",
         title: "2D Coding Lab (GitHub + LeetCode)",
-        desc: "Connect your GitHub handle & LeetCode username to visualize daily activity cadence, 70-day 2D submission heatmaps, difficulty breakdown, and daily LeetCode challenges.",
+        desc: "Connect your GitHub handle & LeetCode username to visualize daily activity cadence, 2D heatmaps, difficulty breakdown, and daily LeetCode challenges.",
         where: desk ? "Dock Icon: </> Coding Lab" : "Inside Slide-Out Drawer → Coding Lab",
-        whatHappens: "Opens the pure-2D analytics sheet with live public API fetching and instant streak status pills.",
+        whatHappens: "Opens the pure-2D coding dashboard with live GitHub & LeetCode streak status.",
         beforeEnter: () => {
           if (!desk) { openedDrawerByTour = true; toggleMobileDrawer(true); }
         },
@@ -12672,10 +12851,10 @@ const ShivGuider = (() => {
       },
       {
         id: "alerts",
-        title: "Deadline Alerts & Request Your Semester",
-        desc: "Link Gmail alerts or scan the Telegram QR code to get notified 6h & 1h before GitHub/LeetCode streak resets and evening My To-Do deadlines. Studying another college/semester? Request it right next to Alerts!",
-        where: desk ? "Dock Icons: 🔔 Deadline Alerts & 📋 Request Syllabus" : "Inside Slide-Out Drawer → Deadline Alerts",
-        whatHappens: "Configure instant Email/Telegram opt-in reminders or submit your university branch/semester for our team to prioritize.",
+        title: "Deadline Alerts & Syllabus Requests",
+        desc: "Link Gmail alerts or scan the Telegram QR code for streak reset & To-Do reminders, or request your college & semester pack right beside it.",
+        where: desk ? "Dock Icons: 🔔 Deadline Alerts & 📋 Request Syllabus" : "Inside Slide-Out Drawer → Alerts & Requests",
+        whatHappens: "Sets up Email/Telegram study alerts or queues your college branch & semester request.",
         beforeEnter: () => {
           if (!desk) { openedDrawerByTour = true; toggleMobileDrawer(true); }
         },
@@ -12759,6 +12938,9 @@ const ShivGuider = (() => {
       cy = by + bh / 2 < vh / 2 ? Math.max(12, vh - ch - 14) : 14;
     }
 
+    cx = Math.max(12, Math.min(vw - cw - 12, cx));
+    cy = Math.max(12, Math.min(vh - ch - 12, cy));
+
     card.style.left = `${Math.round(cx)}px`;
     card.style.top = `${Math.round(cy)}px`;
   }
@@ -12786,6 +12968,9 @@ const ShivGuider = (() => {
     if (target) {
       if (target.closest(".shiv-dock, .mobile-drawer, .topbar")) {
         window.scrollTo({ top: 0, behavior: "instant" });
+        if (target.closest(".mobile-drawer") && target.scrollIntoView) {
+          target.scrollIntoView({ behavior: "instant", block: "nearest" });
+        }
       } else if (target.scrollIntoView) {
         target.scrollIntoView({ behavior: "instant", block: "center" });
       }
@@ -13316,7 +13501,7 @@ function createAuthLightfallController(container) {
   const isOverAuthCardOrChrome = (ev) => {
     const t = ev?.target;
     if (!(t instanceof Element)) return false;
-    return !!t.closest(".auth-info-panel, .auth-card, .hero-box, .subj-card, .subj-hero, .q-card, .syl-unit-card, .tracker-bar, .filter-bar, .paper-index-strip, .topbar, .shiv-dock, .mobile-drawer, .hamburger-btn, .shiv-tour, .tour-card, .site-footer, .shiv-ai-fab, .shiv-ai-drawer, .focus-hud, .focus-popover, dialog");
+    return !!t.closest(".auth-info-panel, .auth-card, .hero-box, .subj-card, .subj-hero, .q-card, .syl-unit-card, .tracker-bar, .filter-bar, .paper-index-strip, .topbar, .shiv-dock, .mobile-drawer, .hamburger-btn, .shiv-tour, .tour-card, .bg-task-pill, .site-footer, .shiv-ai-fab, .shiv-ai-drawer, .focus-hud, .focus-popover, dialog");
   };
 
   const locate = (event) => {
