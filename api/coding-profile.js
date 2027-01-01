@@ -204,7 +204,7 @@ async function fetchLeetCodeProfile(handle) {
         if (dStr === utcToday && cnt > 0) todayActive = true;
       }
       calendarDays = [...dayMap.entries()]
-        .map(([date, count]) => ({ date, level: count >= 6 ? 4 : count >= 3 ? 3 : count >= 1 ? 2 : 0 }))
+        .map(([date, count]) => ({ date, count, level: count >= 6 ? 4 : count >= 3 ? 3 : count >= 1 ? 2 : 0 }))
         .sort((a, b) => a.date.localeCompare(b.date))
         .slice(-70);
     } catch {}
