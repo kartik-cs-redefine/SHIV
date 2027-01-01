@@ -10,7 +10,7 @@ const {
   escHtml,
 } = require("./feedback");
 const { fetchGitHubProfile, fetchLeetCodeProfile } = require("./coding-profile");
-const { getAlertsBotToken, getResetCountdown } = require("./alerts");
+const { getAlertsBotToken, getResetCountdown, getSupabaseEnv, buildSupabaseHeaders } = require("./alerts");
 
 function getIstMeta() {
   const istNow = new Date(Date.now() + 330 * 60 * 1000);
@@ -39,9 +39,7 @@ module.exports = async function handler(req, res) {
     }
   }
 
-  const sbUrl = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").trim().replace(/\/+$/, "");
-  const sbAnon = (process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "").trim();
-  const sbService = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+  const { url: sbUrl, anonKey: sbAnon, serviceKey: sbService } = getSupabaseEnv();
 
   // 1) Keep-Alive Heartbeat Ping against Supabase (prevents 7-day free-tier auto-pause)
   let supabasePing = "skipped";
@@ -49,7 +47,7 @@ module.exports = async function handler(req, res) {
     const key = sbService || sbAnon;
     try {
       const pingResp = await fetch(`${sbUrl}/rest/v1/user_progress?select=user_id&limit=1`, {
-        headers: { apikey: key, Authorization: `Bearer ${key}` },
+        headers: buildSupabaseHeaders(key),
         signal: AbortSignal.timeout(6000),
       });
       supabasePing = pingResp.ok ? "alive" : `http_${pingResp.status}`;
@@ -61,7 +59,7 @@ module.exports = async function handler(req, res) {
   const countdown = getResetCountdown();
   const { istToday, istHour } = getIstMeta();
 
-  // 2) Deadline Alert Dispatch (requires SUPABASE_SERVICE_ROLE_KEY to read across users safely)
+  // 2) Deadline Alert Dispatch (requires SUPABASE_SERVICE_ROLE_KEY or SUPABASE_SECRET_KEY)
   if (!sbUrl || !sbService) {
     return res.status(200).json({
       ok: true,
@@ -78,7 +76,7 @@ module.exports = async function handler(req, res) {
     const subResp = await fetch(
       `${sbUrl}/rest/v1/alert_subscriptions?select=*&or=(email_enabled.eq.true,telegram_enabled.eq.true)`,
       {
-        headers: { apikey: sbService, Authorization: `Bearer ${sbService}` },
+        headers: buildSupabaseHeaders(sbService),
         signal: AbortSignal.timeout(8000),
       }
     );
@@ -218,11 +216,7 @@ module.exports = async function handler(req, res) {
       try {
         await fetch(`${sbUrl}/rest/v1/alert_subscriptions?user_id=eq.${encodeURIComponent(sub.user_id)}`, {
           method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: sbService,
-            Authorization: `Bearer ${sbService}`,
-          },
+          headers: buildSupabaseHeaders(sbService, "", { "Content-Type": "application/json" }),
           body: JSON.stringify({ last_notified: prevNotified, updated_at: new Date().toISOString() }),
           signal: AbortSignal.timeout(5000),
         });

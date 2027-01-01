@@ -28,9 +28,16 @@ function getAlertsBotToken() {
 
 function getSupabaseEnv() {
   const url = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").trim().replace(/\/+$/, "");
-  const anonKey = (process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "").trim();
-  const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+  const anonKey = (process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "").trim();
+  const serviceKey = (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
   return { url, anonKey, serviceKey };
+}
+
+function buildSupabaseHeaders(apiKey, userJwt = "", extra = {}) {
+  const headers = { ...extra, apikey: apiKey };
+  const bearer = userJwt || (apiKey && !String(apiKey).startsWith("sb_") ? apiKey : "");
+  if (bearer) headers.Authorization = `Bearer ${bearer}`;
+  return headers;
 }
 
 async function getBotMeta(botToken) {
@@ -93,19 +100,16 @@ async function resolveSupabaseUserId(accessToken) {
 async function upsertAlertSubscription({ accessToken, row }) {
   const { url, anonKey, serviceKey } = getSupabaseEnv();
   if (!url || (!anonKey && !serviceKey)) return { ok: false, reason: "supabase_unconfigured" };
-  const authToken = serviceKey || accessToken;
   const apiKey = serviceKey || anonKey;
-  if (!authToken || !apiKey) return { ok: false, reason: "no_auth_token" };
+  if (!apiKey || (!serviceKey && !accessToken)) return { ok: false, reason: "no_auth_token" };
 
   try {
     const resp = await fetch(`${url}/rest/v1/alert_subscriptions?on_conflict=user_id`, {
       method: "POST",
-      headers: {
+      headers: buildSupabaseHeaders(apiKey, serviceKey ? "" : accessToken, {
         "Content-Type": "application/json",
-        apikey: apiKey,
-        Authorization: `Bearer ${authToken}`,
         Prefer: "resolution=merge-duplicates,return=representation",
-      },
+      }),
       body: JSON.stringify(row),
       signal: AbortSignal.timeout(6500),
     });
@@ -126,11 +130,7 @@ async function updateSubByTelegramToken(token, chatId, telegramUsername) {
   try {
     const resp = await fetch(`${url}/rest/v1/alert_subscriptions?telegram_token=eq.${encodeURIComponent(token)}`, {
       method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
-      },
+      headers: buildSupabaseHeaders(serviceKey, "", { "Content-Type": "application/json" }),
       body: JSON.stringify({
         telegram_chat_id: String(chatId),
         telegram_username: cleanStr(telegramUsername, 64),
@@ -419,4 +419,6 @@ async function handler(req, res) {
 
 handler.getAlertsBotToken = getAlertsBotToken;
 handler.getResetCountdown = getResetCountdown;
+handler.getSupabaseEnv = getSupabaseEnv;
+handler.buildSupabaseHeaders = buildSupabaseHeaders;
 module.exports = handler;
