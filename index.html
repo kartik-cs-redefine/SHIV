@@ -3,14 +3,15 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>SHIV · B.Tech Semester 4 PYQ &amp; Syllabus Tracker</title>
+<title>SHIV · Academic Excellence — Multi-College Study &amp; Exam Hub</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
 <script src="progress-sync.js"></script>
 <script src="sem4-data.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 <style>
 :root {
   --bg: #ebeff4;
@@ -51,6 +52,9 @@
   --r-sm: 2px;
   --r-xs: 2px;
   --ai-drawer-w: 420px;
+  --font-display: "Bricolage Grotesque", "Space Grotesk", system-ui, sans-serif;
+  --font-sans: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, monospace;
 }
 
 html[data-theme="dark"] {
@@ -116,10 +120,11 @@ html, body {
   padding: 0;
   background-color: var(--bg);
   color: var(--ink);
-  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
-  line-height: 1.55;
-  overflow-x: hidden;
+  line-height: 1.62;
+  letter-spacing: -0.004em;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.25s ease, color 0.25s ease;
 }
@@ -151,13 +156,13 @@ html[data-theme="dark"] body::before {
     radial-gradient(ellipse 50% 40% at 85% 96%, rgba(212, 20, 32, 0.06), transparent 60%);
 }
 
-h1, h2, h3, h4, .brand-title {
-  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
-  letter-spacing: -0.02em;
+h1, h2, h3, h4, .brand-title, .brand-mark, .dock-logo, .auth-feature-title, .subj-card h3, .section-heading-row h2, .metric-num, .tour-title {
+  font-family: var(--font-display);
+  letter-spacing: -0.024em;
 }
 
 .mono {
-  font-family: "JetBrains Mono", Consolas, monospace;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -673,14 +678,18 @@ body.is-auth-view .container {
 
 .hero-box h1 {
   margin: 0 0 8px 0;
-  font-size: 26px;
-  line-height: 1.2;
+  font-family: var(--font-display);
+  font-size: clamp(23px, 2.7vw, 31px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
 }
 
 .hero-box p {
   margin: 0;
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: 14.5px;
+  line-height: 1.66;
   max-width: 660px;
 }
 
@@ -2078,15 +2087,18 @@ dialog.modal-backdrop::backdrop { background: transparent; }
 
 .auth-info-panel h1 {
   margin: 0 0 10px 0;
-  font-size: clamp(23px, 3vw, 30px);
-  line-height: 1.18;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 3.1vw, 32px);
+  line-height: 1.14;
   font-weight: 800;
+  letter-spacing: -0.03em;
 }
 
 .auth-info-panel p {
   margin: 0;
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: 14.5px;
+  line-height: 1.65;
 }
 
 .auth-features {
@@ -4293,6 +4305,627 @@ html[data-theme="dark"] .diff-seg-h { background: #ff4d58; }
   background: var(--hl-bg);
   color: var(--hl-ink);
 }
+
+/* ================= HAMBURGER SLIDE-OUT DRAWER & RESPONSIVE TOPBAR ================= */
+.shiv-dock {
+  padding: 6px 0;
+}
+.dock-group {
+  gap: 3px;
+}
+.dock-btn {
+  height: 32px;
+}
+@media (max-height: 680px) {
+  .shiv-dock { top: 6px; bottom: 6px; padding: 4px 0; }
+  .dock-btn { height: 29px; }
+  .dock-group { gap: 2px; }
+}
+
+.hamburger-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  padding: 0;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s var(--ease-calm);
+}
+.hamburger-btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--accent);
+}
+.hamburger-btn:active { transform: scale(0.95); }
+
+.mobile-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 125;
+  background: rgba(10, 14, 20, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+.mobile-drawer-backdrop.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.mobile-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(308px, 86vw);
+  z-index: 130;
+  background: rgba(252, 253, 254, 0.96);
+  backdrop-filter: blur(26px) saturate(165%);
+  -webkit-backdrop-filter: blur(26px) saturate(165%);
+  border-right: 2px solid var(--ink);
+  box-shadow: var(--shadow-strong);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-104%);
+  visibility: hidden;
+  transition: transform 0.26s var(--ease-expo), visibility 0.26s ease;
+}
+html[data-theme="dark"] .mobile-drawer {
+  background: rgba(8, 8, 10, 0.95);
+  border-right: 1px solid rgba(255, 255, 255, 0.20);
+  box-shadow: 12px 0 42px rgba(0, 0, 0, 0.86);
+}
+.mobile-drawer.open {
+  transform: translateX(0);
+  visibility: visible;
+}
+
+@media (min-width: 1024px) {
+  .hamburger-btn,
+  .mobile-drawer,
+  .mobile-drawer-backdrop {
+    display: none !important;
+  }
+}
+
+.mdrawer-head {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.mdrawer-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.mdrawer-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 12px 12px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.mdrawer-section-lbl {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--muted);
+  padding: 0 6px 4px;
+}
+.mdrawer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mdrawer-item {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  padding: 9px 11px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+}
+.mdrawer-item:hover {
+  background: var(--surface-hover);
+  border-color: var(--ink-2);
+}
+.mdrawer-item.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.mdrawer-item svg {
+  flex: 0 0 auto;
+  opacity: 0.9;
+}
+.mdrawer-meta {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--border);
+  background: var(--surface-solid);
+  color: var(--muted);
+}
+.mdrawer-foot {
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--surface-2);
+}
+
+@media (max-width: 1023.98px) {
+  .mobile-dock {
+    display: none !important;
+  }
+  .app-workspace {
+    margin-left: 0 !important;
+    width: 100% !important;
+    padding-bottom: 0 !important;
+  }
+  .hamburger-btn {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 900px) {
+  #sync-pill {
+    display: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    padding: 6px 10px !important;
+    min-height: 50px !important;
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
+  }
+  .topbar-left {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    gap: 6px !important;
+    overflow: hidden;
+  }
+  .brand-mark {
+    width: auto !important;
+    min-width: 40px !important;
+    height: 28px !important;
+    padding: 0 7px !important;
+    font-size: 10.5px !important;
+    flex: 0 0 auto;
+  }
+  .brand-meta {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden;
+  }
+  .brand-title {
+    font-size: 13px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-sub {
+    display: none !important;
+  }
+  .topbar-right {
+    flex: 0 0 auto !important;
+    gap: 4px !important;
+    flex-wrap: nowrap !important;
+  }
+  .topbar .btn-box {
+    padding: 5px 8px !important;
+    font-size: 11px !important;
+    min-height: 30px;
+  }
+  #back-btn {
+    padding: 5px 7px !important;
+    font-size: 11px !important;
+  }
+  #auth-btn {
+    max-width: 84px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #theme-toggle {
+    width: 32px !important;
+    padding: 0 !important;
+    justify-content: center;
+  }
+  #theme-toggle .theme-lbl {
+    display: none;
+  }
+  #shiv-ai-fab {
+    padding: 5px 8px !important;
+  }
+  .container {
+    padding: 14px 12px 24px !important;
+  }
+  .hero-box {
+    grid-template-columns: 1fr !important;
+    padding: 16px !important;
+    gap: 14px !important;
+  }
+  .hero-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  .metric-cell {
+    padding: 8px 6px !important;
+  }
+  .metric-num {
+    font-size: 18px !important;
+  }
+  .section-heading-row {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 8px !important;
+  }
+  .auth-info-panel, .auth-card {
+    padding: 18px 15px !important;
+  }
+  .footer-inner {
+    padding: 14px 14px !important;
+    gap: 10px !important;
+  }
+}
+
+/* ================= ALERTS & CONTENT REQUEST MODALS ================= */
+.alerts-box,
+.request-box {
+  background: rgba(252, 253, 254, 0.97);
+  backdrop-filter: blur(26px) saturate(165%);
+  -webkit-backdrop-filter: blur(26px) saturate(165%);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--r-lg);
+  box-shadow: var(--glass-shine), var(--shadow-strong);
+  max-width: 680px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+html[data-theme="dark"] .alerts-box,
+html[data-theme="dark"] .request-box {
+  background: rgba(10, 10, 13, 0.96);
+  border-color: rgba(255, 255, 255, 0.18);
+  border-left: 3px solid var(--accent);
+}
+.al-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.al-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 9px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.al-pill.is-ok {
+  border-color: var(--cut-border);
+  background: var(--cut-bg);
+  color: var(--cut-ink);
+}
+.al-pill.is-warn {
+  border-color: var(--hl-border);
+  background: var(--hl-bg);
+  color: var(--hl-ink);
+}
+.al-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.al-card {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.al-card-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.al-qr-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.al-qr-frame {
+  width: 112px;
+  height: 112px;
+  flex: 0 0 auto;
+  padding: 6px;
+  background: #ffffff;
+  border: 2px solid #0f172a;
+  border-radius: var(--r-xs);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.al-qr-frame svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.al-rule-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.al-check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-xs);
+  background: var(--surface-solid);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.al-check-row input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.req-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 640px) {
+  .alerts-box, .request-box {
+    padding: 16px 14px;
+    max-height: 92vh;
+  }
+  .al-grid, .al-rule-list, .req-grid-2 {
+    grid-template-columns: 1fr;
+  }
+  .alerts-box input, .alerts-box select, .request-box input, .request-box select, .request-box textarea {
+    font-size: 16px;
+  }
+}
+
+/* ================= THEME-DISTINCT INTERACTIVE ONBOARDING GUIDER ================= */
+.shiv-tour {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  isolation: isolate;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+.shiv-tour.open {
+  opacity: 1;
+  visibility: visible;
+}
+.tour-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: auto;
+  background: rgba(15, 23, 42, 0.56);
+  transition: background-color 0.25s ease;
+}
+html[data-theme="dark"] .tour-scrim {
+  background: rgba(2, 2, 5, 0.80);
+}
+.tour-beacon {
+  position: fixed;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 5px;
+  border: 2px solid #0f172a;
+  box-shadow: 0 0 0 4px rgba(59, 76, 202, 0.26), 0 0 28px rgba(59, 76, 202, 0.22);
+  transition: left 0.16s var(--ease-expo), top 0.16s var(--ease-expo), width 0.16s var(--ease-expo), height 0.16s var(--ease-expo), opacity 0.16s ease;
+}
+.tour-beacon::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 7px;
+  border: 2px dashed rgba(59, 76, 202, 0.65);
+  animation: tourPulseLight 1.9s ease-in-out infinite;
+}
+html[data-theme="dark"] .tour-beacon {
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 0 0 3px rgba(212, 20, 32, 0.42), 0 0 34px rgba(239, 68, 68, 0.48);
+}
+html[data-theme="dark"] .tour-beacon::after {
+  border: 1.5px solid rgba(255, 77, 88, 0.8);
+  animation: tourPulseDark 1.7s ease-in-out infinite;
+}
+@keyframes tourPulseLight {
+  0%, 100% { transform: scale(1); opacity: 0.72; }
+  50% { transform: scale(1.03); opacity: 1; }
+}
+@keyframes tourPulseDark {
+  0%, 100% { transform: scale(1); opacity: 0.55; box-shadow: 0 0 8px rgba(212, 20, 32, 0.4); }
+  50% { transform: scale(1.035); opacity: 1; box-shadow: 0 0 22px rgba(255, 77, 88, 0.75); }
+}
+
+.tour-card {
+  position: fixed;
+  left: 12px;
+  top: 12px;
+  z-index: 2;
+  isolation: isolate;
+  transform: translateZ(0);
+  width: min(372px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  pointer-events: auto;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  transition: left 0.26s var(--ease-expo), top 0.26s var(--ease-expo);
+  /* Light Theme: Editorial Architectural Blueprint */
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(to right, rgba(59, 76, 202, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(59, 76, 202, 0.04) 1px, transparent 1px);
+  background-size: 18px 18px;
+  color: #0f172a;
+  border: 2px solid #0f172a;
+  border-top: 4px solid #3b4cca;
+  border-radius: 4px;
+  box-shadow: 7px 7px 0 #0f172a, 0 18px 40px rgba(15, 23, 42, 0.20);
+}
+html[data-theme="dark"] .tour-card {
+  /* Dark Theme: Obsidian Telemetry Cockpit */
+  background-color: rgba(9, 9, 13, 0.94);
+  background-image: radial-gradient(circle at 92% 8%, rgba(212, 20, 32, 0.16), transparent 52%);
+  backdrop-filter: blur(24px) saturate(155%);
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+  color: #f5f5f7;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-top: 3px solid #d41420;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.90), 0 0 38px rgba(212, 20, 32, 0.22);
+}
+
+.tour-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tour-step-pill {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #eef2ff;
+  color: #2e3da8;
+  border: 1px solid #c7d2fe;
+}
+html[data-theme="dark"] .tour-step-pill {
+  background: rgba(212, 20, 32, 0.16);
+  color: #ff6b74;
+  border: 1px solid rgba(255, 77, 88, 0.42);
+}
+.tour-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: tourPulseDark 1.4s ease-in-out infinite;
+}
+.tour-title {
+  margin: 0;
+  font-size: 17.5px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.tour-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.tour-action-box {
+  padding: 8px 10px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 11.5px;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.tour-action-box strong {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+.tour-prog-track {
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-2);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.tour-prog-fill {
+  height: 100%;
+  background: #3b4cca;
+  transition: width 0.24s var(--ease-expo);
+}
+html[data-theme="dark"] .tour-prog-fill {
+  background: linear-gradient(90deg, #d41420, #ffffff);
+}
+.tour-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tour-theme-peek {
+  font-size: 11px;
+  padding: 4px 8px;
+}
 </style>
 </head>
 <body>
@@ -4325,9 +4958,22 @@ html[data-theme="dark"] .diff-seg-h { background: #ff4d58; }
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>
       <span class="dock-tip">Coding Lab</span>
     </button>
+    <button type="button" class="dock-btn" id="dock-alerts" onclick="AlertsModal.open()" aria-label="Deadline Alerts" aria-haspopup="dialog">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span class="dock-badge" id="dock-alerts-badge" style="display:none;">ON</span>
+      <span class="dock-tip">Deadline Alerts</span>
+    </button>
+    <button type="button" class="dock-btn" id="dock-request" onclick="RequestContentModal.open()" aria-label="Request Syllabus or PYQs" aria-haspopup="dialog">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+      <span class="dock-tip">Request Syllabus</span>
+    </button>
   </div>
   <div class="dock-group">
     <div class="dock-sep" aria-hidden="true"></div>
+    <button type="button" class="dock-btn" id="dock-tour" onclick="ShivGuider.start(true)" aria-label="Interactive Guide">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+      <span class="dock-tip">Interactive Guide</span>
+    </button>
     <button type="button" class="dock-btn" id="dock-account" onclick="handleAuthHeaderClick()" aria-label="Account & Cloud Sync">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
       <span class="dock-tip">Account Sync</span>
@@ -4348,18 +4994,21 @@ html[data-theme="dark"] .diff-seg-h { background: #ff4d58; }
 <div class="app-workspace">
 <header class="topbar">
   <div class="topbar-left">
+    <button type="button" class="hamburger-btn" id="hamburger-btn" onclick="toggleMobileDrawer()" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-drawer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
     <button id="back-btn" class="btn-box" style="display:none;" onclick="goHome()">← Subjects</button>
     <button type="button" class="brand-mark" id="brand-home-btn" onclick="goHome()" title="Go to Home Page" aria-label="Go to SHIV Home Page">SHIV</button>
     <div class="brand-meta">
-      <div class="brand-title" id="nav-title">Semester 4 · Study Portal</div>
-      <div class="brand-sub" id="nav-sub">B.Tech CSE · 6 Subjects · 43 Exam Papers</div>
+      <div class="brand-title" id="nav-title">SHIV · Academic Excellence</div>
+      <div class="brand-sub" id="nav-sub">Multi-College Study Portal · Live Archive: B.Tech CSE Sem 4</div>
     </div>
   </div>
   <div class="topbar-right">
     <div class="stat-pill hide-sm hide-md" id="nav-progress-pill">Syllabus: 0% Done</div>
     <div class="sync-pill hide-sm" id="sync-pill" title="Storage sync status">Local Guest</div>
     <button class="btn-box btn-accent" id="auth-btn" onclick="handleAuthHeaderClick()">Sign In</button>
-    <button class="btn-box" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle color theme">🌙 Dark</button>
+    <button class="btn-box" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle color theme"><span class="theme-ico">🌙</span><span class="theme-lbl"> Dark</span></button>
     <button type="button" class="btn-box shiv-ai-fab" id="shiv-ai-fab" onclick="toggleShivAi(undefined, this)" aria-label="Open Shiv AI Tutor">
       <svg class="trishul-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 2.5v19"/>
@@ -4389,9 +5038,12 @@ html[data-theme="dark"] .diff-seg-h { background: #ff4d58; }
 
 <footer class="site-footer">
   <div class="footer-inner">
-    <div class="footer-meta">SHIV · B.Tech Semester 4 Study Workspace &amp; PYQ Prep</div>
+    <div class="footer-meta">SHIV · Academic Excellence · Multi-College Study &amp; Exam Hub</div>
     <div class="footer-actions">
       <button type="button" class="mini-btn" id="status-button" onclick="openStatus()">App status</button>
+      <button type="button" class="mini-btn" id="footer-alerts-btn" onclick="AlertsModal.open()">🔔 Alerts</button>
+      <button type="button" class="mini-btn" id="footer-request-btn" onclick="RequestContentModal.open()">＋ Request Syllabus</button>
+      <button type="button" class="mini-btn" id="footer-tour-btn" onclick="ShivGuider.start(true)">◈ Guide</button>
       <button type="button" class="mini-btn" id="footer-feedback-btn" onclick="FeedbackModal.open()">💬 Feedback</button>
     </div>
     <div class="footer-credit">
@@ -4406,31 +5058,99 @@ html[data-theme="dark"] .diff-seg-h { background: #ff4d58; }
 </footer>
 </div>
 
-<!-- MINIMALIST TABLET / MOBILE BOTTOM DOCK -->
-<nav class="mobile-dock" aria-label="Mobile Navigation">
-  <button type="button" class="mobile-dock-btn" id="mdock-hub" onclick="goHome()" aria-label="Subjects">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-    <span>Subjects</span>
-  </button>
-  <button type="button" class="mobile-dock-btn" id="mdock-syllabus" onclick="openDockSyllabus()" aria-label="Syllabus">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-    <span>Syllabus</span>
-  </button>
-  <button type="button" class="mobile-dock-btn" id="mdock-notes" onclick="openDockNotes()" aria-label="Notes">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-    <span>Notes</span>
-  </button>
-  <button type="button" class="mobile-dock-btn" id="mdock-todo" onclick="DailyTasks.open()" aria-label="My To-Do" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 2 2 4-5M12 6h9M3 13l2 2 4-5M12 13h9M4 20h2M12 20h9"/></svg><span>To-Do</span></button>
-  <button type="button" class="mobile-dock-btn" id="mdock-focus" onclick="FocusTimer.togglePopover()" aria-label="Focus Timer" aria-haspopup="dialog" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/></svg><span>Focus</span></button>
-  <button type="button" class="mobile-dock-btn" id="mdock-theme" onclick="toggleTheme()" aria-label="Theme">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/></svg>
-    <span id="mdock-theme-lbl">Dark</span>
-  </button>
-  <button type="button" class="mobile-dock-btn" id="mdock-ai" onclick="toggleShivAi(undefined, this)" aria-label="Shiv AI">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5v19"/><path d="M9.5 5 12 2.5 14.5 5"/><path d="M7.5 6.5v3.2a4.5 4.5 0 0 0 9 0V6.5"/><path d="M9.5 15.5h5"/></svg>
-    <span>Shiv AI</span>
-  </button>
-</nav>
+<!-- MOBILE & TABLET SLIDE-OUT HAMBURGER DRAWER -->
+<div id="mobile-drawer-backdrop" class="mobile-drawer-backdrop" onclick="toggleMobileDrawer(false)" aria-hidden="true"></div>
+<aside id="mobile-drawer" class="mobile-drawer" aria-label="Mobile &amp; Tablet Workspace Navigation" aria-hidden="true">
+  <div class="mdrawer-head">
+    <div class="mdrawer-brand">
+      <span class="brand-mark" style="width:auto;min-width:40px;height:28px;padding:0 7px;font-size:10.5px;">SHIV</span>
+      <div style="min-width:0;">
+        <div class="brand-title" style="font-size:13.5px; line-height:1.2;">SHIV · Academic Excellence</div>
+        <div class="mono" id="mdrawer-sync-pill" style="font-size:10px; color:var(--muted);">Local Guest Workspace</div>
+      </div>
+    </div>
+    <button type="button" class="mini-btn" onclick="toggleMobileDrawer(false)" aria-label="Close menu">✕</button>
+  </div>
+  <div class="mdrawer-body">
+    <div>
+      <div class="mdrawer-section-lbl">Study Workspace</div>
+      <div class="mdrawer-list">
+        <button type="button" class="mdrawer-item" id="mdrawer-hub" onclick="toggleMobileDrawer(false); goHome()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>Subjects &amp; PYQ Hub</span>
+        </button>
+        <button type="button" class="mdrawer-item" id="mdrawer-syllabus" onclick="toggleMobileDrawer(false); openDockSyllabus()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Syllabus Checklist</span>
+        </button>
+        <button type="button" class="mdrawer-item" id="mdrawer-notes" onclick="toggleMobileDrawer(false); openDockNotes()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span>Study Notes</span>
+          <span class="mdrawer-meta" id="mdrawer-notes-cnt" style="display:none;">0</span>
+        </button>
+        <button type="button" class="mdrawer-item" id="mdrawer-todo" onclick="toggleMobileDrawer(false); DailyTasks.open()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 6 2 2 4-5M12 6h9M3 13l2 2 4-5M12 13h9M4 20h2M12 20h9"/></svg>
+          <span>My To-Do</span>
+          <span class="mdrawer-meta" id="mdrawer-todo-cnt" style="display:none;">0</span>
+        </button>
+        <button type="button" class="mdrawer-item" id="mdrawer-focus" onclick="toggleMobileDrawer(false); FocusTimer.togglePopover()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/></svg>
+          <span>Focus Timer</span>
+          <span class="mdrawer-meta" id="mdrawer-focus-lbl">25m</span>
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div class="mdrawer-section-lbl">AI, Coding &amp; Alerts</div>
+      <div class="mdrawer-list">
+        <button type="button" class="mdrawer-item" id="mdrawer-ai" onclick="toggleMobileDrawer(false); toggleShivAi(true, this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 2.5v19"/><path d="M9.5 5 12 2.5 14.5 5"/><path d="M7.5 6.5v3.2a4.5 4.5 0 0 0 9 0V6.5"/><path d="M9.5 15.5h5"/></svg>
+          <span>Shiv AI Tutor</span>
+        </button>
+        <button type="button" class="mdrawer-item" id="mdrawer-coding" onclick="toggleMobileDrawer(false); CodingArena.open()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>
+          <span>Coding Lab</span>
+        </button>
+        <button type="button" class="mdrawer-item" id="mdrawer-alerts" onclick="toggleMobileDrawer(false); AlertsModal.open()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span>Deadline Alerts</span>
+          <span class="mdrawer-meta" id="mdrawer-alerts-badge">Setup</span>
+        </button>
+        <button type="button" class="mdrawer-item" id="mdrawer-request" onclick="toggleMobileDrawer(false); RequestContentModal.open()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+          <span>Request College Syllabus</span>
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div class="mdrawer-section-lbl">Guide &amp; Account</div>
+      <div class="mdrawer-list">
+        <button type="button" class="mdrawer-item" id="mdrawer-tour" onclick="toggleMobileDrawer(false); ShivGuider.start(true)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          <span>Interactive Portal Guide</span>
+        </button>
+        <button type="button" class="mdrawer-item" id="mdrawer-account" onclick="toggleMobileDrawer(false); handleAuthHeaderClick()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Account &amp; Cloud Sync</span>
+        </button>
+        <button type="button" class="mdrawer-item" id="mdrawer-theme" onclick="toggleTheme()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/></svg>
+          <span id="mdrawer-theme-lbl">Switch Theme Mode</span>
+        </button>
+        <button type="button" class="mdrawer-item" onclick="toggleMobileDrawer(false); FeedbackModal.open()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Send Feedback</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="mdrawer-foot">
+    <button type="button" class="mini-btn" onclick="toggleMobileDrawer(false); openStatus()">App Status</button>
+    <span class="mono" style="font-size:10px; color:var(--muted);">Wing 01 · Academics</span>
+  </div>
+</aside>
 
 <dialog id="status-modal" aria-labelledby="status-title" class="modal-backdrop" onclick="if(event.target===this) hideDialog(this.id)">
   <section class="account-box">
@@ -4505,6 +5225,35 @@ html[data-theme="dark"] .diff-seg-h { background: #ff4d58; }
   </section>
 </dialog>
 
+<!-- THEME-DISTINCT INTERACTIVE ONBOARDING GUIDER -->
+<div id="shiv-tour" class="shiv-tour" role="dialog" aria-modal="true" aria-labelledby="tour-title" hidden>
+  <div id="tour-scrim" class="tour-scrim" onclick="ShivGuider.handleBackdropClick()" aria-hidden="true"></div>
+  <div id="tour-beacon" class="tour-beacon" aria-hidden="true"></div>
+  <article id="tour-card" class="tour-card">
+    <div class="tour-top">
+      <span class="tour-step-pill" id="tour-step-pill"><span class="tour-live-dot"></span><span id="tour-step-label">STEP 01 / 08</span></span>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <button type="button" class="mini-btn tour-theme-peek" id="tour-theme-btn" onclick="toggleTheme()" title="Compare Light and Dark Tour styles">🌓 Dark Preview</button>
+        <button type="button" class="mini-btn" onclick="ShivGuider.skip()" aria-label="Skip guided tour">✕</button>
+      </div>
+    </div>
+    <h3 class="tour-title" id="tour-title">Welcome to SHIV</h3>
+    <p class="tour-desc" id="tour-desc"></p>
+    <div class="tour-action-box">
+      <strong id="tour-action-kicker">Where &amp; What Happens</strong>
+      <span id="tour-action-text"></span>
+    </div>
+    <div class="tour-prog-track"><div class="tour-prog-fill" id="tour-prog-fill" style="width:12.5%;"></div></div>
+    <div class="tour-foot">
+      <button type="button" class="btn-box" id="tour-skip-btn" onclick="ShivGuider.skip()" style="font-size:12px;">Skip Tour</button>
+      <div style="display:flex; gap:6px; margin-left:auto;">
+        <button type="button" class="btn-box" id="tour-prev-btn" onclick="ShivGuider.prev()">← Back</button>
+        <button type="button" class="btn-box btn-accent" id="tour-next-btn" onclick="ShivGuider.next()">Next →</button>
+      </div>
+    </div>
+  </article>
+</div>
+
 <!-- PORTAL FEEDBACK MODAL -->
 <dialog id="feedback-modal" class="modal-backdrop" aria-labelledby="fb-modal-title" onclick="if(event.target===this) FeedbackModal.close()">
   <section class="feedback-box">
@@ -4555,6 +5304,172 @@ html[data-theme="dark"] .diff-seg-h { background: #ff4d58; }
           <button type="button" class="btn-box" onclick="FeedbackModal.close()">Cancel</button>
           <button type="submit" class="btn-box btn-accent" id="fb-submit-btn">Send Feedback →</button>
         </div>
+      </div>
+    </form>
+  </section>
+</dialog>
+
+<!-- DEADLINE & STREAK ALERTS MODAL -->
+<dialog id="alerts-modal" class="modal-backdrop" aria-labelledby="al-modal-title" onclick="if(event.target===this) AlertsModal.close()">
+  <section class="alerts-box">
+    <div class="account-hdr" style="margin-bottom:0; padding-bottom:12px;">
+      <div>
+        <div class="auth-kicker" style="margin-bottom:6px;">SHIV · Smart Reminders</div>
+        <h2 id="al-modal-title" style="margin:0; font-size:19px;">Deadline &amp; Streak Alerts</h2>
+      </div>
+      <button type="button" class="btn-box" onclick="AlertsModal.close()">✕ Close</button>
+    </div>
+
+    <div class="al-status-row" id="al-status-row">
+      <span class="al-pill" id="al-reset-pill">UTC Reset · Checking…</span>
+      <span class="al-pill" id="al-gh-pill">GitHub: Not linked</span>
+      <span class="al-pill" id="al-lc-pill">LeetCode: Not linked</span>
+      <span class="al-pill" id="al-todo-pill">My To-Do: 0 open</span>
+    </div>
+
+    <form id="al-form" class="auth-form" onsubmit="AlertsModal.save(event)">
+      <div class="al-grid">
+        <div class="al-card">
+          <div class="al-card-hdr">
+            <strong style="font-size:13.5px;">1. Email Alerts (Gmail)</strong>
+            <label class="al-check-row" style="padding:4px 8px; font-size:11.5px;">
+              <input type="checkbox" id="al-email-enabled" />
+              <span>Enable</span>
+            </label>
+          </div>
+          <div class="auth-field" style="margin:0;">
+            <label for="al-email-input">Alert Email Address</label>
+            <input id="al-email-input" class="auth-input" type="email" maxlength="140" placeholder="you@college.edu" autocomplete="email" />
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="mini-btn" id="al-test-email-btn" onclick="AlertsModal.testEmail()">Send Test Email</button>
+            <span class="mono" id="al-email-note" style="font-size:10.5px; color:var(--muted);">Uses verified SHIV mailer</span>
+          </div>
+        </div>
+
+        <div class="al-card">
+          <div class="al-card-hdr">
+            <strong style="font-size:13.5px;">2. Instant Telegram Opt-In</strong>
+            <span class="streak-pill is-pending" id="al-tg-badge">Not Connected</span>
+          </div>
+          <div class="al-qr-wrap">
+            <div class="al-qr-frame" id="al-qr-box" aria-label="Telegram opt-in QR code"></div>
+            <div style="flex:1; min-width:165px; display:flex; flex-direction:column; gap:7px;">
+              <div style="font-size:12px; color:var(--ink-2); line-height:1.5;">Scan QR or tap Open in Telegram, press <strong>Start</strong>, then click Verify.</div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <a class="mini-btn" id="al-tg-link" href="#" target="_blank" rel="noopener noreferrer">Open Telegram ↗</a>
+                <button type="button" class="mini-btn active-hl" id="al-tg-verify-btn" onclick="AlertsModal.verifyTelegram()">Verify Link ✓</button>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="mini-btn" id="al-tg-test-btn" onclick="AlertsModal.testTelegram()" style="display:none;">Test Telegram</button>
+                <button type="button" class="mini-btn" id="al-tg-unlink-btn" onclick="AlertsModal.unlinkTelegram()" style="display:none;">Unlink</button>
+              </div>
+              <div class="mono" id="al-tg-token-hint" style="font-size:10px; color:var(--muted); word-break:break-all;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="al-grid">
+        <div class="auth-field" style="margin:0;">
+          <label for="al-gh-handle">GitHub Handle</label>
+          <input id="al-gh-handle" class="auth-input" type="text" maxlength="100" placeholder="e.g. kartik-cs-redefine" autocomplete="off" />
+        </div>
+        <div class="auth-field" style="margin:0;">
+          <label for="al-lc-handle">LeetCode Username</label>
+          <input id="al-lc-handle" class="auth-input" type="text" maxlength="100" placeholder="e.g. kartik_lc" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="al-rule-list">
+        <label class="al-check-row"><input type="checkbox" id="al-rule-gh6" checked /><span>GitHub warning 6h before reset</span></label>
+        <label class="al-check-row"><input type="checkbox" id="al-rule-gh1" checked /><span>GitHub final alert 1h before reset</span></label>
+        <label class="al-check-row"><input type="checkbox" id="al-rule-lc6" checked /><span>LeetCode check 6h before reset</span></label>
+        <label class="al-check-row"><input type="checkbox" id="al-rule-lc1" checked /><span>LeetCode final alert 1h before reset</span></label>
+      </div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; border:1px solid var(--border); padding:9px 11px; border-radius:var(--r-xs); background:var(--surface-2);">
+        <label class="al-check-row" style="padding:0; border:none; background:transparent;">
+          <input type="checkbox" id="al-rule-todo" checked />
+          <span>My To-Do pending evening alert</span>
+        </label>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span class="mono" style="font-size:11px; color:var(--muted);">Send after (IST):</span>
+          <select id="al-todo-hour" class="auth-input" style="width:auto; padding:4px 8px; font-size:12px;">
+            <option value="18">6:00 PM</option>
+            <option value="19">7:00 PM</option>
+            <option value="20" selected>8:00 PM</option>
+            <option value="21">9:00 PM</option>
+            <option value="22">10:00 PM</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="al-feedback" class="auth-feedback" role="status" hidden></div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn-box" id="al-check-btn" onclick="AlertsModal.checkStreaksNow()">↻ Check Streaks Now</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-box" onclick="AlertsModal.close()">Cancel</button>
+          <button type="submit" class="btn-box btn-accent" id="al-save-btn">Save Alert Rules ✓</button>
+        </div>
+      </div>
+    </form>
+  </section>
+</dialog>
+
+<!-- MULTI-COLLEGE & SEMESTER REQUEST MODAL -->
+<dialog id="request-modal" class="modal-backdrop" aria-labelledby="req-modal-title" onclick="if(event.target===this) RequestContentModal.close()">
+  <section class="request-box">
+    <div class="account-hdr" style="margin-bottom:0; padding-bottom:12px;">
+      <div>
+        <div class="auth-kicker" style="margin-bottom:6px;">SHIV · Multi-College Expansion</div>
+        <h2 id="req-modal-title" style="margin:0; font-size:19px;">Request Syllabus &amp; PYQ Pack</h2>
+      </div>
+      <button type="button" class="btn-box" onclick="RequestContentModal.close()">✕ Close</button>
+    </div>
+    <p style="margin:0; font-size:13px; color:var(--ink-2); line-height:1.55;">
+      Need another university, branch, or semester added to SHIV · Academic Excellence? Share your syllabus details below and our curation team will queue it next.
+    </p>
+    <form id="req-form" class="auth-form" onsubmit="RequestContentModal.submit(event)">
+      <div class="req-grid-2">
+        <div class="auth-field" style="margin:0;">
+          <label for="req-name">Your Name</label>
+          <input id="req-name" class="auth-input" type="text" maxlength="80" placeholder="Optional (e.g. Aarav Sharma)" />
+        </div>
+        <div class="auth-field" style="margin:0;">
+          <label for="req-college">College / University *</label>
+          <input id="req-college" class="auth-input" type="text" maxlength="140" required placeholder="e.g. AKTU, DTU, VIT, NIT..." />
+        </div>
+      </div>
+      <div class="req-grid-2">
+        <div class="auth-field" style="margin:0;">
+          <label for="req-course">Course / Branch</label>
+          <input id="req-course" class="auth-input" type="text" maxlength="100" placeholder="e.g. B.Tech CSE, BCA, ECE" />
+        </div>
+        <div class="auth-field" style="margin:0;">
+          <label for="req-semester">Semester / Year *</label>
+          <input id="req-semester" class="auth-input" type="text" maxlength="40" required placeholder="e.g. Semester 3 / Year 2" />
+        </div>
+      </div>
+      <div class="auth-field" style="margin:0;">
+        <label for="req-subjects">Subjects / Exam Codes Needed *</label>
+        <textarea id="req-subjects" class="note-textarea" style="min-height:84px;" maxlength="800" required placeholder="List subject names or university paper codes (e.g. BCS501 Database Management, Data Structures...)"></textarea>
+      </div>
+      <div class="req-grid-2">
+        <div class="auth-field" style="margin:0;">
+          <label for="req-pyqs">Preferred PYQ Years (optional)</label>
+          <input id="req-pyqs" class="auth-input" type="text" maxlength="80" placeholder="e.g. 2022–2025 End-Sem &amp; Mid-Sem" />
+        </div>
+        <div class="auth-field" style="margin:0;">
+          <label for="req-contact">Reply Email / Handle (optional)</label>
+          <input id="req-contact" class="auth-input" type="text" maxlength="120" placeholder="Get notified when your pack goes live" />
+        </div>
+      </div>
+      <div id="req-status" class="auth-feedback" role="status" hidden></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn-box" onclick="RequestContentModal.close()">Cancel</button>
+        <button type="submit" class="btn-box btn-accent" id="req-submit-btn">Submit Request →</button>
       </div>
     </form>
   </section>
@@ -4717,6 +5632,22 @@ const KEY_TODOS = "sem4_daily_tasks_v1";
 const KEY_FOCUS = "sem4_focus_timer_v1";
 const KEY_NOTES = "sem4_notes_v1";
 const KEY_CODING = "sem4_coding_v1";
+const KEY_ALERTS = "shiv_alerts_v1";
+const KEY_TOUR_DONE = "shiv_tour_done_v1";
+const DEFAULT_ALERTS = {
+  emailEnabled: false,
+  email: "",
+  telegramToken: "",
+  telegramChatId: "",
+  telegramUsername: "",
+  telegramEnabled: false,
+  alertGh6h: true,
+  alertGh1h: true,
+  alertLc6h: true,
+  alertLc1h: true,
+  alertTodoDaily: true,
+  todoAlertHourIst: 20,
+};
 const KEY_AI_LANG = "sem4_ai_lang_v1";
 const KEY_AI_PROVIDER = "sem4_ai_provider_v1";
 const KEY_AI_WIDTH = "sem4_ai_width_v1";
@@ -4874,6 +5805,7 @@ let state = {
   todos: loadJson(KEY_TODOS, {}),
   notes: loadJson(KEY_NOTES, {}),     // noteKey -> { text, tag, title, scope, subjId, updatedAt }
   coding: loadJson(KEY_CODING, { github: "", leetcode: "", filter2d: "all" }),
+  alerts: { ...DEFAULT_ALERTS, ...loadJson(KEY_ALERTS, {}) },
   noteEditor: null,                   // { key, scope, title, subjId, tag, text }
   notebookFilter: "all",              // "all" | "Note" | "Formula" | "Imp" | "Trick" | "Doubt"
   // Shiv AI
@@ -4948,12 +5880,15 @@ function applyTheme(t, skipSync) {
   document.documentElement.setAttribute("data-theme", t);
   writeDevice(KEY_THEME, t);
   const btn = document.getElementById("theme-toggle");
-  if (btn) btn.textContent = t === "dark" ? "☀️ Light" : "🌙 Dark";
+  if (btn) btn.innerHTML = t === "dark"
+    ? '<span class="theme-ico">☀️</span><span class="theme-lbl"> Light</span>'
+    : '<span class="theme-ico">🌙</span><span class="theme-lbl"> Dark</span>';
   const dockTip = document.getElementById("dock-theme-tip");
   if (dockTip) dockTip.textContent = t === "dark" ? "Light Mode" : "Dark Mode";
-  const mLbl = document.getElementById("mdock-theme-lbl");
-  if (mLbl) mLbl.textContent = t === "dark" ? "Light" : "Dark";
+  const mDrawerLbl = document.getElementById("mdrawer-theme-lbl");
+  if (mDrawerLbl) mDrawerLbl.textContent = t === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode";
   if (typeof CodingArena !== "undefined") CodingArena.refreshTheme();
+  if (typeof ShivGuider !== "undefined") ShivGuider.refreshTheme();
   if (!skipSync && state.user) {
     recordProgressEdit();
     scheduleCloudSync();
@@ -4964,27 +5899,74 @@ function toggleTheme() {
   applyTheme(state.theme === "dark" ? "light" : "dark");
 }
 
+function toggleMobileDrawer(forceOpen) {
+  const drawer = document.getElementById("mobile-drawer");
+  const backdrop = document.getElementById("mobile-drawer-backdrop");
+  const ham = document.getElementById("hamburger-btn");
+  if (!drawer || !backdrop) return;
+  const open = typeof forceOpen === "boolean" ? forceOpen : !drawer.classList.contains("open");
+  drawer.classList.toggle("open", open);
+  drawer.setAttribute("aria-hidden", String(!open));
+  backdrop.classList.toggle("open", open);
+  backdrop.setAttribute("aria-hidden", String(!open));
+  if (ham) ham.setAttribute("aria-expanded", String(open));
+  if (open) updateDockState();
+}
+
 function updateDockState() {
   DailyTasks.badge();
   if (typeof FocusTimer !== "undefined") FocusTimer.syncNavState();
   const isHub = state.viewMode === "hub";
   const isSubj = state.viewMode === "subject";
   const isAuth = state.viewMode === "auth";
+  const codingOpen = !!document.getElementById("coding-modal")?.open;
+  const alertsOpen = !!document.getElementById("alerts-modal")?.open;
+  const reqOpen = !!document.getElementById("request-modal")?.open;
+  const accOpen = !!document.getElementById("account-modal")?.classList.contains("open");
+  const fbOpen = !!document.getElementById("feedback-modal")?.classList.contains("open");
+
   document.getElementById("dock-hub")?.classList.toggle("active", isHub);
   document.getElementById("dock-syllabus")?.classList.toggle("active", isSubj && state.activeTab === "syllabus");
-  document.getElementById("dock-coding")?.classList.toggle("active", !!document.getElementById("coding-modal")?.open);
-  document.getElementById("dock-account")?.classList.toggle("active", isAuth || document.getElementById("account-modal")?.classList.contains("open"));
-  document.getElementById("dock-feedback")?.classList.toggle("active", document.getElementById("feedback-modal")?.classList.contains("open"));
+  document.getElementById("dock-coding")?.classList.toggle("active", codingOpen);
+  document.getElementById("dock-alerts")?.classList.toggle("active", alertsOpen);
+  document.getElementById("dock-request")?.classList.toggle("active", reqOpen);
+  document.getElementById("dock-account")?.classList.toggle("active", isAuth || accOpen);
+  document.getElementById("dock-feedback")?.classList.toggle("active", fbOpen);
   document.getElementById("dock-ai")?.classList.toggle("active", !!state.aiOpen);
-  document.getElementById("mdock-hub")?.classList.toggle("active", isHub);
-  document.getElementById("mdock-syllabus")?.classList.toggle("active", isSubj);
-  document.getElementById("mdock-ai")?.classList.toggle("active", !!state.aiOpen);
+
+  document.getElementById("mdrawer-hub")?.classList.toggle("active", isHub);
+  document.getElementById("mdrawer-syllabus")?.classList.toggle("active", isSubj);
+  document.getElementById("mdrawer-coding")?.classList.toggle("active", codingOpen);
+  document.getElementById("mdrawer-alerts")?.classList.toggle("active", alertsOpen);
+  document.getElementById("mdrawer-request")?.classList.toggle("active", reqOpen);
+  document.getElementById("mdrawer-account")?.classList.toggle("active", isAuth || accOpen);
+  document.getElementById("mdrawer-ai")?.classList.toggle("active", !!state.aiOpen);
 
   const noteTotal = Object.keys(state.notes || {}).length;
   const badge = document.getElementById("dock-notes-cnt");
   if (badge) {
     badge.style.display = noteTotal > 0 ? "inline-flex" : "none";
     badge.textContent = noteTotal > 99 ? "99+" : String(noteTotal);
+  }
+  const mNotes = document.getElementById("mdrawer-notes-cnt");
+  if (mNotes) {
+    mNotes.style.display = noteTotal > 0 ? "inline-flex" : "none";
+    mNotes.textContent = noteTotal > 99 ? "99+" : String(noteTotal);
+  }
+  const pendingTodos = Object.values(state.todos || {}).filter(t => t && typeof t === "object" && !t.done).length;
+  const mTodo = document.getElementById("mdrawer-todo-cnt");
+  if (mTodo) {
+    mTodo.style.display = pendingTodos > 0 ? "inline-flex" : "none";
+    mTodo.textContent = String(pendingTodos);
+  }
+  const alertsActive = Boolean((state.alerts?.emailEnabled && state.alerts?.email) || (state.alerts?.telegramEnabled && state.alerts?.telegramChatId));
+  const alBadge = document.getElementById("dock-alerts-badge");
+  if (alBadge) alBadge.style.display = alertsActive ? "inline-flex" : "none";
+  const mAlBadge = document.getElementById("mdrawer-alerts-badge");
+  if (mAlBadge) mAlBadge.textContent = alertsActive ? "Active" : "Setup";
+  const mSync = document.getElementById("mdrawer-sync-pill");
+  if (mSync) {
+    mSync.textContent = state.user ? `Cloud Sync · ${state.user.displayName || state.user.email || "Signed In"}` : "Local Guest Workspace";
   }
 }
 
@@ -5187,8 +6169,8 @@ function getUserDisplayName(user) {
 
 let syncSession = null;
 function snapshot() {
-  const {tracker, learnt, notes, todos, coding, theme} = state;
-  const copy = structuredClone({tracker, learnt, notes, todos, coding: coding || {}, theme});
+  const {tracker, learnt, notes, todos, coding, alerts, theme} = state;
+  const copy = structuredClone({tracker, learnt, notes, todos, coding: coding || {}, alerts: alerts || { ...DEFAULT_ALERTS }, theme});
   // Reading syllabus statistics also creates empty subject objects.
   for (const [id, subject] of Object.entries(copy.tracker)) {
     if (!Object.keys(subject.cut || {}).length && !Object.keys(subject.hl || {}).length)
@@ -5283,10 +6265,10 @@ async function applyAuthenticatedUser(rawUser, opts = {}) {
   state.lastSyncedAt = null;
   const key = getUserCacheKey(rawUser.id);
   const cached = loadJson(key, null);
-  const empty = {tracker:{}, notes:{}, todos:{}, coding:{github:"", leetcode:"", filter2d:"all"}, learnt:{}, theme:state.theme};
+  const empty = {tracker:{}, notes:{}, todos:{}, coding:{github:"", leetcode:"", filter2d:"all"}, alerts:{...DEFAULT_ALERTS}, learnt:{}, theme:state.theme};
   // Personal to-dos stay in their original guest or account workspace.
   const guest = {tracker:loadJson(KEY_TRACKER, {}), learnt:loadJson(KEY_LEARNT, {}),
-    notes:loadJson(KEY_NOTES, {}), todos:{}, coding:loadJson(KEY_CODING, {github:"", leetcode:"", filter2d:"all"}), theme:state.theme};
+    notes:loadJson(KEY_NOTES, {}), todos:{}, coding:loadJson(KEY_CODING, {github:"", leetcode:"", filter2d:"all"}), alerts:{...DEFAULT_ALERTS, ...loadJson(KEY_ALERTS, {})}, theme:state.theme};
   // Keep old snapshots separately since their pending edits were never tracked.
   const legacy = cached && !cached.base;
   const canCache = !legacy || saveJson(key + "_pre_phase1", cached);
@@ -5294,6 +6276,8 @@ async function applyAuthenticatedUser(rawUser, opts = {}) {
   const prefix = key + ":edit:";
   Object.assign(state, ProgressSync.replay(cached?.local || base, readEdits(prefix)));
   state.coding = { github: "", leetcode: "", filter2d: "all", ...(state.coding || {}) };
+  state.alerts = { ...DEFAULT_ALERTS, ...(state.alerts || {}) };
+  if (state.user.email && !state.alerts.email) state.alerts.email = state.user.email;
   if (state.user.githubHandle && !state.coding.github) {
     state.coding.github = state.user.githubHandle;
   }
@@ -5580,6 +6564,7 @@ function handleLocalSignOutReset() {
   state.notes = loadJson(KEY_NOTES, {});
   state.todos = loadJson(KEY_TODOS, {});
   state.coding = loadJson(KEY_CODING, { github: "", leetcode: "", filter2d: "all" });
+  state.alerts = { ...DEFAULT_ALERTS, ...loadJson(KEY_ALERTS, {}) };
   writeDevice(KEY_AUTH_SKIPPED, "1");
   updateGlobalNavProgress();
   updateAuthHeaderUI();
@@ -5944,8 +6929,8 @@ function renderCurrentView() {
     hub.style.display = "none";
     subView.style.display = "none";
     authView.style.display = "flex";
-    navTitle.textContent = "Account & Cloud Sync";
-    navSub.textContent = "Sync study progress & notes or study as a Guest";
+    navTitle.textContent = "SHIV · Academic Excellence";
+    navSub.textContent = "Account Sync & Multi-College Study Workspace";
     renderAuthView();
     if (animMode) triggerAnim(authView, enterClass);
   } else if (state.viewMode === "subject" && state.currentSubj && DATA[state.currentSubj]) {
@@ -5968,10 +6953,11 @@ function renderCurrentView() {
     authView.style.display = "none";
     subView.style.display = "none";
     hub.style.display = "block";
-    navTitle.textContent = "Semester 4 · Study Portal";
-    navSub.textContent = "B.Tech CSE · 6 Subjects · 43 Exam Papers · 1,012 Questions";
+    navTitle.textContent = "SHIV · Academic Excellence";
+    navSub.textContent = "Open-Access Study Hub · Flagship Archive: AKTU B.Tech CSE Sem 4";
     renderHub();
     if (animMode) triggerAnim(hub, enterClass);
+    if (typeof ShivGuider !== "undefined") ShivGuider.maybeAutoStart();
   }
   updateDockState();
 }
@@ -6007,31 +6993,31 @@ function renderAuthView() {
     <div class="auth-shell">
       <div class="auth-info-panel">
         <div>
-          <span class="auth-kicker">SHIV · Cloud Sync</span>
-          <h1>Your Semester 4 Progress, Synced Everywhere</h1>
-          <p>Sign in to back up completed syllabus topics, priority highlights, practised questions, and personal study notes across devices—or continue instantly on this device as a Guest.</p>
+          <span class="auth-kicker">SHIV Organization · Wing 01: Academic Excellence</span>
+          <h1>Academic Excellence, Organized for Every Semester</h1>
+          <p>An open study ecosystem under <strong>SHIV</strong> to master university syllabi, verified Past Exam Questions, coding streaks, and notes across colleges &amp; branches—starting with our flagship AKTU B.Tech CSE Sem 4 archive.</p>
         </div>
 
         <div class="auth-features">
           <div class="auth-feature-item">
             <div class="auth-feature-icon">01</div>
             <div>
-              <div class="auth-feature-title">Personal Study Workspace</div>
-              <div class="auth-feature-desc">Your syllabus tracker, PYQ checklist, and voice or text notes stay private to your account.</div>
+              <div class="auth-feature-title">Personal Study &amp; Streak Workspace</div>
+              <div class="auth-feature-desc">Your syllabus tracker, PYQ checklist, My To-Do, Coding Lab streaks, and deadline alerts stay synced everywhere.</div>
             </div>
           </div>
           <div class="auth-feature-item">
             <div class="auth-feature-icon">02</div>
             <div>
-              <div class="auth-feature-title">Automatic Cloud Sync</div>
-              <div class="auth-feature-desc">Pick up seamlessly on your laptop, tablet, or phone with real-time cloud backup.</div>
+              <div class="auth-feature-title">Multi-College Scalable Hub</div>
+              <div class="auth-feature-desc">Currently featuring AKTU B.Tech CSE Sem 4—request any university, branch, or semester pack directly inside.</div>
             </div>
           </div>
           <div class="auth-feature-item">
             <div class="auth-feature-icon">03</div>
             <div>
-              <div class="auth-feature-title">Start Without Signing In</div>
-              <div class="auth-feature-desc">No account needed to study. Skip anytime to save everything locally in your browser.</div>
+              <div class="auth-feature-title">Instant Interactive Onboarding</div>
+              <div class="auth-feature-desc">Sign in for cloud backup or continue as Guest anytime with step-by-step guided workspace navigation.</div>
             </div>
           </div>
         </div>
@@ -6158,9 +7144,9 @@ function renderHub() {
   document.getElementById("hub-view").innerHTML = `
     <div class="hero-box">
       <div>
-        <div class="hero-kicker">B.Tech CSE · Semester 4</div>
-        <h1>Master Your Syllabus &amp; Past Exam Questions</h1>
-        <p>Track every syllabus topic unit-by-unit, practise previous year exam questions with Shiv AI explanations, write or dictate study notes, and sync across devices.</p>
+        <div class="hero-kicker">SHIV · Academic Excellence</div>
+        <h1>Study Smarter Across Syllabi, PYQs &amp; Daily Streaks</h1>
+        <p>Track syllabus topics unit-by-unit, practise verified Past Exam Questions with Shiv AI explanations, link Email &amp; Telegram streak reminders, or request content for your own college &amp; semester.</p>
       </div>
       <div class="hero-metrics">
         <div class="metric-cell"><div class="metric-num">${SUBJECT_ORDER.length}</div><div class="metric-lbl">Subjects</div></div>
@@ -6170,9 +7156,12 @@ function renderHub() {
     </div>
 
     <div class="section-heading-row">
-      <h2>Semester 4 Subjects</h2>
-      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <h2>Available Archive · B.Tech CSE Sem 4</h2>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <button type="button" class="mini-btn" id="hub-coding-pill" onclick="CodingArena.open()">&lt;/&gt; Coding Lab</button>
+        <button type="button" class="mini-btn" id="hub-alerts-pill" onclick="AlertsModal.open()">🔔 Alerts</button>
+        <button type="button" class="mini-btn" id="hub-request-pill" onclick="RequestContentModal.open()">＋ Request Semester</button>
+        <button type="button" class="mini-btn" id="hub-tour-pill" onclick="ShivGuider.start(true)">◈ Guide</button>
         <span class="mono" style="font-size:12px; color:var(--muted);">Overall Progress: ${totalCut}/${totalTopics} Topics Done</span>
       </div>
     </div>
@@ -8964,7 +9953,7 @@ function spawnAiPortalBurst(sourceEl, isOpening) {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const fallbackEl = document.getElementById("shiv-ai-fab")?.offsetParent
     ? document.getElementById("shiv-ai-fab")
-    : (document.getElementById("mdock-ai")?.offsetParent ? document.getElementById("mdock-ai") : document.getElementById("dock-ai"));
+    : (document.getElementById("mdrawer-ai")?.offsetParent ? document.getElementById("mdrawer-ai") : document.getElementById("dock-ai"));
   const btn = sourceEl && sourceEl.getBoundingClientRect ? sourceEl : fallbackEl;
   const br = btn ? btn.getBoundingClientRect() : { left: window.innerWidth - 48, top: window.innerHeight - 48, width: 32, height: 32 };
   const bx = br.left + br.width * 0.5;
@@ -9816,8 +10805,9 @@ const DailyTasks = (() => {
     const dot = document.getElementById("dock-todo-cnt");
     dot.style.display = count ? "inline-flex" : "none";
     dot.textContent = count > 99 ? "99+" : count;
-    for (const id of ["dock-todo","mdock-todo"]) {
+    for (const id of ["dock-todo","mdrawer-todo"]) {
       const btn = document.getElementById(id);
+      if (!btn) continue;
       btn.classList.toggle("active",modal.open);
       btn.setAttribute("aria-expanded",String(modal.open));
     }
@@ -10109,8 +11099,9 @@ const FocusTimer = (() => {
   function syncNavState() {
     const active = data.status !== "idle";
     const dk = document.getElementById("dock-focus");
-    const mdk = document.getElementById("mdock-focus");
+    const mdk = document.getElementById("mdrawer-focus");
     const badge = document.getElementById("dock-focus-badge");
+    const mLbl = document.getElementById("mdrawer-focus-lbl");
     if (dk) {
       dk.classList.toggle("active", popOpen || active);
       dk.setAttribute("aria-expanded", String(popOpen));
@@ -10118,6 +11109,9 @@ const FocusTimer = (() => {
     if (mdk) {
       mdk.classList.toggle("active", popOpen || active);
       mdk.setAttribute("aria-expanded", String(popOpen));
+    }
+    if (mLbl) {
+      mLbl.textContent = active ? "Live" : `${data.presetMins || 25}m`;
     }
     if (badge) {
       const mins = data.todayKey === todayKey() ? (data.todayMins || 0) : 0;
@@ -10345,7 +11339,7 @@ const FocusTimer = (() => {
       if (!popOpen) return;
       const t = ev.target;
       if (!(t instanceof Element)) return;
-      if (t.closest("#focus-setup-popover, #dock-focus, #mdock-focus")) return;
+      if (t.closest("#focus-setup-popover, #dock-focus, #mdrawer-focus")) return;
       popOpen = false;
       render();
     });
@@ -10376,6 +11370,8 @@ const FocusTimer = (() => {
 const dismissDialog = {
   "todo-modal": DailyTasks.close,
   "coding-modal": () => CodingArena.close(),
+  "alerts-modal": () => AlertsModal.close(),
+  "request-modal": () => RequestContentModal.close(),
   "feedback-modal": () => FeedbackModal.close(),
   "password-modal": () => document.getElementById("password-modal").focus(),
   "note-modal": closeNoteModal, "notebook-modal": closeNotebookModal,
@@ -10391,6 +11387,15 @@ for (const modal of document.querySelectorAll("dialog.modal-backdrop")) {
 }
 
 document.addEventListener("keydown", e => {
+  if (typeof ShivGuider !== "undefined" && ShivGuider.isOpen()) {
+    if (e.key === "Escape") { ShivGuider.skip(); return; }
+    if (e.key === "ArrowRight") { e.preventDefault(); ShivGuider.next(); return; }
+    if (e.key === "ArrowLeft") { e.preventDefault(); ShivGuider.prev(); return; }
+  }
+  if (e.key === "Escape" && document.getElementById("mobile-drawer")?.classList.contains("open")) {
+    toggleMobileDrawer(false);
+    return;
+  }
   if (e.key === "Escape" && typeof FocusTimer !== "undefined" && FocusTimer.isPopoverOpen()) {
     FocusTimer.togglePopover(false);
     return;
@@ -11007,6 +12012,710 @@ const CodingArena = (() => {
   return { open, close, saveHandles, fetchProfiles, setFilter, refreshTheme };
 })();
 
+const AlertsModal = (() => {
+  const modal = () => document.getElementById("alerts-modal");
+  let botInfo = { botUsername: "", deepLinkBase: "", emailReady: false };
+  let busy = false;
+
+  function randomToken() {
+    const arr = new Uint8Array(9);
+    crypto.getRandomValues(arr);
+    return "al_" + [...arr].map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function ensureAlertsState() {
+    state.alerts = { ...DEFAULT_ALERTS, ...(state.alerts || {}) };
+    if (!state.alerts.telegramToken) {
+      state.alerts.telegramToken = randomToken();
+      saveJson(KEY_ALERTS, state.alerts);
+    }
+    if (!state.alerts.email && state.user?.email) {
+      state.alerts.email = state.user.email;
+    }
+    return state.alerts;
+  }
+
+  function countPendingTodos() {
+    return Object.values(state.todos || {}).filter(t => t && typeof t === "object" && !t.done).length;
+  }
+
+  function showStatus(msg, kind) {
+    const box = document.getElementById("al-feedback");
+    if (!box) return;
+    box.hidden = !msg;
+    box.className = "auth-feedback" + (kind ? ` ${kind}` : "");
+    box.textContent = msg || "";
+  }
+
+  function renderQrAndTelegramState() {
+    const al = ensureAlertsState();
+    const badge = document.getElementById("al-tg-badge");
+    const linkEl = document.getElementById("al-tg-link");
+    const qrBox = document.getElementById("al-qr-box");
+    const hint = document.getElementById("al-tg-token-hint");
+    const testBtn = document.getElementById("al-tg-test-btn");
+    const unlinkBtn = document.getElementById("al-tg-unlink-btn");
+    const verifyBtn = document.getElementById("al-tg-verify-btn");
+
+    const linked = Boolean(al.telegramChatId);
+    if (badge) {
+      badge.textContent = linked ? `Connected ${al.telegramUsername || ""}`.trim() : "Not Connected";
+      badge.className = "streak-pill " + (linked ? "" : "is-pending");
+    }
+    if (testBtn) testBtn.style.display = linked ? "inline-flex" : "none";
+    if (unlinkBtn) unlinkBtn.style.display = linked ? "inline-flex" : "none";
+    if (verifyBtn) verifyBtn.textContent = linked ? "Re-verify Link ✓" : "Verify Link ✓";
+
+    const deepUrl = botInfo.deepLinkBase ? `${botInfo.deepLinkBase}?start=${encodeURIComponent(al.telegramToken)}` : "";
+    if (linkEl) {
+      if (deepUrl) {
+        linkEl.href = deepUrl;
+        linkEl.removeAttribute("aria-disabled");
+        linkEl.style.opacity = "1";
+      } else {
+        linkEl.href = "#";
+        linkEl.setAttribute("aria-disabled", "true");
+        linkEl.style.opacity = "0.55";
+      }
+    }
+    if (hint) {
+      hint.textContent = deepUrl
+        ? `Token: /start ${al.telegramToken} · Bot: @${botInfo.botUsername}`
+        : "Telegram bot token pending server config — QR ready once configured.";
+    }
+    if (qrBox) {
+      if (deepUrl && typeof qrcode === "function") {
+        try {
+          const qr = qrcode(0, "M");
+          qr.addData(deepUrl);
+          qr.make();
+          qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 1 });
+        } catch {
+          qrBox.innerHTML = `<span class="mono" style="font-size:10px;text-align:center;color:#0f172a;">Scan / Tap<br/>Open Link</span>`;
+        }
+      } else {
+        qrBox.innerHTML = `<span class="mono" style="font-size:10px;text-align:center;color:#0f172a;line-height:1.35;">${deepUrl ? "Tap Open<br/>Telegram ↗" : "QR Ready<br/>With Bot"}</span>`;
+      }
+    }
+  }
+
+  function hydrateForm() {
+    const al = ensureAlertsState();
+    const ghVal = (state.coding?.github || state.user?.githubHandle || "").trim();
+    const lcVal = (state.coding?.leetcode || "").trim();
+    document.getElementById("al-email-enabled").checked = !!al.emailEnabled;
+    document.getElementById("al-email-input").value = al.email || "";
+    document.getElementById("al-gh-handle").value = ghVal;
+    document.getElementById("al-lc-handle").value = lcVal;
+    document.getElementById("al-rule-gh6").checked = al.alertGh6h !== false;
+    document.getElementById("al-rule-gh1").checked = al.alertGh1h !== false;
+    document.getElementById("al-rule-lc6").checked = al.alertLc6h !== false;
+    document.getElementById("al-rule-lc1").checked = al.alertLc1h !== false;
+    document.getElementById("al-rule-todo").checked = al.alertTodoDaily !== false;
+    document.getElementById("al-todo-hour").value = String(al.todoAlertHourIst || 20);
+    const todoPill = document.getElementById("al-todo-pill");
+    if (todoPill) todoPill.textContent = `My To-Do: ${countPendingTodos()} pending`;
+    renderQrAndTelegramState();
+  }
+
+  async function fetchBotInfo() {
+    try {
+      const resp = await fetch("/api/alerts?action=bot_info");
+      const data = await resp.json().catch(() => ({}));
+      if (resp.ok && data.ok) {
+        botInfo = data;
+        const resetPill = document.getElementById("al-reset-pill");
+        if (resetPill && data.countdown) {
+          resetPill.textContent = `UTC Reset in ${data.countdown.label} (${data.countdown.istResetTime})`;
+        }
+        const emailNote = document.getElementById("al-email-note");
+        if (emailNote) emailNote.textContent = data.emailReady ? "Gmail SMTP Ready ✓" : "Email mailer not configured";
+        renderQrAndTelegramState();
+      }
+    } catch {}
+  }
+
+  async function checkStreaksNow() {
+    const btn = document.getElementById("al-check-btn");
+    const ghHandle = (document.getElementById("al-gh-handle")?.value || state.coding?.github || "").trim();
+    const lcHandle = (document.getElementById("al-lc-handle")?.value || state.coding?.leetcode || "").trim();
+    const ghPill = document.getElementById("al-gh-pill");
+    const lcPill = document.getElementById("al-lc-pill");
+    const todoPill = document.getElementById("al-todo-pill");
+    if (todoPill) todoPill.textContent = `My To-Do: ${countPendingTodos()} pending`;
+    if (btn) { btn.disabled = true; btn.textContent = "Checking…"; }
+    try {
+      const resp = await fetch("/api/alerts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-shiv-client": getShivClientId() },
+        body: JSON.stringify({
+          action: "check_now",
+          githubHandle: ghHandle,
+          leetcodeHandle: lcHandle,
+          pendingTodosCount: countPendingTodos(),
+        }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (resp.ok && data.ok) {
+        const resetPill = document.getElementById("al-reset-pill");
+        if (resetPill && data.countdown) {
+          resetPill.textContent = `UTC Reset in ${data.countdown.label} (${data.countdown.istResetTime})`;
+        }
+        if (ghPill) {
+          if (!ghHandle) { ghPill.textContent = "GitHub: Not linked"; ghPill.className = "al-pill"; }
+          else if (data.github?.found) {
+            ghPill.textContent = data.github.todayActive ? `GitHub (@${data.github.handle}): Done ✓` : `GitHub (@${data.github.handle}): Pending Today`;
+            ghPill.className = "al-pill " + (data.github.todayActive ? "is-ok" : "is-warn");
+          } else { ghPill.textContent = "GitHub: Not found"; ghPill.className = "al-pill is-warn"; }
+        }
+        if (lcPill) {
+          if (!lcHandle) { lcPill.textContent = "LeetCode: Not linked"; lcPill.className = "al-pill"; }
+          else if (data.leetcode?.found) {
+            lcPill.textContent = data.leetcode.todayActive ? `LeetCode (@${data.leetcode.handle}): Done ✓` : `LeetCode (@${data.leetcode.handle}): Pending Today`;
+            lcPill.className = "al-pill " + (data.leetcode.todayActive ? "is-ok" : "is-warn");
+          } else { lcPill.textContent = "LeetCode: Not found"; lcPill.className = "al-pill is-warn"; }
+        }
+      }
+    } catch {} finally {
+      if (btn) { btn.disabled = false; btn.textContent = "↻ Check Streaks Now"; }
+    }
+  }
+
+  async function verifyTelegram() {
+    const al = ensureAlertsState();
+    const btn = document.getElementById("al-tg-verify-btn");
+    if (btn) { btn.disabled = true; btn.textContent = "Checking…"; }
+    showStatus("");
+    try {
+      const resp = await fetch("/api/alerts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-shiv-client": getShivClientId() },
+        body: JSON.stringify({ action: "verify_telegram", token: al.telegramToken }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(data.error || "Could not verify Telegram link.");
+      if (data.linked && data.chatId) {
+        state.alerts.telegramChatId = data.chatId;
+        state.alerts.telegramUsername = data.telegramUsername || "";
+        state.alerts.telegramEnabled = true;
+        saveJson(KEY_ALERTS, state.alerts);
+        renderQrAndTelegramState();
+        updateDockState();
+        if (state.user) { recordProgressEdit(); scheduleCloudSync(); await syncServerSub(); }
+        showStatus(`✓ Connected Telegram (${data.telegramUsername || "chat verified"}). Welcome message sent!`, "is-ok");
+      } else {
+        showStatus(data.message || "Open the Telegram link/QR and tap Start first, then click Verify Link again.", "is-warn");
+      }
+    } catch (err) {
+      showStatus(err?.message || "Verification failed.", "is-error");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = state.alerts?.telegramChatId ? "Re-verify Link ✓" : "Verify Link ✓"; }
+    }
+  }
+
+  function unlinkTelegram() {
+    state.alerts = {
+      ...ensureAlertsState(),
+      telegramChatId: "",
+      telegramUsername: "",
+      telegramEnabled: false,
+      telegramToken: randomToken(),
+    };
+    saveJson(KEY_ALERTS, state.alerts);
+    renderQrAndTelegramState();
+    updateDockState();
+    if (state.user) { recordProgressEdit(); scheduleCloudSync(); syncServerSub(); }
+    showStatus("Telegram alerts unlinked. Scan the new QR code anytime to reconnect.", "");
+  }
+
+  async function testEmail() {
+    const email = (document.getElementById("al-email-input")?.value || "").trim();
+    const btn = document.getElementById("al-test-email-btn");
+    if (!email) { showStatus("Enter an email address first to send a test email.", "is-warn"); return; }
+    if (btn) { btn.disabled = true; btn.textContent = "Sending…"; }
+    try {
+      const resp = await fetch("/api/alerts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-shiv-client": getShivClientId() },
+        body: JSON.stringify({
+          action: "test_email",
+          email,
+          name: state.user?.displayName || "Student",
+          githubHandle: (document.getElementById("al-gh-handle")?.value || "").trim(),
+          leetcodeHandle: (document.getElementById("al-lc-handle")?.value || "").trim(),
+          pendingTodosCount: countPendingTodos(),
+          theme: state.theme || "light",
+        }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || !data.ok) throw new Error(data.error || "Could not send test email.");
+      showStatus(`✓ Test alert sent to ${email}.`, "is-ok");
+    } catch (err) {
+      showStatus(err?.message || "Test email failed.", "is-error");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Send Test Email"; }
+    }
+  }
+
+  async function testTelegram() {
+    const chatId = state.alerts?.telegramChatId || "";
+    const btn = document.getElementById("al-tg-test-btn");
+    if (!chatId) { showStatus("Link Telegram first before testing.", "is-warn"); return; }
+    if (btn) { btn.disabled = true; btn.textContent = "Sending…"; }
+    try {
+      const resp = await fetch("/api/alerts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-shiv-client": getShivClientId() },
+        body: JSON.stringify({ action: "test_telegram", chatId }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || !data.ok) throw new Error(data.error || "Could not send Telegram test.");
+      showStatus("✓ Test reminder sent to your Telegram.", "is-ok");
+    } catch (err) {
+      showStatus(err?.message || "Telegram test failed.", "is-error");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Test Telegram"; }
+    }
+  }
+
+  async function syncServerSub() {
+    if (!supabaseClient || !state.user) return { ok: false, reason: "guest" };
+    try {
+      const { data } = await supabaseClient.auth.getSession();
+      const token = data?.session?.access_token || "";
+      if (!token) return { ok: false, reason: "no_session" };
+      const resp = await fetch("/api/alerts", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+          "x-shiv-client": getShivClientId(),
+        },
+        body: JSON.stringify({
+          action: "sync_sub",
+          ...ensureAlertsState(),
+          githubHandle: (state.coding?.github || "").trim(),
+          leetcodeHandle: (state.coding?.leetcode || "").trim(),
+          pendingTodosCount: countPendingTodos(),
+        }),
+      });
+      return await resp.json().catch(() => ({ ok: false }));
+    } catch {
+      return { ok: false };
+    }
+  }
+
+  async function save(ev) {
+    if (ev) ev.preventDefault();
+    if (busy) return;
+    busy = true;
+    const btn = document.getElementById("al-save-btn");
+    if (btn) { btn.disabled = true; btn.textContent = "Saving…"; }
+    try {
+      const al = ensureAlertsState();
+      al.emailEnabled = !!document.getElementById("al-email-enabled")?.checked;
+      al.email = (document.getElementById("al-email-input")?.value || "").trim();
+      al.alertGh6h = !!document.getElementById("al-rule-gh6")?.checked;
+      al.alertGh1h = !!document.getElementById("al-rule-gh1")?.checked;
+      al.alertLc6h = !!document.getElementById("al-rule-lc6")?.checked;
+      al.alertLc1h = !!document.getElementById("al-rule-lc1")?.checked;
+      al.alertTodoDaily = !!document.getElementById("al-rule-todo")?.checked;
+      al.todoAlertHourIst = Number(document.getElementById("al-todo-hour")?.value || 20) || 20;
+      al.telegramEnabled = Boolean(al.telegramChatId);
+
+      const gh = (document.getElementById("al-gh-handle")?.value || "").trim();
+      const lc = (document.getElementById("al-lc-handle")?.value || "").trim();
+      state.coding = { ...(state.coding || {}), github: gh, leetcode: lc };
+      saveJson(KEY_CODING, state.coding);
+      saveJson(KEY_ALERTS, al);
+      updateDockState();
+
+      if (state.user) {
+        recordProgressEdit();
+        scheduleCloudSync();
+        const srv = await syncServerSub();
+        if (srv.cloudSynced) {
+          showStatus("✓ Alert preferences & handles saved and synced to cloud scheduler.", "is-ok");
+        } else {
+          showStatus("✓ Saved locally & synced to your workspace. (Background cron table sync pending Supabase schema.)", "is-ok");
+        }
+      } else {
+        showStatus("✓ Saved on this device. Sign in anytime to enable background scheduled cron alerts.", "is-ok");
+      }
+      checkStreaksNow();
+    } finally {
+      busy = false;
+      if (btn) { btn.disabled = false; btn.textContent = "Save Alert Rules ✓"; }
+    }
+  }
+
+  function open() {
+    showStatus("");
+    hydrateForm();
+    showDialog("alerts-modal");
+    updateDockState();
+    fetchBotInfo();
+    if (state.coding?.github || state.coding?.leetcode) checkStreaksNow();
+  }
+
+  function close() {
+    const m = modal();
+    if (!m || !m.open) return;
+    hideDialog("alerts-modal");
+    updateDockState();
+  }
+
+  return { open, close, save, verifyTelegram, unlinkTelegram, testEmail, testTelegram, checkStreaksNow, syncServerSub };
+})();
+
+const RequestContentModal = (() => {
+  const modal = () => document.getElementById("request-modal");
+  let busy = false;
+
+  function showStatus(msg, kind) {
+    const box = document.getElementById("req-status");
+    if (!box) return;
+    box.hidden = !msg;
+    box.className = "auth-feedback" + (kind ? ` ${kind}` : "");
+    box.textContent = msg || "";
+  }
+
+  function open() {
+    showStatus("");
+    const nameEl = document.getElementById("req-name");
+    const contactEl = document.getElementById("req-contact");
+    if (nameEl && !nameEl.value.trim() && state.user?.displayName) nameEl.value = state.user.displayName;
+    if (contactEl && !contactEl.value.trim() && state.user?.email) contactEl.value = state.user.email;
+    showDialog("request-modal");
+    updateDockState();
+    setTimeout(() => document.getElementById("req-college")?.focus(), 60);
+  }
+
+  function close() {
+    const m = modal();
+    if (!m || !m.open) return;
+    hideDialog("request-modal");
+    updateDockState();
+  }
+
+  async function submit(ev) {
+    if (ev) ev.preventDefault();
+    if (busy) return;
+    const btn = document.getElementById("req-submit-btn");
+    const payload = {
+      name: (document.getElementById("req-name")?.value || "").trim(),
+      college: (document.getElementById("req-college")?.value || "").trim(),
+      course: (document.getElementById("req-course")?.value || "").trim(),
+      semester: (document.getElementById("req-semester")?.value || "").trim(),
+      subjects: (document.getElementById("req-subjects")?.value || "").trim(),
+      pyqYears: (document.getElementById("req-pyqs")?.value || "").trim(),
+      contact: (document.getElementById("req-contact")?.value || "").trim(),
+      email: state.user?.email || "",
+      isGuest: !state.user,
+    };
+    if (payload.college.length < 2 || !payload.semester || payload.subjects.length < 3) {
+      showStatus("Please fill College, Semester, and Subjects needed.", "is-warn");
+      return;
+    }
+    busy = true;
+    if (btn) { btn.disabled = true; btn.textContent = "Submitting…"; }
+    showStatus("Recording your request…", "");
+    try {
+      const resp = await fetch("/api/request-content", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-shiv-client": getShivClientId() },
+        body: JSON.stringify(payload),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || !data.ok) throw new Error(data.error || "Could not submit request right now.");
+      document.getElementById("req-subjects").value = "";
+      document.getElementById("req-pyqs").value = "";
+      showStatus(`✓ Request queued (Reference: ${data.referenceCode || "SAVED"}). Thank you for helping SHIV grow!`, "is-ok");
+    } catch (err) {
+      showStatus(err?.message || "Failed to submit request.", "is-error");
+    } finally {
+      busy = false;
+      if (btn) { btn.disabled = false; btn.textContent = "Submit Request →"; }
+    }
+  }
+
+  return { open, close, submit };
+})();
+
+const ShivGuider = (() => {
+  let active = false;
+  let stepIdx = 0;
+  let openedDrawerByTour = false;
+  let autoTimer = null;
+
+  const isDesktop = () => window.innerWidth >= 1024;
+  const tourEl = () => document.getElementById("shiv-tour");
+
+  function getSteps() {
+    const desk = isDesktop();
+    return [
+      {
+        id: "welcome",
+        title: "Welcome to SHIV · Academic Excellence",
+        desc: "Your unified multi-college workspace for syllabus tracking, verified Past Exam Questions, study notes, coding streaks, and automated reminders — works both as Guest or Signed-In.",
+        where: "Top Brand Pill (SHIV) & Theme Toggle",
+        whatHappens: "Click SHIV anytime to return Home. Try the Dark / Light Preview button above to inspect both signature Tour themes right now!",
+        beforeEnter: () => toggleMobileDrawer(false),
+        getTarget: () => document.getElementById("brand-home-btn") || document.querySelector(".topbar"),
+      },
+      {
+        id: "nav",
+        title: desk ? "Left Quick Navigation Rail" : "Slide-Out Navigation Drawer",
+        desc: desk
+          ? "Every study tool sits neatly organized along the left rail in 3 zones: Core Study Tools, AI & Coding Productivity, and Preferences."
+          : "All tools live inside a clutter-free Slide-Out Drawer behind this Menu button — zero bottom-bar crowding on phones & tablets.",
+        where: desk ? "Fixed Vertical Dock (left edge)" : "Hamburger Button (top-left of header)",
+        whatHappens: desk ? "Hover any icon for labels and tap to jump directly to Notes, To-Do, Coding Lab, Alerts, or Syllabus Requests." : "Tap ☰ anytime to slide out Subjects, To-Do, Focus Timer, Coding Lab, Alerts, and Request Pack.",
+        beforeEnter: () => toggleMobileDrawer(false),
+        getTarget: () => desk ? document.querySelector(".shiv-dock") : document.getElementById("hamburger-btn"),
+      },
+      {
+        id: "subjects",
+        title: "Subject Cards & PYQ Workspace",
+        desc: "Open any subject card to track topics unit-by-unit (Done / Important), browse past exam questions (2022–2025) by marks or status, and preview/download official PDFs.",
+        where: "Subject Grid Card · Open Subject →",
+        whatHappens: "Switches to the subject workspace with Syllabus checkboxes, Unit tabs, Bonus notes, Search, and PDF previews.",
+        beforeEnter: () => toggleMobileDrawer(false),
+        getTarget: () => document.querySelector("#hub-view .subj-card") || document.getElementById("hub-view") || document.querySelector(".container"),
+      },
+      {
+        id: "ai",
+        title: "Shiv AI Tutor (Split-Screen + Voice)",
+        desc: "Meet Shiv AI — your context-aware engineering & exam tutor powered by Gemini + Groq failover with real-time on-device voice dictation and liquid-glass split view.",
+        where: "🔱 Shiv AI button (top-right) · also in sidebar & inside every PYQ card",
+        whatHappens: "Slides open the AI drawer beside your work; tapping 'Ask Shiv AI' inside any question card preloads that question for instant step-by-step answers.",
+        beforeEnter: () => toggleMobileDrawer(false),
+        getTarget: () => document.getElementById("shiv-ai-fab") || document.getElementById("dock-ai"),
+      },
+      {
+        id: "study-tools",
+        title: "My To-Do, Focus Timer & Voice Notes",
+        desc: "Plan daily study targets in My To-Do, run distraction-free Focus Timer sessions (which neatly collapse the dock into a live corner timer), and dictate revision notes.",
+        where: desk ? "Dock Icons: My Notes · My To-Do · Focus Timer" : "Inside Slide-Out Drawer → Study Workspace",
+        whatHappens: "Opens lightweight overlays without losing your reading position, and syncs notes & To-Dos automatically when signed in.",
+        beforeEnter: () => {
+          if (!desk) { openedDrawerByTour = true; toggleMobileDrawer(true); }
+        },
+        getTarget: () => desk ? document.getElementById("dock-todo") : document.getElementById("mdrawer-todo"),
+      },
+      {
+        id: "coding",
+        title: "2D Coding Lab (GitHub + LeetCode)",
+        desc: "Connect your GitHub handle & LeetCode username to visualize daily activity cadence, 70-day 2D submission heatmaps, difficulty breakdown, and daily LeetCode challenges.",
+        where: desk ? "Dock Icon: </> Coding Lab" : "Inside Slide-Out Drawer → Coding Lab",
+        whatHappens: "Opens the pure-2D analytics sheet with live public API fetching and instant streak status pills.",
+        beforeEnter: () => {
+          if (!desk) { openedDrawerByTour = true; toggleMobileDrawer(true); }
+        },
+        getTarget: () => desk ? document.getElementById("dock-coding") : document.getElementById("mdrawer-coding"),
+      },
+      {
+        id: "alerts",
+        title: "Deadline Alerts & Request Your Semester",
+        desc: "Link Gmail alerts or scan the Telegram QR code to get notified 6h & 1h before GitHub/LeetCode streak resets and evening My To-Do deadlines. Studying another college/semester? Request it right next to Alerts!",
+        where: desk ? "Dock Icons: 🔔 Deadline Alerts & 📋 Request Syllabus" : "Inside Slide-Out Drawer → Deadline Alerts",
+        whatHappens: "Configure instant Email/Telegram opt-in reminders or submit your university branch/semester for our team to prioritize.",
+        beforeEnter: () => {
+          if (!desk) { openedDrawerByTour = true; toggleMobileDrawer(true); }
+        },
+        getTarget: () => desk ? document.getElementById("dock-alerts") : document.getElementById("mdrawer-alerts"),
+      },
+      {
+        id: "account",
+        title: "Cloud Sync & Replay Guide Anytime",
+        desc: "As a Guest your progress saves safely in this browser. Sign In anytime to sync progress, To-Dos, Coding Lab, and Alerts across laptop, tablet, and phone.",
+        where: "Top-Right Sign In / Account button · Replay via ◈ Guide",
+        whatHappens: "Opens Account & Sync options. You can replay this theme-adaptive guide anytime from the sidebar, drawer, or footer!",
+        beforeEnter: () => toggleMobileDrawer(false),
+        getTarget: () => document.getElementById("auth-btn") || document.getElementById("dock-tour"),
+      },
+    ];
+  }
+
+  function refreshTheme() {
+    const themeBtn = document.getElementById("tour-theme-btn");
+    if (themeBtn) {
+      themeBtn.textContent = state.theme === "dark" ? "☀️ Light Tour" : "🌓 Dark Tour";
+    }
+    if (active) requestAnimationFrame(() => positionCurrentStep());
+  }
+
+  function positionCurrentStep() {
+    if (!active) return;
+    const steps = getSteps();
+    const step = steps[stepIdx];
+    if (!step) return;
+    const target = step.getTarget();
+    const scrim = document.getElementById("tour-scrim");
+    const beacon = document.getElementById("tour-beacon");
+    const card = document.getElementById("tour-card");
+    if (!card || !scrim || !beacon) return;
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    let rect = target ? target.getBoundingClientRect() : null;
+    if (!rect || rect.width === 0 || rect.height === 0) {
+      rect = { left: vw * 0.25, top: 84, width: vw * 0.5, height: 120, right: vw * 0.75, bottom: 204 };
+    }
+
+    const pad = 6;
+    const bx = Math.round(Math.max(4, rect.left - pad));
+    const by = Math.round(Math.max(4, rect.top - pad));
+    const bw = Math.max(0, Math.round(Math.min(vw - bx - 4, rect.width + pad * 2)));
+    const bh = Math.max(0, Math.round(Math.min(vh - by - 4, rect.height + pad * 2)));
+    const br = bx + bw;
+    const bb = by + bh;
+
+    scrim.style.clipPath = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${bx}px ${by}px, ${bx}px ${bb}px, ${br}px ${bb}px, ${br}px ${by}px, ${bx}px ${by}px)`;
+
+    beacon.style.left = `${bx}px`;
+    beacon.style.top = `${by}px`;
+    beacon.style.width = `${bw}px`;
+    beacon.style.height = `${bh}px`;
+
+    // Measure card after content update
+    const cw = card.offsetWidth || Math.min(372, vw - 24);
+    const ch = card.offsetHeight || 260;
+    const gap = 14;
+    let cx = 12;
+    let cy = 12;
+
+    if (vw >= 1024 && bx < 120 && bw < 100) {
+      // Target is inside narrow left dock: float card neatly to the right
+      cx = Math.min(vw - cw - 16, bx + bw + 18);
+      cy = Math.min(vh - ch - 16, Math.max(16, by - 12));
+    } else if (by + bh + gap + ch <= vh - 12) {
+      // Prefer directly below target
+      cy = by + bh + gap;
+      cx = Math.max(12, Math.min(vw - cw - 12, bx + bw / 2 - cw / 2));
+    } else if (by - gap - ch >= 12) {
+      // Otherwise cleanly above target
+      cy = by - gap - ch;
+      cx = Math.max(12, Math.min(vw - cw - 12, bx + bw / 2 - cw / 2));
+    } else {
+      // Fallback: anchor opposite vertical half so highlighted control remains readable
+      cx = Math.max(12, Math.min(vw - cw - 12, vw / 2 - cw / 2));
+      cy = by + bh / 2 < vh / 2 ? Math.max(12, vh - ch - 14) : 14;
+    }
+
+    card.style.left = `${Math.round(cx)}px`;
+    card.style.top = `${Math.round(cy)}px`;
+  }
+
+  function renderStep() {
+    const steps = getSteps();
+    const step = steps[stepIdx];
+    if (!step) return;
+    if (typeof step.beforeEnter === "function") step.beforeEnter();
+
+    document.getElementById("tour-step-label").textContent = `STEP 0${stepIdx + 1} / 0${steps.length}`;
+    document.getElementById("tour-title").textContent = step.title;
+    document.getElementById("tour-desc").textContent = step.desc;
+    document.getElementById("tour-action-kicker").textContent = `Where: ${step.where}`;
+    document.getElementById("tour-action-text").textContent = step.whatHappens;
+    document.getElementById("tour-prog-fill").style.width = `${Math.round(((stepIdx + 1) / steps.length) * 100)}%`;
+
+    const prevBtn = document.getElementById("tour-prev-btn");
+    const nextBtn = document.getElementById("tour-next-btn");
+    if (prevBtn) prevBtn.disabled = stepIdx === 0;
+    if (nextBtn) nextBtn.textContent = stepIdx === steps.length - 1 ? "Finish Tour ✓" : "Next →";
+
+    refreshTheme();
+    const target = step.getTarget();
+    if (target) {
+      if (target.closest(".shiv-dock, .mobile-drawer, .topbar")) {
+        window.scrollTo({ top: 0, behavior: "instant" });
+      } else if (target.scrollIntoView) {
+        target.scrollIntoView({ behavior: "instant", block: "center" });
+      }
+    }
+    positionCurrentStep();
+    requestAnimationFrame(() => positionCurrentStep());
+    setTimeout(() => positionCurrentStep(), 290);
+  }
+
+  function start(force) {
+    if (!force && readDevice(KEY_TOUR_DONE) === "1") return;
+    if (document.querySelector("dialog[open]")) return;
+    if (state.viewMode !== "hub") {
+      setRoute("subjects");
+      navigateToView("hub", "view");
+    }
+    clearTimeout(autoTimer);
+    active = true;
+    stepIdx = 0;
+    const el = tourEl();
+    if (!el) return;
+    const card = document.getElementById("tour-card");
+    const beacon = document.getElementById("tour-beacon");
+    if (card) card.style.transition = "none";
+    if (beacon) beacon.style.transition = "none";
+    el.hidden = false;
+    void el.offsetWidth;
+    renderStep();
+    if (card) void card.offsetWidth;
+    if (card) card.style.transition = "";
+    if (beacon) beacon.style.transition = "";
+    el.classList.add("open");
+    requestAnimationFrame(() => positionCurrentStep());
+  }
+
+  function next() {
+    const steps = getSteps();
+    if (stepIdx < steps.length - 1) {
+      stepIdx++;
+      renderStep();
+    } else {
+      finish();
+    }
+  }
+
+  function prev() {
+    if (stepIdx > 0) {
+      stepIdx--;
+      renderStep();
+    }
+  }
+
+  function closeInternal(markDone) {
+    active = false;
+    if (markDone) writeDevice(KEY_TOUR_DONE, "1");
+    if (openedDrawerByTour) {
+      toggleMobileDrawer(false);
+      openedDrawerByTour = false;
+    }
+    const el = tourEl();
+    if (el) {
+      el.classList.remove("open");
+      setTimeout(() => { if (!active) el.hidden = true; }, 240);
+    }
+  }
+
+  function finish() { closeInternal(true); }
+  function skip() { closeInternal(true); }
+  function handleBackdropClick() { /* keeps focus safely inside tour */ }
+
+  function maybeAutoStart() {
+    if (active || readDevice(KEY_TOUR_DONE) === "1") return;
+    clearTimeout(autoTimer);
+    autoTimer = setTimeout(() => {
+      if (!active && state.viewMode === "hub" && !document.querySelector("dialog[open]") && !state.aiOpen) {
+        start(false);
+      }
+    }, 550);
+  }
+
+  window.addEventListener("resize", () => { if (active) positionCurrentStep(); });
+  window.addEventListener("scroll", () => { if (active) positionCurrentStep(); }, { passive: true });
+
+  return { start, next, prev, skip, finish, handleBackdropClick, maybeAutoStart, refreshTheme, isOpen: () => active };
+})();
+
 function initApp() {
   statusReady = true;
   if (new URLSearchParams(location.hash.slice(1)).has("error_description")) {
@@ -11451,7 +13160,7 @@ function createAuthLightfallController(container) {
   const isOverAuthCardOrChrome = (ev) => {
     const t = ev?.target;
     if (!(t instanceof Element)) return false;
-    return !!t.closest(".auth-info-panel, .auth-card, .hero-box, .subj-card, .subj-hero, .q-card, .syl-unit-card, .tracker-bar, .filter-bar, .paper-index-strip, .topbar, .shiv-dock, .mobile-dock, .site-footer, .shiv-ai-fab, .shiv-ai-drawer, .focus-hud, .focus-popover, dialog");
+    return !!t.closest(".auth-info-panel, .auth-card, .hero-box, .subj-card, .subj-hero, .q-card, .syl-unit-card, .tracker-bar, .filter-bar, .paper-index-strip, .topbar, .shiv-dock, .mobile-drawer, .hamburger-btn, .shiv-tour, .tour-card, .site-footer, .shiv-ai-fab, .shiv-ai-drawer, .focus-hud, .focus-popover, dialog");
   };
 
   const locate = (event) => {

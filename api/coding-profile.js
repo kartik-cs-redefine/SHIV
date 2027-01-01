@@ -290,4 +290,6 @@ async function handler(req, res) {
 
 handler.parseGitHubHandle = parseGitHubHandle;
 handler.parseLeetCodeHandle = parseLeetCodeHandle;
+handler.fetchGitHubProfile = fetchGitHubProfile;
+handler.fetchLeetCodeProfile = fetchLeetCodeProfile;
 module.exports = handler;

@@ -10,14 +10,14 @@ const MAX_PER_CLIENT = 10;
 const MAX_PER_IP = 40;
 const buckets = new Map();
 
-function checkLimit(ip, clientId) {
+function checkLimit(ip, clientId, { prefix = "fb", maxClient = MAX_PER_CLIENT, maxIp = MAX_PER_IP } = {}) {
   const now = Date.now();
   if (buckets.size > 4000) {
     for (const [k, v] of buckets) if (v.end <= now) buckets.delete(k);
   }
   const checks = [
-    clientId ? { key: `fb:c:${clientId}`, max: MAX_PER_CLIENT } : null,
-    ip ? { key: `fb:ip:${ip}`, max: MAX_PER_IP } : null,
+    clientId ? { key: `${prefix}:c:${clientId}`, max: maxClient } : null,
+    ip ? { key: `${prefix}:ip:${ip}`, max: maxIp } : null,
   ].filter(Boolean);
 
   for (const c of checks) {
@@ -318,7 +318,7 @@ function buildFeedbackReplyEmail({ name, email, issues, message, pageContext, th
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr>
                   <td align="left" valign="middle" style="font-size:15px;font-weight:800;letter-spacing:0.06em;color:${p.ink};">
-                    SHIV <span style="color:${p.muted};font-weight:600;">· STUDY PORTAL</span>
+                    SHIV <span style="color:${p.muted};font-weight:600;">· ACADEMIC EXCELLENCE</span>
                   </td>
                   <td align="right" valign="middle">
                     <span style="display:inline-block;padding:4px 8px;background-color:${p.okBg};border:1px solid ${p.okBorder};border-radius:2px;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:10px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:${p.okText};">
@@ -338,7 +338,7 @@ function buildFeedbackReplyEmail({ name, email, issues, message, pageContext, th
                 Thank you for your feedback, ${safeName}.
               </h1>
               <p style="margin:0 0 20px 0;font-size:14px;line-height:1.6;color:${p.muted};">
-                Your feedback is submitted successfully. Thank you for helping keep SHIV · B.Tech Semester 4 Study Portal clean, accurate, and dependable.
+                Your feedback is submitted successfully. Thank you for helping keep SHIV · Academic Excellence Portal clean, accurate, and dependable.
               </p>
 
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background-color:${p.surfaceSubtle};border:1px solid ${p.border};border-radius:3px;border-collapse:separate;">
@@ -422,10 +422,112 @@ function buildFeedbackReplyEmail({ name, email, issues, message, pageContext, th
     message || "(Selected feedback tag(s) submitted without extra text)",
     "",
     "---",
-    "SHIV · B.Tech Semester 4 Study Portal",
+    "SHIV · Academic Excellence Portal",
     "Built by Kartik Kumar (https://github.com/kartik-cs-redefine)",
     `Sent to ${email} because you submitted feedback while signed in.`,
   ].join("\n");
+
+  return { html, text };
+}
+
+function getSmtpConfig() {
+  const user = stripCtl(process.env.GMAIL_SMTP_USER || "").trim();
+  const appPassword = String(process.env.GMAIL_SMTP_APP_PASSWORD || "").replace(/\s+/g, "").trim();
+  const fromName = stripCtl(process.env.GMAIL_FROM_NAME || "SHIV · Academic Excellence").trim() || "SHIV · Academic Excellence";
+  const host = stripCtl(process.env.GMAIL_SMTP_HOST || "smtp.gmail.com").trim() || "smtp.gmail.com";
+  const port = Number(process.env.GMAIL_SMTP_PORT || 465) || 465;
+  const rejectUnauthorized = process.env.GMAIL_SMTP_ALLOW_SELF_SIGNED !== "1";
+  const ready = Boolean(user && appPassword && isValidEmail(user));
+  return { ready, user, appPassword, fromName, host, port, rejectUnauthorized };
+}
+
+async function sendTelegramMessage(botToken, chatId, htmlText, opts = {}) {
+  if (!botToken || !chatId) return { ok: false, error: "telegram_unconfigured" };
+  try {
+    const resp = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: String(chatId),
+        text: String(htmlText || ""),
+        parse_mode: "HTML",
+        disable_web_page_preview: opts.disablePreview !== false,
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
+    const data = await resp.json().catch(() => ({}));
+    return resp.ok && data.ok
+      ? { ok: true, messageId: data.result?.message_id || null }
+      : { ok: false, error: data.description || `HTTP ${resp.status}`, errorCode: data.error_code || resp.status };
+  } catch (err) {
+    return { ok: false, error: err?.message || "network_error" };
+  }
+}
+
+function buildNotificationEmail({
+  title = "SHIV · Academic Excellence",
+  eyebrow = "Deadline & Streak Alert",
+  badge = "Action Needed",
+  badgeTone = "warn",
+  heading = "Heads up on your daily streak",
+  intro = "",
+  rows = [],
+  ctaLabel = "",
+  ctaUrl = "",
+  footerNote = "Manage or pause deadline alerts anytime from the Alerts panel inside SHIV · Academic Excellence.",
+  theme = "light",
+}) {
+  const isDark = String(theme || "").toLowerCase() === "dark";
+  const p = isDark
+    ? { bg: "#050506", surface: "#0b0b0e", subtle: "#121216", border: "#26262e", ink: "#f5f5f7", muted: "#9e9ea9", accent: "#ef4444", badgeBg: badgeTone === "ok" ? "#0d231c" : "#271417", badgeBd: badgeTone === "ok" ? "#144030" : "#5c2026", badgeInk: badgeTone === "ok" ? "#34d399" : "#fca5a5" }
+    : { bg: "#ebeff4", surface: "#fcfdfe", subtle: "#f3f6fa", border: "#cad4df", ink: "#14202a", muted: "#556677", accent: "#3b4cca", badgeBg: badgeTone === "ok" ? "#e9f6ef" : "#fff2ed", badgeBd: badgeTone === "ok" ? "#9ad5b7" : "#f5c2a8", badgeInk: badgeTone === "ok" ? "#106c4d" : "#9a3412" };
+
+  const rowsHtml = (rows || []).map((r) => `
+    <tr>
+      <td style="padding:11px 15px;border-bottom:1px solid ${p.border};">
+        <div style="font-family:'SFMono-Regular',Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:${p.muted};margin-bottom:3px;">${escHtml(r.label)}</div>
+        <div style="font-size:13px;font-weight:600;color:${p.ink};line-height:1.5;">${escHtml(r.value)}</div>
+      </td>
+    </tr>`).join("");
+
+  const ctaHtml = ctaLabel && ctaUrl
+    ? `<div style="margin-top:18px;"><a href="${escHtml(ctaUrl)}" style="display:inline-block;padding:10px 18px;background-color:${p.accent};color:#ffffff;font-size:13px;font-weight:700;text-decoration:none;border-radius:3px;">${escHtml(ctaLabel)}</a></div>`
+    : "";
+
+  const html = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>${escHtml(title)}</title></head>
+<body bgcolor="${p.bg}" style="margin:0;padding:0;background-color:${p.bg};color:${p.ink};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${p.bg}" style="width:100%;margin:0;padding:28px 14px;">
+    <tr><td align="center" valign="top">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:${p.surface};border:1px solid ${p.border};border-top:3px solid ${p.accent};border-radius:3px;overflow:hidden;">
+        <tr><td style="padding:18px 24px;border-bottom:1px solid ${p.border};">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+            <td style="font-size:15px;font-weight:800;letter-spacing:0.06em;color:${p.ink};">SHIV <span style="color:${p.muted};font-weight:600;">· ACADEMIC EXCELLENCE</span></td>
+            <td align="right"><span style="display:inline-block;padding:4px 8px;background-color:${p.badgeBg};border:1px solid ${p.badgeBd};border-radius:2px;font-family:'SFMono-Regular',Consolas,monospace;font-size:10px;font-weight:700;text-transform:uppercase;color:${p.badgeInk};">${escHtml(badge)}</span></td>
+          </tr></table>
+        </td></tr>
+        <tr><td style="padding:22px 24px;">
+          <div style="font-family:'SFMono-Regular',Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:${p.accent};margin-bottom:8px;">${escHtml(eyebrow)}</div>
+          <h1 style="margin:0 0 10px 0;font-size:20px;line-height:1.3;font-weight:700;color:${p.ink};">${escHtml(heading)}</h1>
+          <p style="margin:0 0 18px 0;font-size:14px;line-height:1.6;color:${p.muted};">${escHtml(intro)}</p>
+          ${rowsHtml ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background-color:${p.subtle};border:1px solid ${p.border};border-radius:3px;">${rowsHtml}</table>` : ""}
+          ${ctaHtml}
+        </td></tr>
+        <tr><td style="padding:14px 24px;border-top:1px solid ${p.border};background-color:${p.subtle};font-size:11px;line-height:1.5;color:${p.muted};">${escHtml(footerNote)}</td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body></html>`;
+
+  const text = [
+    `${eyebrow.toUpperCase()} — ${title}`,
+    heading,
+    intro,
+    "",
+    ...(rows || []).map((r) => `${r.label}: ${r.value}`),
+    ctaUrl ? `\nOpen: ${ctaUrl}` : "",
+    `\n---\n${footerNote}`,
+  ].filter(Boolean).join("\n");
 
   return { html, text };
 }
@@ -529,7 +631,7 @@ async function handler(req, res) {
   let emailNote = "skipped";
   const gmailUser = stripCtl(process.env.GMAIL_SMTP_USER || "").trim();
   const gmailPass = String(process.env.GMAIL_SMTP_APP_PASSWORD || "").replace(/\s+/g, "").trim();
-  const gmailFromName = stripCtl(process.env.GMAIL_FROM_NAME || "SHIV Study Portal").trim() || "SHIV Study Portal";
+  const gmailFromName = stripCtl(process.env.GMAIL_FROM_NAME || "SHIV · Academic Excellence").trim() || "SHIV · Academic Excellence";
   const smtpHost = stripCtl(process.env.GMAIL_SMTP_HOST || "smtp.gmail.com").trim() || "smtp.gmail.com";
   const smtpPort = Number(process.env.GMAIL_SMTP_PORT || 465) || 465;
 
@@ -577,5 +679,13 @@ async function handler(req, res) {
 }
 
 handler.buildFeedbackReplyEmail = buildFeedbackReplyEmail;
+handler.buildNotificationEmail = buildNotificationEmail;
 handler.sendGmailSmtp = sendGmailSmtp;
+handler.sendTelegramMessage = sendTelegramMessage;
+handler.getSmtpConfig = getSmtpConfig;
+handler.checkLimit = checkLimit;
+handler.escHtml = escHtml;
+handler.cleanStr = cleanStr;
+handler.isValidEmail = isValidEmail;
+handler.stripCtl = stripCtl;
 module.exports = handler;

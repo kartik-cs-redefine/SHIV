@@ -2,8 +2,8 @@
 const ProgressSync = (() => {
   const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
   function unpack(row) {
-    const { _notes: notes = {}, _todos: todos = {}, _coding: coding = {}, ...tracker } = row.tracker || {};
-    return { tracker, notes, todos, coding, learnt: row.learnt || {}, theme: row.theme };
+    const { _notes: notes = {}, _todos: todos = {}, _coding: coding = {}, _alerts: alerts = {}, ...tracker } = row.tracker || {};
+    return { tracker, notes, todos, coding, alerts, learnt: row.learnt || {}, theme: row.theme };
   }
   function merge(base, local, remote, inPlace = false) {
     const result = inPlace ? remote : structuredClone(remote);
@@ -43,15 +43,17 @@ const ProgressSync = (() => {
     }
     result.coding ||= {};
     apply(base.coding, local.coding, result.coding);
+    result.alerts ||= {};
+    apply(base.alerts, local.alerts, result.alerts);
     if (base.theme !== local.theme) result.theme = local.theme;
     return result;
   }
 
   // Store only changed fields. An absent key on the right represents deletion.
   function change(before, after) {
-    const blank = () => ({tracker:{}, learnt:{}, notes:{}, todos:{}, coding:{}});
+    const blank = () => ({tracker:{}, learnt:{}, notes:{}, todos:{}, coding:{}, alerts:{}});
     const base = blank(), local = blank();
-    for (const field of ["tracker", "learnt", "notes", "todos", "coding"]) {
+    for (const field of ["tracker", "learnt", "notes", "todos", "coding", "alerts"]) {
       const left = before[field] || {}, right = after[field] || {};
       for (const key of new Set([...Object.keys(left), ...Object.keys(right)])) {
         if (same(left[key], right[key])) continue;
@@ -84,8 +86,9 @@ const ProgressSync = (() => {
       const next = replay(remote, [{base, local}, ...edits]);
       const patch = {};
       if (!row || !same(next.tracker, remote.tracker) || !same(next.notes, remote.notes)
-          || !same(next.todos, remote.todos || {}) || !same(next.coding, remote.coding || {}))
-        patch.tracker = {...next.tracker, _notes: next.notes, _todos: next.todos, _coding: next.coding};
+          || !same(next.todos, remote.todos || {}) || !same(next.coding, remote.coding || {})
+          || !same(next.alerts, remote.alerts || {}))
+        patch.tracker = {...next.tracker, _notes: next.notes, _todos: next.todos, _coding: next.coding, _alerts: next.alerts};
       if (!row || !same(next.learnt, remote.learnt)) patch.learnt = next.learnt;
       if (!row || next.theme !== remote.theme) patch.theme = next.theme;
       if (!Object.keys(patch).length) return row;
