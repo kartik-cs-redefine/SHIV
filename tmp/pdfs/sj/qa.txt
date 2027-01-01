@@ -1,0 +1,195 @@
+Problem & evidence|Why this problem matters|02 / 03|What the number measures
+What exactly does Sanjeevniii solve?
+Family ko list milne ke baad bhi har centre se poochna padta hai, “Is patient ke liye kitni units mil sakti hain?” Hum ek request par alag banks ki confirmations jodte hain. Family ko turant pata chalta hai ki abhi kitni units aur dhoondhni hain.
+Who is your primary user?
+Family ko progress dekhni hai. Blood bank ke verified staff apne centre ka number confirm karte hain. Hospital case close karta hai. Donor ka kaam sirf volunteer karna hai. In chaaron ke actions ka meaning alag hai.
+Where did the figure of 88.5 million come from? [1]
+Urs aur co-authors ki study ne 2024 ke facility data se travel time estimate kiya. Kareeb 8.85 crore log nearest blood banking facility se motor vehicle par ek ghante se zyada door the. Yeh model ka estimate hai.
+Does that prove families made wasted trips?
+Nahi. Study distance aur travel time ka context deti hai. Usne failed trips ya hamare app ka impact measure nahi kiya. Hum pehle check karenge ki same cases mein confirmation lene ke liye calls aur time kam hote hain ya nahi.
+Can an app fix a physical shortage?
+Agar supply hi nahi hai toh screen par shortage khuli rahegi. Hum available stock ke baare mein confusion kam kar sakte hain aur staff ko volunteers tak pahunchne mein help kar sakte hain. Nayi supply ka promise nahi karenge.
+Then why mention travel time at all?
+Lamba safar ek galat lead ki cost samjhata hai. Agar trips bachne ka claim karna hai toh future study mein unsuccessful visits ko alag se count karna padega.
+
+Existing alternatives|The e-RaktKosh challenge|07|The strongest competing example
+Why build this if e-RaktKosh already exists? [2]
+e-RaktKosh par nearby centres, component aur stock ka update time milta hai. Hamara demo agla sawaal dikhata hai. Do units chahiye aur pehle bank ne ek confirm ki, toh doosre bank ko ab kitni confirm karni hain? Ek hi request par yeh gap sabko dikhta hai.
+Are you the first to offer online blood requests? [3]
+Nahi. 2020 mein IRCS ke eBloodServices launch mein NHQ blood bank ko online request bhejne ka flow describe hua tha. Hamara focus multiple centres ki partial confirmations aur bachi hui demand ke hisaab se donor appeal manage karna hai.
+Why not use a phone call or a WhatsApp group?
+Phone zaroor kaam aata hai. Problem tab hoti hai jab do relatives alag banks se baat karte hain aur dono ko doosre ki progress nahi dikhti. Ek shared count se sab ek hi update dekhte hain. Calls sach mein kam hoti hain ya nahi, pilot batayega.
+Are you pulling government inventory through an API?
+Nahi. Deck mein live government feed nahi hai. Participating banks apna stock update karenge. Demo ke numbers fictional hain. Future integration ke liye permission, data mapping aur mismatches resolve karne ki process chahiye.
+Could an existing platform add the same feature?
+Haan. Agar partner ke software mein yeh flow add karna aasaan hai, hum integration prefer karenge. Pehle staff ke saath test karenge ki shared confirmations se repeated calls aur confusion kam hote hain ya nahi.
+What if a judge shows the same feature elsewhere?
+Unse ek partial case compare karne ko kahenge. Agar existing tool bhi wahi kaam equally well karta hai, toh alag app justify karne ke liye pilot mein measurable benefit dikhana hoga.
+
+Family experience|What the family actually sees|03 / 04|Two relatives, one patient
+What does the family enter first?
+Hospital ki request se blood group, component aur units enter karte hain. KN-042 mein B+ packed red cells ki do units hain. Pilot mein staff se details verify karwana chahenge, taaki galat entry par donor appeal na chale.
+Why can a bank show two units and confirm just one?
+Do units listing ka snapshot tha. Request dekhne par centre ne sirf ek confirm ki. Ho sakta hai doosri unit kisi aur case ke liye assigned ho, lekin slide reason nahi batati. Hum ek hi count karenge aur ek ki search chalu rakhenge.
+How do you choose between Arya Nagar and Kakadeo?
+Arya Nagar 2.8 km par hai aur update 12 minute purana hai. Kakadeo 4.1 km par hai aur update 6 ghante purana hai. Pehla centre natural starting point hai. Doosre ke teen listed units ko confirmation ke bina total mein nahi jodenge.
+When does the request actually end?
+Do verified confirmations se 2/2 ho jaata hai. Ab aur units maangne ki zaroorat nahi. Hospital case close karta hai aur active appeals hat jaati hain. In dono steps ke beech nayi appeals rokna ek useful safeguard hoga.
+What if the family cannot use a smartphone?
+Hospital desk par assisted entry propose karenge. Staff ek case code par progress dekh kar phone se update de sakta hai. Hindi labels, bade numbers aur colour ke saath text ka usability test karenge. Yeh proposed options hain.
+What if two relatives create different request IDs?
+Confirmation ID se yeh duplicate nahi pakdega. Hospital reference ke against possible duplicate flag karenge. Staff verify karke family ko same case se link karega. Kisi ko sirf same blood group ki wajah se merge nahi karenge.
+
+Clinical limits|What “confirmed” means|03 / 06|A family is about to leave
+Is a confirmed unit guaranteed for transfusion?
+Nahi. Iska matlab hai verified bank staff ne is request ke liye quantity confirm ki hai. Unit issue hona, patient tak pahunchna aur transfusion hona alag steps hain. Family ko centre ki latest instructions follow karni hongi.
+Why ask for the component when you know the group?
+B+ group se yeh pata nahi chalta ki request packed red cells ki hai ya platelets ki. KN-042 mein agar centre par sirf B+ platelets listed hain, toh red cells ki remaining need wahi rahegi. App substitution suggest nahi karega.
+Can you determine whether a donor is compatible? [4, 5]
+Nahi. Reported group se sirf outreach filter hoti hai. Donor screening, donation testing aur patient ke compatibility checks trained clinical staff ke paas rahenge. Ek positive reply se confirmed supply nahi badhegi.
+What if two hospitals urgently need the last unit?
+Clinical priority centre aur hospital ke authorised staff decide karenge. App ko priority ka medical decision nahi lena chahiye. Staff ke decision ke baad system ko wahi unit do requests mein count hone se rokna hoga.
+Will you transport or issue the blood?
+Deck ka scope request aur supply coordination tak hai. Collection, storage, transport aur issue partner facilities ke procedures se honge. Google Maps selected centre ki directions deta hai. Isse delivery tracking ka claim nahi banta.
+What would you show before someone travels?
+“Bank ne 1 of 2 units confirm ki hain. Ek abhi baaki hai. Nikalne se pehle centre se timing aur collection instructions verify karein.” Saath mein update time aur official contact dikhana propose karenge.
+
+Donor outreach|When to ask for volunteers|04 / 06 / 07|A reply arrives after closure
+Who receives an alert and when?
+Shortage bachi ho toh hospital ke paas se shuru karte hain. Reported group, opt-in aur current availability se volunteers filter hote hain. Agar staff ko aur volunteers chahiye toh area dheere-dheere badhega. Alert in-app hai.
+What if five donors say yes for one missing unit?
+Paanch private replies record ho sakte hain. Agar bank count 1/2 tha toh 1/2 hi rahega. Staff outreach pause karke replies handle kar sakta hai. Count tabhi badhega jab verified bank staff ek aur unit confirm kare.
+What if no donor responds or a volunteer backs out?
+Stock search parallel chalti rahegi. Staff wider area try kar sakta hai aur hospital apne usual escalation channels use karega. Donor withdraw kare toh reply status badlega. Confirmed total par koi effect nahi hoga.
+How would you prevent alert fatigue?
+Ek request ke liye same donor ko baar-baar ping nahi karenge. Small batches, pause control, opt-out aur repeat alerts ke beech gap test karenge. Pilot mein per-case alerts aur opt-outs bhi count karenge. Yeh proposed controls hain.
+Can you reach someone whose app is closed?
+Deck sirf in-app alert dikhata hai. Hum delivery ya read hone ka promise nahi karte. Push ya SMS future option hai, jiske liye alag consent aur delivery testing chahiye. Urgent case mein staff existing contact process chalu rakhega.
+What if someone taps an old appeal?
+Reply save karne se pehle latest case status aur remaining need dobara check karenge. Closed ya fully confirmed case par “Help no longer needed” dikhayenge. Purani screen se case reopen nahi hona chahiye.
+
+System design|From sign-in to a live update|05|How would you prove it is live?
+Walk us through the architecture in plain English.
+React aur TypeScript se family aur staff screens banti hain. Firebase Auth user ko identify karta hai. Admin staff verify karta hai. Firestore mein records rehte hain. Rules access control karte hain aur listeners se doosri screen par update dikhta hai.
+Why Firestore instead of SQL?
+Chhote demo mein ek request ko do screens par sync karna aur related writes ek transaction mein karna convenient hai. Agar partners ko complex reporting, joins ya existing SQL system ke saath integration chahiye, toh relational backend bhi evaluate karenge.
+How would you organise the database?
+Har centre ka stock group aur component ke hisaab se alag rakhenge. Request mein required units, confirmed total aur status honge. Har confirmation ko request aur centre se link karenge. Private donor replies alag rahenge. Yeh suggested schema hai.
+How would a nearby search work at city scale? [8]
+Pilot mein do banks ko distance se compare karna kaafi hai. Scale par geohash se nearby candidates laa sakte hain, phir actual coordinate distance se extra results hataayenge. Road travel time ka claim alag routing data ke bina nahi karenge.
+What happens if location permission is denied?
+Hospital ya locality manually choose karne ka option rakhenge. Search us point se chalegi. Donor ko centre ka naam aur address bhi milna chahiye, taaki Maps unavailable ho toh bhi contact kar sake. Yeh fallback proposed hai.
+Can the two screens just be hard-coded?
+Do sessions mein judge se quantity choose karwayenge aur page reload karke saved request dikhayenge. Agar sirf mock screens hain, ise walkthrough bolenge. Architecture slide se running sync prove nahi hota.
+
+Concurrent updates|How to count each unit once|06|A unique ID is only half the answer
+What happens inside a confirmation transaction? [6]
+Pehle action ID, open request aur correct centre ka stock padhenge. Nayi entry ke liye quantity positive whole number ho aur remaining need aur free stock dono ke andar ho. Confirmation, total aur stock allocation ek saath commit karna proposed design hai.
+What if staff double-tap Confirm?
+Ek action ko ek stable ID denge aur retry par wahi ID bhejenge. Agar ID pehle save ho chuki hai toh same result return karenge. KN-042 ka total 1/2 hi rahega. Har tap ko nayi ID di toh yeh protection fail ho sakti hai.
+Two banks confirm the last unit together. Who wins? [6]
+Dono same request record padhenge. Jo valid update pehle commit hoga, usse count 2/2 ho jaayega. Doosri transaction retry par zero remaining dekhegi aur extra unit reject karegi. Retry fail ho toh status refresh karenge.
+Two requests compete for one bank’s last unit. Now what?
+Yahaan request IDs alag hain, isliye shared stock record bhi transaction mein update karna zaroori hai. Ek allocation ke baad free stock zero hoga. Doosri request open rahegi. Yeh tabhi kaam karega jab dono writes same inventory ko use karein.
+Why keep notifications outside the transaction? [6]
+Firestore transaction ka code dobara chal sakta hai. Andar se direct alert bheja toh duplicate message ja sakta hai. Commit ke baad recorded event par alert process karenge aur same event dobara aaye toh skip karenge. Yeh proposed implementation hai.
+What if a second ID refers to the same physical unit?
+Action ID retry ko pehchaanti hai. Real unit ko pehchanne ke liye centre ka unique allocation reference bhi enforce karna hoga. Sirf aggregate count se kisi external register mein hui double booking nahi pakad sakte.
+
+Failures & recovery|When the happy path breaks|03 / 04 / 06|The centre still uses a paper register
+What if the stock was updated six hours ago?
+Time clearly dikhayenge aur purani listing par “Recheck with centre” lagane ka option rakhenge. Stale kab maana jaaye, yeh partner ke update schedule se decide hoga. Slide ka six-hour example universal cutoff nahi hai.
+What if the app goes offline during confirmation? [6, 9]
+Firestore client offline ho toh transaction fail hoti hai. Cached count ke saath “Last known” dikhayenge. Agar response miss hua ho toh reconnect par same action ID ka result check karenge. Tab tak family ko nayi confirmation nahi dikhayenge.
+What if a bank withdraws a confirmation?
+Authorised reversal ka record rakhenge. Agar 2/2 se ek allocation hat jaaye toh hospital ko inform karke 1/2 dikhana hoga. Staff need verify karke search resume karega. Unit ko free stock mein lautana uski actual status par depend karega.
+What if the hospital changes the required quantity?
+Request ka revised version staff verify karega. Do se teen units ho jaayein aur ek confirmed ho toh gap do hoga. Demand pehle se confirmed count ke neeche aaye toh staff extra allocation reconcile karega. History silently overwrite nahi karenge.
+What if no centre answers during an emergency?
+“No response” aur “No stock” alag dikhayenge. Family ko app ke reply ka wait karne ko nahi kahenge. Hospital team apna emergency process continue karegi. Pilot mein unanswered requests ko unresolved count mein rakhenge.
+Can Firestore stop an allocation made outside the app?
+Nahi. Partner ko decide karna hoga ki final inventory record kaunsa hai. Jab tak systems connected nahi hain, staff se reconciliation chahiye. Mismatch aaye toh affected listing rok kar centre se verify karenge.
+
+Permissions & abuse|Who is allowed to change what?|05 / 06|A judge asks for a permissions test
+Can anyone with a login become a blood bank?
+Sign-in se user identify hota hai. Staff access alag se admin verify karta hai. Pilot mein partner ke nominated contact se role aur centre confirm karke access denge. User apni profile edit karke staff rights nahi le sakega.
+Can Bank A update Bank B’s stock? [7]
+Client write par Rules ko verified role aur assigned centre dono check karne chahiye. Bank A ka user Bank B ke record par reject hona chahiye. Sirf edit button hide karne se permission enforce nahi hoti.
+Can a family or donor fake the confirmed total?
+Family ko apni request ki allowed fields tak access denge. Donor apna reply de sakta hai. Dono ke liye confirmed count aur stock par direct writes deny honi chahiye. Hospital ke close action ki permission bhi alag test karenge.
+How would you stop fake requests or spam?
+Donor outreach se pehle hospital reference verify karne ka step propose karenge. Repeated requests flag karenge, alert limits rakhenge aur staff ko report review karne denge. Suspicious case mein broad alerts pause honge, hospital contact available rahega.
+What if a verified employee leaves or makes a mistake?
+Centre ko access revoke karne ka process chahiye. Har change ke saath staff ID, centre, time aur quantity ka record rakhenge. Galat entry ko linked correction se fix karenge. Offboarding aur audit controls pilot se pehle test karne hain.
+What would you demonstrate to a security judge? [7]
+Same test request par assigned staff ka valid write aur wrong-centre user ka rejected write dikhayenge. Server SDK use hua toh woh Firestore Rules bypass karta hai, isliye backend par bhi role checks aur restricted IAM permissions chahiye.
+
+Privacy & consent|Protecting families and donors|04 / 05 / 07|The demo data question
+What information does a donor actually need?
+Proposed alert mein component, reported group, general area aur verified centre ka contact kaafi ho sakta hai. Patient ka naam, diagnosis, phone ya home address public alert mein nahi daalenge. Chhoti locality mein details aur limit karenge.
+Can families see donor phone numbers?
+Deck mein replies private hain. Hum replies sirf authorised staff ko route karna propose karte hain. Family ko request ka confirmed count dikhega. Donor ka number ya live location forward karne ki zaroorat nahi honi chahiye.
+How would people withdraw consent?
+Donor ko pause, opt-out aur availability change karne ke controls denge. Har nayi appeal se pehle current preference check hogi. Purane reply ka record kitni der rakhna hai, woh agreed retention policy se decide hoga.
+Are you compliant with India’s DPDP framework? [11]
+Hum compliance certification ka claim nahi karte. Real data se pehle partner aur legal team ke saath applicable provisions, timing, notice, lawful basis, access, retention aur incident handling review karenge. Abhi pilot fictional cases par proposed hai.
+What happens if someone sees another family’s case?
+Affected access turant restrict karenge, logs preserve karke partner incident lead ko involve karenge aur exposure ka scope check karenge. Required notices review ke hisaab se honge. Permission fix aur retest ke baad hi access restore karenge.
+Can you show us a real patient record right now?
+Is demo ko real patient data ki zaroorat nahi hai. KN-042 ke fictional records se permissions, duplicate update aur shortage ka behaviour test ho sakta hai. Real identities use karne se demo ka technical proof stronger nahi hota.
+
+Scale & cost|What happens under pressure?|05 / 08|A city-wide surge
+Can it handle ten thousand requests at once?
+Abhi us scale ka benchmark nahi hai. Synthetic requests se peak load simulate karenge. Confirmation latency, retry rate, failures aur incorrect totals report karenge. Ten thousand users aur ten thousand simultaneous writes alag tests hain.
+Where would the first bottleneck appear?
+Ek popular centre ke same component par bahut writes aayen toh sab ek stock record ke liye compete kar sakti hain. Isko contention kehte hain. Hum per-centre load measure karenge aur zaroorat par allocation writes queue karenge.
+What will it cost per request? [10]
+Pehle pilot ka total cloud, messaging, support aur staff-time cost nikaalenge. Ise total attempted requests se divide karenge. Per fully confirmed case ka cost alag batayenge. Usage data ke bina fixed rupee figure bolna guess hoga.
+Why not listen to every stock update in the city? [9, 10]
+Har screen ko poore shehar ka data nahi chahiye. Family ko apni active request aur relevant centres tak limit karenge. Case close ya screen exit par listener hata denge. Isse unnecessary reads aur unrelated data exposure dono kam ho sakte hain.
+What if Firebase is unavailable or becomes too expensive?
+Outage mein hospital ka phone process available rehna chahiye. Recovery par pending actions reconcile karenge. Future migration ke liye request, allocation aur reply formats document karenge. Doosre backend par bhi same count tests pass hone chahiye.
+What would you protect first during a surge?
+Nayi broad appeals temporarily slow kar sakte hain. Confirmations, corrections aur hospital closure ko priority denge. System uncertain ho toh last verified status aur official contact dikhayenge, guessed supply nahi.
+
+Adoption & funding|Why partners might say yes|07 / 08|The cold-start problem
+Why would a busy bank update one more app?
+Bank ko benefit tabhi hai jab repeated calls bachne se zyada time data entry mein na lage. Pilot mein quick confirm, decline aur correction actions test karenge. Per shift update time aur interruptions measure karke staff se decision lenge.
+Who maintains the inventory at night?
+Partner ke saath har shift ka responsible person aur handover process agree karna padega. Update miss ho toh listing par last verified time rahega. Agar partner night coverage nahi de sakta toh hum 24/7 verification claim nahi karenge.
+Who would pay for this?
+Ek option hospital-funded coordination service hai. Doosra option pilot ke liye CSR support hai. Families se per-unit commission lene ka plan nahi hai. Dono funding options hypotheses hain. Budget owner se willingness to pay validate karni hogi.
+How big is the market?
+8.85 crore ko customers kehna galat hoga. Pehle target area ke eligible centres, monthly requests aur partner budget ka estimate lenge. Paying institutions aur families served ko alag count karenge. Deck mein verified market-size figure nahi hai.
+What if a hospital wants exclusive priority for payment?
+Payment ko patient priority se alag rakhenge. Clinical allocation authorised teams ke paas rahega. Service agreement mein support aur software ki scope define karenge. Paid placement ya priority se clinical decisions influence nahi hone chahiye.
+What value is there before you have a donor network?
+Ek hospital aur do centres ke saath partial confirmations ka flow test ho sakta hai. Donor network chhota ho tab bhi family ka remaining count useful ho sakta hai. Zero partners hon toh live confirmation ka claim nahi kar sakte.
+
+Kanpur pilot|How to prove the idea works|08|A result that looks better than it is
+Why start in Kanpur? Are partners confirmed?
+Kanpur demo ka local scenario hai. Ek hospital aur do banks se coordination manageable rahega aur partial case bhi test ho jaayega. Slide mein unhe invite karne ka proposal hai. Signed partnership ya completed trial ka evidence nahi hai.
+How would you compare it fairly with phone calls?
+Dono methods mein same fictional cases, same starting stock aur same staff response rules rakhenge. Kuch teams pehle phone aur kuch pehle app use karengi, taaki order ka advantage kam ho. Har case ko same time limit milegi.
+Which three outcomes matter most?
+Request start se saari units confirm hone tak ka time, family ke outgoing calls per request aur cutoff par unresolved cases. Hum full confirmations ka median time aur total attempts mein unresolved share saath dikhayenge.
+Can you give a numerical example?
+Maan lo 10 fictional cases mein phone par 30 calls aur app par 18 calls lage. Average 3 se 1.8 hua. Reduction 12 divided by 30 yaani 40% hai. Yeh sirf calculation samjhane ke numbers hain. Pilot result abhi available nahi hai.
+What would make you pause the rollout?
+Wrong confirmation, double allocation ya private data exposure mile toh expansion rokenge. Partner ke saath acceptable stock age, response time aur staff workload pehle agree karenge. Unresolved cases badhein toh cause investigate karenge.
+The app is faster, but only easy cases finish. Is that a win?
+Agar phone par 9/10 aur app par 6/10 cases complete hue, toh completed cases ka lower median misleading ho sakta hai. Dono completion rates aur same cases ka paired comparison dikhayenge. Yeh bhi hypothetical example hai.
+
+Team & execution|What can you show today?|03 / 05 / 06 / 08|The final thirty seconds
+How much of this is actually built?
+Is presentation mein hum interface concepts, system design aur ek fictional request dikha rahe hain. Isse workflow samajh aata hai. Live partner inventory aur pilot results ka claim hum nahi kar rahe. Agar build ready hai, yahin uska working part dikhayein.
+What did each teammate personally contribute?
+Har member apna actual deliverable, ek decision aur uska proof bataye. Example, agar aapne flow design kiya hai toh bol sakte hain, “Maine donor reply ko confirmed total se alag rakha. Slide 6 par is decision ka effect dikhta hai.”
+Why didn’t you use AI or machine learning?
+Yahaan main question hai ki kis authorised person ne kitni units confirm ki. Iska answer traceable records aur clear rules se milta hai. Prediction se actual supply confirm nahi hoti. Aage koi prediction feature tabhi sochenge jab uska use aur data clear ho.
+What would you build first with another week?
+Pehle do signed-in roles se ek request update karenge. Phir duplicate, simultaneous confirmation aur wrong-centre write test karenge. Uske baad cancellation aur closure dikhayenge. Priority ek complete, testable case hai.
+What is the biggest assumption you could be wrong about?
+Ho sakta hai staff ke paas timely updates ke liye waqt hi na ho. Tab family ko phir phone karna padega. Isliye staff ke saath shift workflow observe karenge aur repeated entry hataane ke options test karenge.
+Why should we select your team?
+Hum ek specific problem ko testable bana rahe hain. Do units ki request mein family ko clear dikhna chahiye ki kis bank ne kitni confirm ki aur kitni abhi baaki hain. Kanpur pilot se pata chalega ki is clarity se calls aur time bach paate hain ya nahi.
